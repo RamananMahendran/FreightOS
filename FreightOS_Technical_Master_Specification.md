@@ -11,6 +11,7 @@ Document Target: This file serves as an exhaustive, self-contained system contex
 | 3 | 14 October 2026 | Study 4 (commodity embeddings, calendar covariates, ensembles, cold start) re-run on the **full harness with real priors and real Prophet** (5 seeds x 8 corridors x 2 scenarios). Replaces the preliminary sandbox results, revises the embedding, ensemble and cold-start conclusions, and evaluates the decision gate (not passed). |
 | 4 | 14 November 2026 | Comprehensive codebase synchronization across Modules 1, 2, and 3. Updates Section 6 with the production `FreightHeuristicSolverImproved` (fitness caching, true top-k elitism, seeded RNG, min-utilization penalty, widened local search), adds the Exact MILP baseline solver (PuLP/CBC with 60s ceiling and GAMS export), V2V Virtual Coupling Planner, Module 1 FastAPI Rail Routing Gateway with locomotive powertrain pricing (WAG-9, WAG-12B, WDG-4D), KD-tree spatial snapping (`cKDTree`), and synchronizes the AGE graph name (`freight_network`). |
 | 5 | 14 November 2026 | Module 3 GA+OPT Solver Optimization & Empirical Superiority over GAMS/MILP baseline. Implements 8 algorithmic enhancements: Joint allocation mutation (`_mutate_allocation`), Order Crossover (OX1), Tournament Selection, Adaptive Mutation/Local Search Scaling, Or-Opt Block Moves, Population Restart, Constant-Penalty Memoization with Inlined Delta Evaluation, and Lightweight In-Memory Cloning. Achieves 0.00% optimality gap and solves 50-train instances in 0.75s (<0.8s across all fleet scales) vs. GAMS/MILP timeout bounds. |
+| 6 | 6 December 2026 | Full implementation and end-to-end integration of **Module 4 Geospatial Streaming & FastAPI Service** (`Module4/geo.py`, `Module4/telemetry.py`, `Module4/api.py`, `Module4/data/chennai_freight_network.json`), **Module 5 Graph-RAG Copilot & Two-Gate Systemic Triage Gatekeeper** (`Module5/` with local Ollama `phi3:latest` + `nomic-embed-text:latest` and deterministic grounded fallback), and **React + Vite + Tailwind + Deck.gl Digital Twin & Copilot Frontend** (`frontend/`). Synchronizes Sections 3, 4, 6.7–6.10, 7, 8, and 10.3 with verified implementations and test results (`84/84` Module 4 tests, `5/5` Module 5 tests). |
 
 **What changed in Revision 2 (index).**
 
@@ -55,6 +56,15 @@ Document Target: This file serves as an exhaustive, self-contained system contex
 | Genetic Operators | Upgraded reproduction to Order Crossover (OX1), Tournament Selection ($k=4$), and dynamic stagnation-driven mutation scaling. | 6.1 |
 | Local Search Acceleration | Implemented Constant-Penalty Memoization and inlined delta evaluation for $O(1)$ allocation/capacity checks and fast schedule passes; added Or-Opt block relocations (sizes 2 & 3). | 6.1 |
 | Empirical Benchmarks | Proved 0.00% optimality gap vs. exact MILP lower bounds, with solve times remaining strictly under 0.8s across all fleet scales (5 to 50 trains), fulfilling the sub-5s real-time dispatch SLA. | 6.1, 7, 8 |
+
+**What changed in Revision 6 (index).**
+
+| Area | Change | Where |
+|---|---|---|
+| Module 4 Spatial Telemetry & API | Added 1D-to-2D `freight_network` polyline interpolation (`Module4/geo.py` + bundled `chennai_freight_network.json`), state/violation trajectory sampling (`Module4/telemetry.py`), per-OD `segment_id` disambiguation, and standalone FastAPI + WebSocket microservice (`Module4/api.py` on port `8004`, including `POST /execute-co-sim`, `POST /api/v1/sim/run`, and `WS /ws/sim`). | 4 (Module 4), 6.8.7, 6.8.9, 8.6 |
+| Module 5 Graph-RAG & Gatekeeper | Built standalone `Module5/` package (`schemas.py`, `llm_client.py`, `graph_rag.py`, `intent_parser.py`, `gatekeeper.py`, `api.py` on port `8005`): read-only openCypher + hybrid retrieval over Apache AGE / Chennai snapshot + Module 2/4 data, local Ollama (`phi3:latest`, `nomic-embed-text:latest`) with grounded fallback, anti-hallucination entity checks, Gate 1 HTTP `422` enforcement, Gate 2 Module 4 HTTP invocation, and JSONL audit trail. | 3, 3.1, 4 (Module 5), 6.7, 6.9, 7, 8.6 |
+| React + Deck.gl Frontend | Built `frontend/` (`React 18.3.1`, `Vite 6`, `Tailwind CSS v4`, `Deck.gl 9`, `MapLibre GL 5`): Carto Dark Matter basemap, 7 Deck.gl geospatial layers (`PathLayer`, `TripsLayer`, `ScatterplotLayer`), dual `WS Stream` / `REST Replay` playback, scenario stress controls (`30s Headway Stress`, `Mid-Line Breakdown`), and integrated `Safe Copilot` Two-Gate verification tab with live map preview. | 3, 3.1, 6.10, 10.3 |
+| Verification & Timeline | Added `Module4/test_api_telemetry.py` (`4/4` passing, Module 4 total `84/84`) and `Module5/test_module5.py` (`5/5` passing), Vite production build, live Vite-proxied Module 4/5/Ollama integration tests, and Chrome DevTools verification of the Deck.gl telemetry dashboard. | 6.8.7, 6.9, 6.10, 10.3 |
 
 **Evidence-status legend** (used throughout Section 11): **[ESTABLISHED]** = replicated across 5 seeds x 8 corridors x 2 scenarios on the full harness; **[PRELIMINARY]** = produced in a reduced sandbox run (synthetic stand-in priors, 2 seeds, shortened training) and requiring a full re-run before it is relied on; **[OPEN]** = not yet tested.
 
@@ -121,22 +131,22 @@ To ensure high performance, fault tolerance, low computational latency, and modu
 
                   ┌─────────────────────────────────────────┐
                   │            FRONTEND LAYOUT              │
-                  │     React.js + Tailwind CSS UI          │
-                  │      Deck.gl Geospatial 3D Visuals      │
+                  │  React 18 + Vite 6 + Tailwind CSS v4    │
+                  │  Deck.gl 9 + MapLibre GL 5 (Port 5173)  │
                   └────────────────────┬────────────────────┘
-                                       │ WebSocket / HTTP
+                                       │ WebSocket / HTTP (Vite Proxy)
                                        ▼
                   ┌─────────────────────────────────────────┐
-                  │             BACKEND ENGINE              │
-                  │           FastAPI (Python 3.11)         │
-                  │      LangChain / LlamaIndex (RAG)       │
+                  │         DECOUPLED FASTAPI SERVICES       │
+                  │  Module 1 (8000) │ Module 4 (8004)      │
+                  │  Module 5 Graph-RAG + Gatekeeper (8005) │
                   └──────────┬───────────────────┬──────────┘
                              │                   │
             ┌────────────────┴┐                 ┌┴────────────────┐
-            │ DATABASE LAYER  │                 │ COMPUTE ENGINE  │
-            │ PG + AGE graph  │                 │ PyTorch / PyG   │
-            │ PostgreSQL/TimescaleDB            │ SimPy / Mesa /  │
-            │ (no CDC needed) │                 │ GAMS (offline)  │
+            │ DATABASE / LLM  │                 │ COMPUTE ENGINE  │
+            │ PG + AGE graph  │                 │ PyTorch / PuLP  │
+            │ Ollama (11434)  │                 │ SimPy / Mesa    │
+            │ (phi3 + nomic)  │                 │ GAMS (offline)  │
             └─────────────────┘                 └─────────────────┘
 
 Technology Selection Rationale
@@ -152,8 +162,8 @@ Technology Selection Rationale
 | Rolling Stock & Powertrain | Indian Railways WAG-9, WAG-12B, WDG-4D; BCNHL, BOXNHL, BTPN | Locomotive-specific energy tariff modeling ($0.12, 0.09, 0.18$ INR/ton-km) coupled with gross train weight ($W_{\text{cargo}} + W_{\text{tare}}$), crew costs, and station dwell penalties. |
 | Simulation sandbox | SimPy (Discrete-Event) + Mesa (Agent-Based) | Pure-Python co-simulation combining yard crane workflows with autonomous train movement physics. |
 | Predictive AI / DL | PyTorch (pooled commodity-embedding LSTM, Cost-Matrix loss), LightGBM; Prophet as benchmark only | Demand forecasting uses a pooled LSTM with commodity embeddings and calendar covariates, equal-weight ensembled with LightGBM (evidence in Section 11). Revised from a single-layer per-corridor `DemandLSTM`, which did not survive a leakage-controlled evaluation. |
-| LLM interface | Local LLM (Llama-3-8B / Mistral-7B) via Ollama | Schema-validated structured intent generation bounded by physical simulation gates. |
-| Frontend UI | React.js, Tailwind CSS, Deck.gl | High-performance 3D geospatial rendering of railway corridors, train positions, and switching yards. |
+| LLM interface | Local LLM (`phi3:latest` + `nomic-embed-text:latest`) via Ollama (`127.0.0.1:11434`), with deterministic grounded fallback | Lightweight async `httpx` wrapper (`Module5/llm_client.py`) running local inference and semantic embeddings without LangChain overhead; automatically degrades to zero-hallucination deterministic synthesis when Ollama is offline. |
+| Frontend UI | React 18, Vite 6, Tailwind CSS v4, Deck.gl 9 (`PathLayer`, `TripsLayer`, `ScatterplotLayer`), MapLibre GL 5 | High-performance 3D geospatial rendering of railway corridors, animated train trails, occupied sidings, red headway/collision violations, and interactive `Safe Copilot` Gatekeeper cards. |
 
 **Graph database alternative considered - Neo4j (v5+), not selected.** Railway networks are topological graphs. Querying multi-hop alternative routing or bottleneck propagation via Cypher in Neo4j runs in $O(1)$ dynamic graph traversal time, avoiding expensive SQL recursive JOIN operations. Note: running Neo4j alongside PostgreSQL/TimescaleDB as two independent stores introduces a consistency problem (which system is authoritative for a track segment's live status). FreightOS addresses this with an explicit Change-Data-Capture (CDC) pipeline (e.g., Debezium) replicating relevant Postgres transactional state into Neo4j node/edge properties; teams that want to avoid the dual-store operational overhead entirely may instead evaluate Apache AGE (a graph extension on top of Postgres) as a single-database alternative.
 
@@ -168,6 +178,8 @@ Technology Selection Rationale
 | Demand forecaster | Temporal Fusion Transformer (TFT) + transfer learning | **Pooled LSTM with commodity embeddings + calendar covariates**, **LightGBM**, and their **equal-weight ensemble**; Prophet/Naive/GRU/DeepAR-style kept as benchmarks | TFT was never evaluated and is a large tuning effort; the pooled covariate LSTM tests the same ideas (shared model across corridors, static commodity covariate, known-future covariates) at a fraction of the cost. TFT remains an optional stretch goal. Evidence in Section 11. |
 | Predictive stack | PyTorch + PyG for TFT and ST-GNN | PyTorch (pooled LSTM, Cost-Matrix loss), **LightGBM**, **Prophet (benchmark)**, SciPy (rank tests); PyG only for the optional Module 3 GCN/ST-GNN | Strong classical baselines are mandatory in any forecasting claim; they won two of the four study scenarios outright (Section 11.6). |
 | Evaluation | Informal "highest average rank" statement | Rolling-origin, three-way-split, multi-seed, two-scenario harness with joint accuracy / asymmetric-cost / calibration metrics | The original claim did not survive a leakage-controlled protocol (Section 11.8). |
+| Module 5 LLM & RAG runtime | Llama-3-8B / Mistral-7B via LangChain/LlamaIndex + Neo4j | Custom async `httpx` Graph-RAG (`Module5/graph_rag.py`) over **Ollama (`phi3:latest` + `nomic-embed-text:latest`)** + read-only Apache AGE openCypher + bundled Chennai OSM fallback | Avoids heavy framework abstraction and runs directly on locally installed Ollama models (`phi3:latest`, `nomic-embed-text:latest`) with strict anti-hallucination entity checks and offline deterministic fallback. |
+| Module 4 streaming & frontend | In-process Python driver (`run_module4.py`) only; frontend unbuilt | Standalone **Module 4 FastAPI + WebSocket microservice (`Module4/api.py`, port `8004`)** + **React/Vite/Deck.gl/MapLibre UI (`frontend/`, port `5173`)** | Decouples Module 4 for Module 5 HTTP Gatekeeper calls (`POST /execute-co-sim`), interpolates 1D chainage onto `freight_network` `[lon, lat]` tracks (`geo.py`), and delivers both live WebSocket frames (`WS /ws/sim`) and full replay logs (`POST /api/v1/sim/run`). |
 
 
 4. System Architecture: The 5 Core Modules
@@ -200,7 +212,13 @@ FreightOS is organized into five decoupled, highly cohesive modules:
                                      ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
 │               MODULE 5: INTELLIGENT INTERFACE & SAFE COPILOT            │
-│  [Neo4j-Graph RAG Engine] ──► [Hallucination Filter / Triage Loop]      │
+│  [AGE + Hybrid Graph-RAG] ──► [Two-Gate Hallucination Filter & Audit]   │
+└────────────────────────────────────┬────────────────────────────────────┘
+                                     │
+                                     ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│            FRONTEND: DIGITAL TWIN TELEMETRY & COPILOT UI                │
+│  [Deck.gl TripsLayer + ScatterplotLayer] ◄──► [Safe Copilot Gatekeeper] │
 └─────────────────────────────────────────────────────────────────────────┘
 
 
@@ -408,13 +426,14 @@ Multi-Fidelity Triage Loop: A two-tier verification sandbox:
 - **Tier 2 (Continuous Physics & Dynamic Digital Twin, `cosim.py`):** Simulates surviving dispatch plans with locomotive traction physics (WAG-9, WAG-12B, WDG-4D), Davis resistance curves, brake-pipe pneumatic latency ($\tau_r = 8.0\text{ s}$), and terminal yard crane congestion.
 - **Moving-Block Safety & V2V Platooning Controller (`moving_block.py`, `kpi.py`):** Enforces conservative moving-block separation (leader emergency braking vs. follower service braking after comms and brake build-up latency), proving that Module 3's 3-minute V2V convoy headways are physically safe.
 - **Dynamic Scenario Perturbations (`scenarios.py`):** Injects mid-corridor train breakdowns, track closures, and yard arrival delays to stress-test timetable resilience.
-- **Gatekeeper Triage Contract (`SimResult`):** Emits structured safety metrics (`headway_safety_violations`, `hazard_location`, `delay_reduction_percentage`, `estimated_arrival_time`) directly consumed by Module 5's triage gatekeeper. All 80 unit and property tests pass with 100% success.
+- **Gatekeeper Triage Contract (`SimResult`):** Emits structured safety metrics (`headway_safety_violations`, `hazard_location`, `delay_reduction_percentage`, `estimated_arrival_time`) directly consumed by Module 5's triage gatekeeper.
+- **Geospatial Telemetry & Streaming API (`geo.py`, `telemetry.py`, `api.py`):** Projects 1D simulation chainage onto `freight_network` `[lon, lat]` track polylines (live Apache AGE with bundled Chennai OSM fallback), samples `running`/`dwelling`/`waiting_siding`/`arrived` states and safety violation windows, and exposes REST replay (`POST /api/v1/sim/run`), Gatekeeper co-simulation (`POST /execute-co-sim`), and paced WebSocket streaming (`WS /ws/sim`). Verified with **84/84** passing Module 4 tests (`80` core physics/triage/safety + `4` geo/telemetry/API/WebSocket tests).
 
-Module 5: Intelligent Interface & Safe Copilot Layer
+Module 5: Intelligent Interface & Safe Copilot Layer (Fully Implemented & Verified)
 
-Graph-RAG Ingestion & Query Engine: Connects local LLMs (e.g., Llama-3-8B) to Neo4j. Converts user queries in natural language into Cypher graph queries to retrieve precise, ground-truth context before generating answers.
+Graph-RAG Query Engine (`Module5/graph_rag.py`, `Module5/llm_client.py`): Connects local Ollama (`phi3:latest` for generation and `nomic-embed-text:latest` for semantic retrieval, with deterministic grounded fallback) to Apache AGE `freight_network` via strictly read-only openCypher queries (`is_readonly_cypher`), fused with the Chennai OSM snapshot, Module 2 cargo forecasts, and live Module 4 fleet telemetry.
 
-Systemic Triage Gatekeeper (Hallucination Filter): Intercepts conversational operator commands (e.g., "Re-route Train 102 via Bypass B"). Converts intent into a validated JSON schema and requires explicit operator confirmation of the parsed intent (train ID, route, wagons) before any simulation runs, executes an automated SimPy/Mesa background co-simulation, evaluates physical constraints, and displays target KPIs (delay reduction, safety pass/fail) on screen before granting execution approval. Revised: the original design only gated on physical-simulation results, which validates that a scenario is physically safe but not that it is the scenario the operator actually intended — a misidentified train ID or route would simulate cleanly and still pass. Adding an explicit intent-confirmation step closes this gap by treating "correct intent extraction" and "physical safety" as two independent, mandatory gates rather than conflating them into one.
+Systemic Triage Gatekeeper (`Module5/intent_parser.py`, `Module5/gatekeeper.py`, `Module5/api.py`): Intercepts conversational operator commands (e.g., `"Reroute TRAIN_BCNHL_001 via CORRIDOR_BYPASS_B with wagons W1, W2"`), validates parsed entities against the active fleet and corridor registry to block hallucinated IDs (`REJECTED_HALLUCINATION`), enforces explicit **Gate 1** human confirmation (`operator_confirmed_intent=True`, rejecting unconfirmed submissions with HTTP `422`), executes **Gate 2** physical verification against Module 4 (`POST /execute-co-sim` or `POST /api/v1/sim/run`), logs every decision to `Module5/audit_log.jsonl`, and returns target KPIs and map-preview parameters to the React + Deck.gl Copilot panel. Verified with **5/5** passing Module 5 unit/integration tests and live Vite → Module 5 → Ollama → Module 4 integration checks.
 
 5. Mathematical Formulations & Optimization Physics
 
@@ -1418,9 +1437,11 @@ async def validate_copilot_command(payload: CopilotCommandPayload):
     }
 ```
 
+> **Production Implementation Note (Revision 6):** Section 6.7's two-gate pattern is now implemented across `Module5/api.py` (`POST /api/v1/triage-validation` on port `8005`) and `Module4/api.py` (`POST /execute-co-sim` on port `8004`), extended with an anti-hallucination entity check (`REJECTED_HALLUCINATION`), perturbation preview execution (`hold`, `breakdown_test`, `headway_check`), and persistent audit logging (`Module5/audit_log.jsonl`). See Section 6.9 for full details.
+
 6.8 Module 4 Reference Implementation: SimPy + Mesa Digital Twin & Multi-Fidelity Triage Sandbox
 
-Source of truth: `Module4/` package (`schemas.py`, `adapters.py`, `tier1_checker.py`, `physics.py`, `track.py`, `train_agent.py`, `yard.py`, `cosim.py`, `moving_block.py`, `kpi.py`, `scenarios.py`, `run_module4.py`). Fully implemented in Python 3.13 with SimPy 4.1.2 and Mesa 3.5.2; verified with 80/80 passing pytest unit and property tests.
+Source of truth: `Module4/` package (`schemas.py`, `adapters.py`, `tier1_checker.py`, `physics.py`, `track.py`, `train_agent.py`, `yard.py`, `cosim.py`, `moving_block.py`, `kpi.py`, `scenarios.py`, `run_module4.py`, `geo.py`, `telemetry.py`, `api.py`). Fully implemented in Python 3.13 with SimPy 4.1.2, Mesa 3.5.2, and FastAPI; verified with **84/84** passing pytest unit, property, and integration tests.
 
 ### 6.8.1 Multi-Fidelity Triage Architecture & Flow
 
@@ -1590,9 +1611,9 @@ At maximum line freight operating speed ($v = 80\text{ km/h} \approx 22.22\text{
 
 **Empirical Conclusion:** Because the conservative physical headway bound is $\approx 56\text{ seconds}$, Module 3's V2V platoon headway of **$180\text{ seconds}$ (3 minutes)** provides a **$3.2\times$ safety margin**, physically proving that autonomous freight platooning is fail-safe under Indian Railways operational physics.
 
-### 6.8.7 Verification Test Suite Matrix (80/80 Tests Passing)
+### 6.8.7 Verification Test Suite Matrix (84/84 Tests Passing)
 
-Module 4 is guarded by an exhaustive automated verification test suite spanning property-based hypothesis tests, calibration proofs, and numerical physics bounds:
+Module 4 is guarded by an automated verification test suite spanning property-based hypothesis tests, calibration proofs, numerical physics bounds, spatial telemetry, and FastAPI/WebSocket integration:
 
 | Test Module | Tests | Scope & Assertions | Status |
 |---|---|---|---|
@@ -1602,7 +1623,8 @@ Module 4 is guarded by an exhaustive automated verification test suite spanning 
 | `test_safety.py` | 27 | Property tests (Hypothesis) for moving-block collision prevention, opposing-track head-on detection, and KPI metrics. | **27/27 PASSED** |
 | `test_tier1.py` | 17 | Validates sub-millisecond Section 5 constraint triage, capacity violations, due-date offsets, and convoy flags. | **17/17 PASSED** |
 | `test_yard.py` | 13 | Validates SimPy yard crane slot contention, Poisson and deterministic loading dwells, and turnaround queues. | **13/13 PASSED** |
-| **Total Test Suite** | **80** | **Complete Module 4 Functional, Physical & Safety Coverage** | **80/80 PASSED (100%)** |
+| `test_api_telemetry.py` | 4 | Validates `FreightNetworkGeo` corridor interpolation, `dwelling`/`waiting_siding`/`running`/`arrived` + violation telemetry, REST replay, `30s` headway stress, `/execute-co-sim`, and `WS /ws/sim` stream controls. | **4/4 PASSED** |
+| **Total Test Suite** | **84** | **Complete Module 4 Functional, Physical, Safety & Streaming Coverage** | **84/84 PASSED (100%)** |
 
 ### 6.8.8 End-to-End Operational Pipeline Driver (`Module4/run_module4.py`)
 
@@ -1636,6 +1658,86 @@ $ python Module4/run_module4.py
 ```
 
 
+### 6.8.9 Geospatial Telemetry Streaming & FastAPI Service (`geo.py`, `telemetry.py`, `api.py`)
+
+To project Module 4's 1D longitudinal simulation onto the real Chennai railway corridor and serve both REST replay and live WebSocket streams:
+
+1. **Spatial Bridge (`Module4/geo.py`):**
+   - `FreightNetworkGeo.load()` attempts to query live PostgreSQL + Apache AGE (`freight_network`) with a fast 1s connect timeout, falls back to the bundled OSM Chennai snapshot (`Module4/data/chennai_freight_network.json`: `89` stations, `8/8` precomputed corridors matching `Module2/data/forecasted_cargos.json`, `1,252` rail/siding ways), and synthesizes curved Chennai-area polylines for synthetic unit-test IDs (`_synthetic_corridor`).
+   - `TrackGeometry.interpolate(fraction)` maps normalized longitudinal chainage $f = \text{position\_m} / \text{length\_m} \in [0, 1]$ onto cumulative Haversine arc-length along the polyline `[lon, lat]` vertices and anchors a distinct entry siding coordinate (`siding_coord`) for queued trains.
+2. **Post-Assessment Trajectory & Event Sampler (`Module4/telemetry.py`):**
+   - `build_simulation_payload(...)` runs after `simulate_plan()` and either `assess()` (`mitigated=True`) or `evaluate_safety()` (`mitigated=False`).
+   - Maps each `TrainRun` across simulation time $t$ into `scheduled`, `dwelling` (yard loading/crew dwell or mid-corridor `"stall"` breakdown), `waiting_siding` (holding at entry siding for headway/closure lock), `running`, and `arrived`.
+   - Emits both uniform frame snapshots (`{t, train_id, lat, lon, segment_id, state, speed, position_km, load_tons, utilization, siding_id, violation, violation_kind}`) and state/violation-segmented `TripsLayer` trajectories (`path`, `timestamps`) plus geo-located `safety_events`.
+3. **Standalone FastAPI + WebSocket Microservice (`Module4/api.py`, Port `8004`):**
+   - Disambiguates Module 3's `CORRIDOR_OSM_NODE_OSM_NODE` prefix collision per `(origin, destination)` corridor so each corridor simulates independently (`_get_or_build_plan`), while supporting scenario stress toggles (`inject_breakdown`, `force_headway_s`, `reroute_train_id`/`reroute_segment_id`).
+   - **REST Endpoints:** `GET /health`, `GET /api/v1/sim/network`, `POST /api/v1/sim/run`, `POST /api/v1/sim/plan`, `GET /api/v1/sim/runs/{run_id}`, and `POST /execute-co-sim` (fulfilling the Section 6.7 `SimRequest` → `SimResult` Gatekeeper contract).
+   - **WebSocket Streaming:** `WS /ws/sim` and `WS /ws/sim/{run_id}` emit an initial `"init"` snapshot followed by paced `"frame"` messages and accept bidirectional `"play"`, `"pause"`, `"seek"`, `"speed"`, `"restart"`, and `"rerun"` control commands.
+
+6.9 Module 5 Reference Implementation: Graph-RAG Copilot & Two-Gate Systemic Triage Gatekeeper
+
+Source of truth: `Module5/` package (`schemas.py`, `llm_client.py`, `graph_rag.py`, `intent_parser.py`, `gatekeeper.py`, `api.py`, `test_module5.py`). Implemented in Python 3.13 with FastAPI and local Ollama (`phi3:latest` + `nomic-embed-text:latest`); verified with **5/5** passing unit/integration tests and live end-to-end Vite/Module 4 integration.
+
+```
+[ Operator Query / Command ]
+             │
+             ▼
+┌───────────────────────────────────────┐
+│ IntentParser + Anti-Hallucination     │
+│ Grounding Check (intent_parser.py)    │
+└──────┬───────────────────────┬────────┘
+       │ Informational Query   │ Action Command (parsed_intent)
+       ▼                       ▼
+┌─────────────────────┐ ┌──────────────────────────────────────┐
+│ GraphRAGEngine      │ │ Gate 1: Explicit Human Confirmation  │
+│ • Read-Only Cypher  │ │ operator_confirmed_intent == True?   │
+│ • AGE / OSM Graph   │ │ (False -> HTTP 422 Blocked)          │
+│ • M2 Demand + M4    │ └──────────────┬───────────────────────┘
+│ • nomic-embed + phi3│                │ Confirmed + Entity-Grounded
+└─────────────────────┘                ▼
+                        ┌──────────────────────────────────────┐
+                        │ Gate 2: Module 4 HTTP Verification   │
+                        │ POST :8004/execute-co-sim or /sim/run│
+                        └──────┬───────────────────────┬───────┘
+                 Violations=0  │                       │ Violations>0
+                               ▼                       ▼
+                   [ APPROVED_FOR_DISPATCH ] [ REJECTED_BY_SIMULATOR ]
+                               │                       │
+                               └───────────┬───────────┘
+                                           ▼
+                            [ Audit Log: Module5/audit_log.jsonl ]
+```
+
+### 6.9.1 Component Breakdown (`Module5/`)
+
+1. **Schemas (`Module5/schemas.py`):** Defines `CopilotCommandPayload` (Section 6.7 contract extended with optional `action_type`, `delay_hrs`, `breakdown_at_km`, `force_headway_s`, `loco_type`), `ParsedCommandIntent`, `RetrievedFact`, `CopilotChatRequest` / `CopilotChatResponse`, `TriageValidationResponse`, and `AuditEntry`.
+2. **Local LLM & Embedding Client (`Module5/llm_client.py`):** `OllamaClient` wraps `/api/tags`, `/api/generate` (`phi3:latest`, JSON extraction mode, `keep_alive="15m"`), and `/api/embed` (`nomic-embed-text:latest`) via `httpx`, automatically degrading to deterministic grounded fallback when Ollama is offline or in isolated CI tests.
+3. **Graph-RAG Query Engine (`Module5/graph_rag.py`):**
+   - Enforces read-only Cypher via `is_readonly_cypher()`, rejecting `CREATE`, `MERGE`, `DELETE`, `DETACH`, `SET`, `REMOVE`, `DROP`, `ALTER`, `INSERT`, and `UPDATE`.
+   - Builds an `OperationalContext` combining live Apache AGE queries (when PostgreSQL/AGE is reachable), `Module4/geo.py` Chennai topology, `Module2/data/forecasted_cargos.json` commodity demand totals, and active Module 4 fleet state.
+   - Ranks `RetrievedFact` candidates by lexical token overlap, exact train/corridor/commodity/station entity boosts, shortest-path graph traversals (`shortestPath` / NetworkX), and cosine similarity over `nomic-embed-text` embeddings.
+4. **Intent Extractor & Grounding Filter (`Module5/intent_parser.py`):** `IntentParser` classifies queries vs. dispatch commands (`reroute`, `hold`, `breakdown_test`, `headway_check`, `dispatch`) using deterministic regex parsing optionally enriched by `phi3:latest` JSON mode, then runs `_validate_grounding()` to flag nonexistent train IDs or invalid routes prior to confirmation.
+5. **Two-Gate Gatekeeper & FastAPI Service (`Module5/gatekeeper.py`, `Module5/api.py`, Port `8005`):**
+   - `POST /api/v1/triage-validation`: Enforces **Gate 1** (`HTTP 422` when `operator_confirmed_intent=False`), blocks unknown train/route IDs with `REJECTED_HALLUCINATION` (preventing fallback to default trains), executes **Gate 2** over HTTP against Module 4 (`SIMULATOR_ENGINE_URL` = `http://127.0.0.1:8004/execute-co-sim`, or `POST /api/v1/sim/run` for perturbation previews, returning `HTTP 503` if Module 4 is unreachable), returns `sim_preview_params`, and persists `AuditEntry` records to `Module5/audit_log.jsonl`.
+   - Additional endpoints: `GET /health`, `GET /api/v1/copilot/context`, `GET /api/v1/copilot/audit`, and `POST /api/v1/copilot/chat`.
+   - Verification (`Module5/test_module5.py`): **5/5 PASSED** (`test_readonly_cypher_guard`, `test_graph_rag_retrieval_and_shortest_path`, `test_intent_parser_extracts_and_blocks_hallucinations`, `test_gatekeeper_two_gate_contract_and_endpoints`, `test_gatekeeper_returns_503_when_module4_unreachable`).
+
+6.10 Frontend Digital Twin & Copilot Dashboard (`frontend/`)
+
+Source of truth: `frontend/` (`package.json`, `vite.config.js`, `index.html`, `src/App.jsx`, `src/components/MapCanvas.jsx`, `src/components/ControlDrawer.jsx`, `src/components/TelemetryPanel.jsx`, `src/components/PlaybackBar.jsx`, `src/components/CopilotDrawer.jsx`). Built with React 18.3.1, Vite 6, Tailwind CSS v4, Deck.gl 9, and MapLibre GL 5. *(Note: the single-file rule in Section 9 applies to standalone artifact previews; the production frontend uses modular Vite components).*
+
+- **7-Layer Geospatial Deck.gl Stack (`MapCanvas.jsx`):** Renders over a synchronized full-viewport MapLibre GL Carto Dark Matter basemap (with offline dark background style fallback):
+  1. `PathLayer` (`freight-network-mesh`): full `freight_network` rail/siding mesh.
+  2. `PathLayer` (`active-corridors`): active simulation corridors.
+  3. `TripsLayer` (`train-trips`): animated trailing paths (`trailLength=900s`) segmented by state and active violation windows.
+  4. `ScatterplotLayer` (`stations-layer`): active origin/destination yards & stations vs. background stations.
+  5. `ScatterplotLayer` (`sidings-layer`): corridor entry/passing sidings that highlight amber/gold whenever occupied by `waiting_siding` trains.
+  6. `ScatterplotLayer` (`hazard-rings-layer`): pulsing red rings around active safety/headway violations.
+  7. `ScatterplotLayer` (`train-heads-layer`): live train positions colored by state (`running` emerald, `dwelling` amber, `waiting_siding` gold, `arrived` slate, and crimson red on active violations).
+- **Dual Delivery & Interactive Controls (`App.jsx`, `ControlDrawer.jsx`, `PlaybackBar.jsx`):** Supports switching between **WS Stream** (live paced WebSocket frames from `/ws/sim` with StrictMode-safe mount disposal) and **REST Replay** (`POST /api/v1/sim/run` with `requestAnimationFrame` scrubbing), demand window (`30 / 60 / 112` cargos), locomotive selector (`WAG_9`, `WAG_12B`, `WDG_4D`), V2V Moving-Block mitigation toggle, Yard Loading toggle, `Inject Mid-Line Breakdown` (`75m` stall @ km 30), `30s Headway Stress`, speed controls (`30x–300x`), and click-to-jump hazard timeline ticks.
+- **Integrated Safe Copilot Tab (`CopilotDrawer.jsx`, `vite.config.js`):** Routes `/api/v1/copilot`, `/api/v1/triage-validation`, and `/m5-health` via Vite proxy to Module 5 (`127.0.0.1:8005`). Displays Ollama `phi3:latest` / grounded fallback status, Graph-RAG answers with read-only Cypher & retrieved fact citations, editable **Gate 1: Confirm Intent** cards (including a `Test Unconfirmed` HTTP `422` verification button), **Gate 2** verdicts (`APPROVED_FOR_DISPATCH`, `REJECTED_BY_SIMULATOR`, `REJECTED_HALLUCINATION`), and **Preview Result on Deck.gl Map**.
+
+
 7. Key Systemic Decisions & Trade-Off Matrix
 
 To defend architectural choices during engineering reviews or context evaluation, the following matrix summarises why specific approaches were taken. Evidence references point to Section 11.
@@ -1649,9 +1751,11 @@ To defend architectural choices during engineering reviews or context evaluation
 | Track capacity utilization | Autonomous Virtual Coupling (V2V platooning) | Static fixed-block track signaling | V2V communication compresses safe headway from 15 min to 3 min for trains departing within 30 min of each other; coordinates dynamic uncoupling at junctions. |
 | Station-to-track topology linking | KD-Tree Spatial Snapping (`scipy.spatial.cKDTree`, 500m threshold) | Manual GIS alignment; disconnected node topology | Real OSM station nodes are offset from track ways; KD-tree spatial projection inserts bidirectional `STATION_LINK` edges with yard switching speed limits ($15\text{ km/h}$). |
 | Routing & operational cost pricing | Locomotive powertrain energy modeling (WAG-9, WAG-12B, WDG-4D) | Flat distance-only tariffs | Scales traction energy costs ($0.12, 0.09, 0.18$ INR/ton-km) against physical gross train mass ($W_{\text{cargo}} + W_{\text{tare}}$), crew hourly costs, and intermediate station dwell delays. |
-| Human-AI automation safety | Two-gate triage loop (operator intent confirmation, then SimPy/Mesa physical validation) | Direct LLM script execution | Intent correctness and physical safety are independent mandatory gates. |
+| Human-AI automation safety | Two-gate triage loop (`Module5`: entity grounding + operator intent confirmation, then Module 4 HTTP physical validation) | Direct LLM script execution; single physical-only gate | Intent correctness, entity grounding (blocking hallucinated train/route IDs), and physical safety are enforced as independent mandatory gates with audit logging (`Module5/audit_log.jsonl`). |
+| Local LLM & Graph-RAG orchestration | Lightweight async `httpx` client over Ollama (`phi3:latest` + `nomic-embed-text:latest`) + hybrid AGE/OSM retrieval | Heavy LangChain/LlamaIndex wrapper; dual-store Neo4j CDC | Eliminates framework dependency bloat, runs offline on locally hosted Ollama models, enforces read-only Cypher, and provides deterministic grounded fallback when the LLM is unavailable. |
+| Digital Twin map & telemetry streaming | Standalone Module 4 FastAPI + WebSocket (`Module4/api.py`) + React/Deck.gl/MapLibre (`frontend/`) | Static Matplotlib plots; single REST-only or WS-only transport | Supports both instant `TripsLayer` scrubbing (`POST /api/v1/sim/run`) and live paced WebSocket playback (`WS /ws/sim`) mapped onto real Chennai `freight_network` geometry (`chennai_freight_network.json`). |
 | Un-instrumented legacy fleet telemetry | Pooled model (with an optional commodity embedding + UNK token), Cost-Matrix loss | Mandatory IoT sensors; per-corridor models only | A pooled model scored zero-shot matched corridor-fitted classical models under regime shifts and beat per-corridor LSTMs by about 16% (11.6.3). A withheld whole commodity beat Seasonal Naive in `baseline` (35/40) but not significantly in `hard`, and the embedding added nothing measurable to cold start (11.6.4). |
-| Simulation sandbox | Mesa 3.5.2 (agent-based) + SimPy 4.1.2 (discrete-event) two-tier sandbox (`Module4`) | AnyLogic; pure mathematical equations | Open-source, pure Python, testable in CI/CD. Multi-fidelity triage prunes candidates in $<0.5\text{ ms}$ (Tier 1) before simulating continuous locomotive dynamics and moving-block safety (Tier 2). Fully implemented & verified with 80/80 passing tests. |
+| Simulation sandbox | Mesa 3.5.2 (agent-based) + SimPy 4.1.2 (discrete-event) two-tier sandbox (`Module4`) | AnyLogic; pure mathematical equations | Open-source, pure Python, testable in CI/CD. Multi-fidelity triage prunes candidates in $<0.5\text{ ms}$ (Tier 1) before simulating continuous locomotive dynamics and moving-block safety (Tier 2). Fully implemented & verified with **84/84** passing tests. |
 | **Demand forecasting model** | **Pooled LSTM with calendar covariates (commodity embedding optional), equal-weight ensembled with LightGBM** (decision gate not passed) | Per-corridor single-layer LSTM (previous headline); Prophet alone; TFT; DeepAR-style | Per-corridor LSTMs lost to LightGBM in 38/40 hard-scenario blocks and tied persistence; pooling cut MAE about 20% and tied LightGBM (11.6.3). Ensembles beat LightGBM significantly in both scenarios and beat their neural members in `hard`; Prophet still wins `baseline`, where the generator is its own decomposition, and LightGBM + Prophet is a strong hedge for corridors with history (11.6.4). |
 | Asymmetric-cost handling | Cost-Matrix loss in the pooled network; optional **quantile** shift of LightGBM | Expectile shift; symmetric MSE; validation-recalibrated DeepAR quantiles | Accuracy dominates asymmetry; the quantile shift reduced LightGBM pinball loss 6.5-10% while the expectile shift was unstable on fat-tailed residuals (11.6.3). Validation recalibration did not transfer across blocks (11.6.5). |
 | Probabilistic output to Module 3 | Not adopted (point forecasts) | Gaussian-head "DeepAR-style" predictive distributions | In the hard scenario its mean-forecast row was 14th of 24 by nMAE (shifted rows 18th-23rd) and its nominal 80% intervals covered only 62-77% (11.6.5). |
@@ -1696,6 +1800,10 @@ FreightOS processes three primary dataset tiers:
 * **Scenario `hard`:** same trend/seasonal/weekday base, multiplied by (i) AR(1) log-noise with $\phi=0.7$ and stationary standard deviation 0.08, (ii) persistent level shifts (Poisson(2.5) change-points, each a log-normal multiplier with $\sigma=0.25$), and (iii) multi-day disruption or surge episodes (1% daily start probability, 3-10 days, multiplier $\in[0.3,0.6]$ or $[1.5,2.5]$).
 * **Caveat:** both scenarios are generated from the same priors the models fit; `baseline` coincides with Prophet's structural assumptions by construction. Real-data validation is open (Section 11.10).
 
+### 8.6 Module 4 Geospatial Snapshot & Module 5 Audit Artifacts (Revision 6)
+* **Chennai Rail Network Snapshot:** `Module4/data/chennai_freight_network.json` (`618.1 KB` OSM Overpass extract across `CHENNAI_BBOX = (12.70, 79.80, 13.35, 80.35)` containing `89` named stations, `1,252` rail/siding ways, and `8/8` KD-tree-snapped corridors matching `Module2/data/forecasted_cargos.json`). Serves as the automatic offline spatial fallback for `Module4/geo.py` and `Module5/graph_rag.py` when PostgreSQL/AGE is unreachable.
+* **Module 5 Gatekeeper Audit Log:** `Module5/audit_log.jsonl` (append-only JSONL ledger recording every Gate 1-confirmed triage run with `audit_id`, UTC timestamp, `operator_id`, `target_train_id`, `proposed_route_id`, verdict status, and KPIs).
+
 9. AI Agent Ingestion Guidance
 
 When an AI model ingests this document, it should follow these contextual rules for code generation, architectural expansion, or problem-solving:
@@ -1727,7 +1835,7 @@ The following substitutions keep the architecture intact while fitting a student
 | Module 3 (Optimization Engine) | Hybrid Elitist GA + OPT solver | `FreightHeuristicSolverImproved` with fitness caching, true elitism, seeded RNG, min-utilization penalty, Exact MILP baseline (PuLP/CBC with GAMS export), and V2V Virtual Coupling Planner (Sections 6.1, 6.2, 6.3) | Delivers sub-second dispatching (<1.0s vs 5.0s SLA) while retaining exact MILP benchmarks and dynamic convoy platooning. |
 | Module 3 (ST-GNN) | Spatiotemporal Graph Neural Network | Optional; a basic Graph Convolutional Network (GCN) over the corridor graph is an acceptable substitute | Full ST-GNN tuning is a substantial research effort on its own; a GCN demonstrates the same graph-learning concept. |
 | Module 4 (Simulation Sandbox) | AnyLogic Multi-Method Engine | SimPy (discrete-event) + Mesa (agent-based) | Avoids proprietary licensing friction and integrates directly into the same Python/CI stack as the rest of the system (see Section 3). |
-| Module 5 (LLM Copilot) | Production-grade local LLM deployment | Llama-3-8B/Mistral-7B via Ollama, treated as a proof-of-concept RAG demo rather than a production-accuracy target | Smaller local models are adequate to demonstrate the Graph-RAG + Gatekeeper pattern; chasing production-grade accuracy is out of scope for a demo. |
+| Module 5 (LLM Copilot) | Production-grade local LLM deployment | `phi3:latest` + `nomic-embed-text:latest` via local Ollama (`127.0.0.1:11434`), with deterministic grounded fallback (`Module5/`) | Demonstrates the complete hybrid Graph-RAG + Two-Gate Gatekeeper architecture on locally runnable weights with zero external API keys and strict anti-hallucination guarantees. |
 
 10.2 Recommended Team Allocation (2–3 members)
 
@@ -1748,10 +1856,10 @@ Integration weeks (31–33) are done together as a full team, regardless of the 
 | Optimization engine MVP (Module 3) | 7–12 | Working Elitist GA + OPT solver (`FreightHeuristicSolverImproved`, Section 6.1) with sub-second execution, Exact MILP baseline (`ExactMILPSolver`, Section 6.2), and Virtual Coupling Planner (`VirtualCouplingPlanner`, Section 6.3) | Fully Implemented & Verified |
 | Predictive analytics (Module 2) | 12–16 | Pooled commodity-embedding + calendar LSTM, LightGBM, and equal-weight ensemble trained on historical IR priors; Cost-Matrix loss; evaluation harness (Section 6.6) run across 40 blocks on real priors; cargo payload export | Fully Implemented & Verified |
 | End of semester 1 review & report | 16–18 | Data pipeline (Module 1) + optimization engine (Module 3) + demand forecaster (Module 2) demonstrated end-to-end via `Module3/run_module3.py`; interim report submission | Completed |
-| Simulation sandbox (Module 4) | 18–23 | SimPy/Mesa co-simulation validating Section 5 constraints, yard handling queues, locomotive dynamics (WAG-9, WAG-12B, WDG-4D), moving-block safety, and 3-min V2V platoons | Fully Implemented & Verified (80/80 Tests Passing) |
-| RAG copilot & gatekeeper (Module 5) | 23–27 | Graph-RAG query engine over Neo4j/AGE, plus the two-gate Gatekeeper (intent confirmation + physical safety validation, per Section 6.7) | Architecture Specified |
-| Frontend dashboard | 27–31 | React + Deck.gl dashboard visualizing corridor topology, train positions, and Copilot interaction | Scheduled |
-| Integration & system testing | 31–33 | Full pipeline wired together: ingestion → demand forecasting → optimization → simulation triage → dispatch approval → dashboard | Scheduled |
+| Simulation sandbox (Module 4) | 18–23 | SimPy/Mesa co-simulation validating Section 5 constraints, yard handling queues, locomotive dynamics (WAG-9, WAG-12B, WDG-4D), moving-block safety, 3-min V2V platoons, plus geospatial telemetry streaming & FastAPI/WebSocket API (`Module4/api.py`) | Fully Implemented & Verified (**84/84 Tests Passing**) |
+| RAG copilot & gatekeeper (Module 5) | 23–27 | Graph-RAG query engine (`phi3:latest` + `nomic-embed-text:latest` over AGE/OSM topology + Module 2/4 data), anti-hallucination filter, two-gate Gatekeeper (`POST /api/v1/triage-validation` per Section 6.7), and JSONL audit log (`Module5/api.py`) | Fully Implemented & Verified (**5/5 Tests Passing** + Live Ollama/M4 Verified) |
+| Frontend dashboard | 27–31 | React 18 + Vite 6 + Tailwind v4 + Deck.gl 9 + MapLibre GL 5 dashboard visualizing Chennai corridors, `TripsLayer` trails, stations/sidings, red safety violations, and `Safe Copilot` Gatekeeper controls (`frontend/`) | Fully Implemented & Verified (`vite build` + Chrome DevTools Dashboard Verified) |
+| Integration & system testing | 31–33 | Full pipeline wired together across Modules 1–5 (`8004`, `8005`, `5173`, Ollama `11434`): demand forecasting → GA+OPT → SimPy/Mesa streaming → Graph-RAG + Two-Gate Gatekeeper → Deck.gl map preview | **Verified End-to-End** (HTTP/WS Proxy & Pytest Suites Passing; Automated Chrome Pass on Copilot Tab Pending Remote Debugging) |
 | Documentation & viva prep | 33–35 | Final report, architecture defense against Section 7 trade-off matrix, demo rehearsal | Scheduled |
 
 Final report, architecture defense against Section 7s trade-off matrix, demo rehearsal
