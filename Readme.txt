@@ -24,8 +24,11 @@ TABLE OF CONTENTS
    4.3 Module 1: Ingestion Gateway & Knowledge Graph Routing API
    4.4 Module 2: Cognitive Demand Forecasting & Evaluation Harness
    4.5 Module 3: Operational Optimization Engine & Virtual Coupling
-   4.6 Integrated End-to-End Pipeline Execution
-   4.7 Troubleshooting & Common Issues FAQ
+   4.6 Module 4: SimPy/Mesa Digital Twin, Telemetry & FastAPI Service
+   4.7 Module 5: Graph-RAG Copilot & Two-Gate Gatekeeper Service
+   4.8 React + Deck.gl Web UI: Running Instructions, Pipeline & Controls Guide
+   4.9 Integrated End-to-End Pipeline Execution
+   4.10 Troubleshooting & Common Issues FAQ
 
 
 ================================================================================
@@ -384,10 +387,192 @@ Step 3: Generate Scalability Benchmark Curves
    scaling and saving the visualization to `Module3/data/scalability_benchmark.png`).
 
 --------------------------------------------------------------------------------
-4.6 Integrated End-to-End Pipeline Execution
+4.6 Module 4: SimPy/Mesa Digital Twin, Telemetry & FastAPI Service
+--------------------------------------------------------------------------------
+Module 4 validates Module 3 dispatch schedules under continuous locomotive physics,
+yard crane queues, moving-block V2V braking envelopes, and geospatial streaming.
+
+Step 1: Run the In-Process Pipeline Driver
+  python -m Module4.run_module4
+  (Executes Module 2 -> Module 3 -> Tier 1 (<0.5 ms) -> Tier 2 SimPy/Mesa
+   co-simulation and emits `Module4/latest_pipeline_run.json`).
+
+Step 2: Run the Module 4 Verification Suite (84 Tests)
+  python -m pytest Module4 -v
+  (Covers calibration proofs, SimPy yard/track locks, physics, Hypothesis safety
+   properties, geospatial interpolation, and FastAPI/WebSocket endpoints).
+
+Step 3: Start the Module 4 FastAPI + WebSocket Service (Port 8004)
+  python -m uvicorn Module4.api:app --host 127.0.0.1 --port 8004
+
+Key Module 4 API Endpoints:
+  - GET  /health                   : Service health & loaded freight_network source
+  - GET  /api/v1/sim/network       : Chennai stations, sidings, and rail ways
+  - POST /api/v1/sim/run           : Runs pipeline & returns full replay + TripsLayer data
+  - POST /api/v1/sim/plan          : Simulates a custom Module 3 Plan JSON
+  - POST /execute-co-sim           : Gatekeeper verification contract (SimRequest -> SimResult)
+  - WS   /ws/sim                   : Live paced WebSocket telemetry stream + controls
+
+--------------------------------------------------------------------------------
+4.7 Module 5: Graph-RAG Copilot & Two-Gate Gatekeeper Service
+--------------------------------------------------------------------------------
+Module 5 adds a natural-language Graph-RAG Copilot and a Two-Gate Systemic Triage
+Gatekeeper that blocks hallucinated IDs and unconfirmed or unsafe dispatches.
+
+Step 1 (Optional): Start Local Ollama for LLM + Embeddings
+  ollama serve
+  ollama pull phi3:latest
+  ollama pull nomic-embed-text:latest
+  (If Ollama is offline, Module 5 automatically uses its zero-hallucination
+   deterministic grounded fallback).
+
+Step 2: Run the Module 5 Verification Suite (5 Tests)
+  python -m pytest Module5/test_module5.py -v
+
+Step 3: Start the Module 5 FastAPI Service (Port 8005)
+  python -m uvicorn Module5.api:app --host 127.0.0.1 --port 8005
+
+Key Module 5 API Endpoints:
+  - GET  /health                   : Module 5, Ollama, and Module 4 connectivity status
+  - GET  /api/v1/copilot/context   : Active trains, corridors, commodities, and Ollama status
+  - GET  /api/v1/copilot/audit     : Recent Gatekeeper decisions (`Module5/audit_log.jsonl`)
+  - POST /api/v1/copilot/chat      : Graph-RAG query answering or Gate 1 intent extraction
+  - POST /api/v1/triage-validation : Two-Gate validation (Gate 1 HTTP 422 if unconfirmed;
+                                     Gate 2 invokes Module 4 over HTTP)
+
+--------------------------------------------------------------------------------
+4.8 React + Deck.gl Web UI: Running Instructions, Pipeline & Controls Guide
+--------------------------------------------------------------------------------
+The Web UI connects the full FreightOS pipeline in real time:
+  Module 2 (forecasted_cargos.json) -> Module 3 (GA+OPT + V2V Convoys) ->
+  Module 4 (SimPy/Mesa + geo.py Chennai Polylines + WebSocket/REST :8004) ->
+  React + Deck.gl Map + Module 5 Safe Copilot (:8005)
+
+A. Starting the Full Web Stack (3 Terminals from Repo Root)
+  Terminal 1 (Module 4 Simulation & WebSocket API):
+    python -m uvicorn Module4.api:app --host 127.0.0.1 --port 8004
+
+  Terminal 2 (Module 5 Graph-RAG & Gatekeeper API):
+    python -m uvicorn Module5.api:app --host 127.0.0.1 --port 8005
+
+  Terminal 3 (Frontend UI - first time run `npm.cmd install`):
+    cd frontend
+    npm.cmd install
+    npm.cmd run dev
+    (Note: On Windows PowerShell, use `npm.cmd` if `npm.ps1` is restricted).
+
+  Open in browser: http://localhost:5173/
+
+B. What Every Button, Toggle & Panel Does in the Web UI
+
+1. Top Header Bar
+   - Network Indicator        : Shows spatial source (`osm_chennai_snapshot`,
+                                `apache_age`, or `synthetic_fallback`).
+   - WS Status Badge          : In `WS Stream` mode, shows `WS connected` (green)
+                                or connection state.
+   - Safety Verdict Pill      : Overall simulation safety verdict:
+                                `ACCEPT` (green, 0 hazards),
+                                `DEGRADED` (amber, safe via moving-block braking),
+                                `REJECT` (red, headway or collision violation).
+
+2. Left Panel: Simulation Controls
+   - `WS Stream` / `REST Replay` :
+       * `WS Stream`: Streams live paced frames from `WS /ws/sim` and sends
+         play/pause/seek/speed/rerun commands back to FastAPI over WebSocket.
+       * `REST Replay`: Fetches the complete pre-computed run via
+         `POST /api/v1/sim/run` for smooth client-side timeline scrubbing.
+   - `Demand Window` (`30 units` / `60 units` / `112 units`):
+       Selects how many forecasted cargo orders from Module 2 are dispatched
+       (e.g., `30` provisions 6 rakes across 3 corridors; `60` provisions 10 rakes
+       across 5 corridors).
+   - `Locomotive Traction Model` dropdown:
+       Switches continuous traction/braking physics between `WAG-9` (Electric),
+       `WAG-12B` (Heavy Twin Electric), and `WDG-4D` (Diesel).
+   - `V2V Moving-Block` checkbox:
+       * Checked (default): Enables conservative moving-block braking so trailing
+         trains slow safely behind a stalled or slower leader.
+       * Unchecked: Disables moving-block reaction to expose raw unmitigated
+         collisions and braking margin violations in red.
+   - `Yard Loading & Dwell` checkbox:
+       * Checked: Simulates SimPy gantry crane slot contention & crew dwell
+         (`dwelling` state at origin yards).
+       * Unchecked: Uses instantaneous yard release (`YardParams.instant()`).
+   - `Inject Mid-Line Breakdown` checkbox:
+       Injects a 75-minute mechanical stall at km 30 on the lead train of a
+       multi-train corridor. Combine with unchecked `V2V Moving-Block` to
+       visualize a red `REAR_END_COLLISION`.
+   - `30s Headway Stress` checkbox:
+       Forces a 30-second segment lock release on a follower train to trigger and
+       inspect red `DEPARTURE_CLEARANCE` / `HEADWAY` violations.
+   - `Run Digital Twin` button:
+       Re-runs Module 4 with the selected parameters (over WebSocket `"rerun"` or
+       REST `POST /api/v1/sim/run`) and updates the map, trips, and alerts.
+   - `Tier 1 / Tier 2` & `Max V2V Delay`:
+       Displays analytic triage time (ms), SimPy/Mesa co-sim time (ms), and peak
+       follower braking delay (seconds).
+
+3. Center Map Canvas (Deck.gl + MapLibre GL)
+   - Mouse Drag / Scroll / Right-Drag: Pan, zoom, and tilt/rotate 3D camera.
+   - Animated Trails (`TripsLayer`): Cyan/amber/red trails showing train motion
+     along actual Chennai `freight_network` rail geometry.
+   - Train Heads (`ScatterplotLayer`):
+       * Green = `running`, Amber = `dwelling` (yard/stall), Gold = `waiting_siding`,
+         Slate = `arrived`, Crimson Red = active safety/headway violation.
+       * Hover for speed, chainage (km), cargo load (t), and violation details;
+         click any train to select and focus the camera on it.
+   - Stations & Sidings (`ScatterplotLayer`):
+       * Blue/White circles = Stations & Yards; Purple circles = Sidings (pulse
+         bright gold/amber whenever a train is holding in `waiting_siding`).
+   - Pulsing Red Rings: Highlight exact geo-coordinates of active safety events.
+
+4. Right Panel — Tab 1: `Fleet & Alerts`
+   - `Headway & Safety Alerts` list: Lists every violation (`kind`, train pair,
+     chainage, actual vs. required gap). Clicking any red alert card pauses
+     playback, jumps the clock to the violation timestamp, and zooms to it.
+   - `Live Fleet Telemetry` list: Shows every train's live state, corridor, speed
+     (km/h), and chainage (km). Clicking a train centers the map on it.
+
+5. Right Panel — Tab 2: `Safe Copilot` (Module 5)
+   - Status Strip & `Use LLM` checkbox: Displays `Ollama phi3:latest` (or
+     `Grounded Fallback`). Uncheck `Use LLM` to force instant deterministic mode.
+   - Quick Prompt Chips:
+       * `Coal Corridors (RAG)`: Asks Graph-RAG about Coal corridors and lowest-cost
+         locomotives.
+       * `Safe Reroute (Gate 1->2)`: Stages a safe bypass reroute for
+         `TRAIN_BCNHL_001` (`APPROVED_FOR_DISPATCH`).
+       * `30s Headway Test (Reject)`: Stages a 30s headway stress test
+         (`REJECTED_BY_SIMULATOR`).
+       * `Hallucination Guard`: Tests a nonexistent train (`TRAIN_FAKE_999`) to
+         demonstrate the anti-hallucination filter (`REJECTED_HALLUCINATION`).
+   - `Read-Only Cypher` & `Retrieved Ground Truth`: Expandable provenance showing
+     the executed Cypher query and retrieved graph/fleet facts.
+   - `Gate 1: Confirm Intent` Card (for dispatch commands):
+       * Editable `Target Train` and `Route / Corridor` fields with a `Grounded`
+         or `Hallucination Flag` badge.
+       * `Confirm & Run Gate 2` button: Sets `operator_confirmed_intent=true`,
+         calls Module 5 `POST /api/v1/triage-validation` -> Module 4 Gate 2, and
+         logs the decision to `Module5/audit_log.jsonl`.
+       * `Test Unconfirmed` button: Submits with `operator_confirmed_intent=false`
+         to demonstrate Gate 1 blocking unconfirmed actuation with HTTP `422`.
+       * `Preview Result on Deck.gl Map` button (shown after Gate 2 completes):
+         Loads that exact Gatekeeper scenario onto the Deck.gl map for visual
+         inspection.
+   - Chat Input & Send Button: Ask any Graph-RAG question or type a custom command
+     (e.g., `"Hold TRAIN_BOXNHL_002 by 1.0 hours"`).
+
+6. Bottom Playback Bar
+   - `Play / Pause` button: Starts or pauses timeline playback.
+   - `Restart` button: Resets the simulation clock to the start timestamp.
+   - `T+HH:MM:SS` Clock & Timeline Scrubber: Drag to scrub through the entire
+     dispatch window; red vertical tick marks indicate safety violation times.
+   - Speed Multiplier (`30x`, `60x`, `120x`, `300x`): Controls playback speed.
+   - Color Legend: Quick reference for train states, violations, stations, and sidings.
+
+--------------------------------------------------------------------------------
+4.9 Integrated End-to-End Pipeline Execution
 --------------------------------------------------------------------------------
 To run the complete dataflow sequentially from demand forecasting to operational 
-optimization and dispatch:
+optimization and co-simulation verification:
 
   # 1. Generate multi-corridor forecasts and export cargo payloads:
   python Module2/demand_pipeline_version3.py --model ensemble --n-corridors 8 --epochs 25
@@ -395,8 +580,13 @@ optimization and dispatch:
   # 2. Run fleet dispatch optimization and virtual coupling platooning:
   python Module3/run_module3.py
 
+  # 3. Run Module 4 multi-fidelity co-simulation & Gatekeeper payload generation:
+  python -m Module4.run_module4
+
+  # 4. Launch Module 4 (8004), Module 5 (8005), and Frontend (5173) per Section 4.8.
+
 --------------------------------------------------------------------------------
-4.7 Troubleshooting & Common Issues FAQ
+4.10 Troubleshooting & Common Issues FAQ
 --------------------------------------------------------------------------------
 Q1: "psycopg2.OperationalError: could not connect to server: Connection refused"
 A1: PostgreSQL is either not installed or not running on port 5432.
@@ -415,6 +605,16 @@ Q3: "Where are the outputs and plots saved?"
 A3: - Cargo JSON payload: `Module2/data/forecasted_cargos.json`
     - Module 2 evaluation tables & plots: `Module2/module2_eval_out/`
     - Module 3 benchmark plots & GAMS files: `Module3/data/`
+    - Module 4 latest pipeline run & geo snapshot: `Module4/latest_pipeline_run.json`,
+      `Module4/data/chennai_freight_network.json`
+    - Module 5 Gatekeeper audit log: `Module5/audit_log.jsonl`
+
+Q4: "npm cannot be loaded because running scripts is disabled on Windows PowerShell"
+A4: Run `npm.cmd install` and `npm.cmd run dev` inside `frontend/` instead of `npm`.
+
+Q5: "Safe Copilot says Grounded Fallback instead of Ollama phi3:latest"
+A5: Ensure Ollama is running (`ollama serve`) and `phi3:latest` + `nomic-embed-text:latest`
+    are pulled (`ollama list`). Module 5 remains fully functional in Grounded Fallback mode.
 
 ================================================================================
                                 END OF README
