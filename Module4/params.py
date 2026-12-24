@@ -1,8 +1,5 @@
-"""Simulation parameters. EVERYTHING HERE IS AN ASSUMPTION, not measured IR data.
-
-Order-of-magnitude values from public locomotive specs; treat sim results as
-'plausible physics', not validated against real operations (see spec Section 11 discipline).
-Replace with RDSO/IR figures when available.
+"""Traction ratings use RDSO references in the master specification, section 6.8.5.
+Braking references and assumptions are documented there. Generic tare and yard defaults are simulation assumptions.
 """
 from __future__ import annotations
 from dataclasses import dataclass
@@ -11,21 +8,82 @@ from typing import Dict
 G = 9.81  # m/s^2
 
 
+# Loaded BOXN wagons, level tangent track, excluding locomotive.
+# RDSO PUB0002 Rev 0, section 3(iii-iv) and EL/SPEC/0127 Rev 1, 2.2.1.
+# A + B V + C V^2 in kgf per metric tonne, V in km/h (up to 120).
+BOXN_DAVIS = (0.6438797, 0.01047218, 0.00007323)
+BOXN_START_KGF_PER_T = 4.0  # includes acceleration reserve
+
+@dataclass(frozen=True)
+class DavisCurve:
+    source: str
+    coefficients: tuple[float, float, float]
+
+
+LOADED_BOXN = DavisCurve("loaded BOXN", BOXN_DAVIS)
+# RDSO draft 60-BD-97 Rev 1, Annexure B item 12. BOXNS is a proxy only.
+EMPTY_BOXNS = DavisCurve("empty BOXNS (draft)", (1.333973, 0.021983, 0.000242))
+
+
+@dataclass(frozen=True)
+class WagonSpec:
+    tare_t: float
+    payload_t: float
+    loaded: DavisCurve
+    empty: DavisCurve
+
+
+# Indian Railways CAMTECH restoration handbook, p. 47. Only the masses
+# are class-specific. Replace proxy curves when class trials are available.
+WAGONS = {
+    "BOXNHL": WagonSpec(20.60, 71.00, LOADED_BOXN, EMPTY_BOXNS),
+    "BCNHL": WagonSpec(20.80, 70.80, LOADED_BOXN, EMPTY_BOXNS),
+}
+
+
+# Reference freight rake, shared across traction types. See section 6.8.5.
+RAKE_LENGTH_M = 700.0  # assumed
+PIPE_SPEED_MPS = (260.0 + 280.0) / 2  # South Central Railway air brake training
+CYLINDER_FILL_S = (18.0 + 30.0) / 2  # RDSO wagon manual form 720-C
+# Equivalent dead time for evenly distributed wagons and linear pressure rise.
+RAKE_RESPONSE_S = (RAKE_LENGTH_M / PIPE_SPEED_MPS + CYLINDER_FILL_S) / 2
+# Fit distance including response exactly once to TRI-NETRA level-track guidance.
+REFERENCE_SPEED_MPS = 75.0 / 3.6
+REFERENCE_EBD_M = 1000.0
+RAKE_DECEL_MPS2 = REFERENCE_SPEED_MPS**2 / (
+    2 * (REFERENCE_EBD_M - REFERENCE_SPEED_MPS * RAKE_RESPONSE_S)
+)
+
+
 @dataclass(frozen=True)
 class LocoParams:
     name: str
-    power_w: float                 # continuous traction power at rail      [ASSUMED]
-    tractive_effort_n: float       # starting tractive effort                [ASSUMED]
-    service_decel_mps2: float      # service brake, loaded freight           [ASSUMED]
-    emergency_decel_mps2: float    # emergency brake                         [ASSUMED]
-    brake_delay_s: float           # brake-pipe propagation / build-up delay [ASSUMED]
-    rolling_resistance: float = 0.003   # dimensionless (N per N of weight)  [ASSUMED]
+    power_w: float                 # power cap in P/v (diesel uses traction input)
+    tractive_effort_n: float       # starting tractive effort
+    # Same full-service and emergency cylinder targets in form 720-C.
+    # Equal developed rates are a proxy pending formation-specific trials.
+    service_decel_mps2: float = RAKE_DECEL_MPS2
+    emergency_decel_mps2: float = RAKE_DECEL_MPS2
+    brake_delay_s: float = RAKE_RESPONSE_S
+    # None selects the rake Davis curve. Preserve dimensionless overrides for custom
+    # scenarios and the zero-resistance IDEAL calibration.
+    rolling_resistance: float | None = None
+    davis: DavisCurve = LOADED_BOXN
+
+    @property
+    def traction_summary(self) -> str:
+        basis = " traction input upper bound" if self.name == "WDG_4D" else ""
+        return f"{self.power_w / 1000:g} kW{basis} / {self.tractive_effort_n / 1000:g} kN"
 
 
 LOCOS: Dict[str, LocoParams] = {
-    "WAG_9":  LocoParams("WAG_9",  6.0e6, 460e3, 0.35, 0.60, 8.0),
-    "WAG_12B": LocoParams("WAG_12B", 9.0e6, 700e3, 0.35, 0.60, 8.0),
-    "WDG_4D": LocoParams("WDG_4D", 3.3e6, 540e3, 0.30, 0.55, 8.0),
+    # RDSO/2008/EL/SPEC/0071 draft Rev. 6, p. 17, WAG9 column, dry rail minima.
+    "WAG_9": LocoParams("WAG_9", 4_500_000, 460_000),
+    # RDSO Annual Report 2020-21, WAG12B, 22.5 t axle load.
+    "WAG_12B": LocoParams("WAG_12B", 9_000_000, 706_000),
+    # RDSO MP-MISC-312, main particulars. 4150 mechanical hp feeds the transmission.
+    # This upper bound omits electrical and mechanical losses downstream.
+    "WDG_4D": LocoParams("WDG_4D", 4150 * 745.699872, 540_000),
 }
 
 # Idealised loco: instant accel/brake. A physics-free sim must reproduce Module 3 exactly;

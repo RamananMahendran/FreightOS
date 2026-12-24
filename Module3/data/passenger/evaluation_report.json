@@ -1,0 +1,86 @@
+{
+  "scope": "Unverified synthetic demo; incomplete passenger and physical track coverage",
+  "iterations": 8,
+  "ga_seed": 73,
+  "n_cargos": 30,
+  "scenario_seeds": [
+    25,
+    26,
+    27
+  ],
+  "note": "Paired ordinary-delay scenarios, distinct from the severe-disruption forecast test family. No operational safety or model superiority claim.",
+  "results": [
+    {
+      "seed": 25,
+      "stgnn": false,
+      "scheduled_trains": 1,
+      "deferred_trains": 5,
+      "shipped_tons": 132.39000000000001,
+      "conflicts": 0,
+      "submitted_errors": 0,
+      "schedule_deviations": 0,
+      "forecast_status": "timetable_only",
+      "elapsed_s": 10.096
+    },
+    {
+      "seed": 25,
+      "stgnn": true,
+      "scheduled_trains": 1,
+      "deferred_trains": 5,
+      "shipped_tons": 132.39000000000001,
+      "conflicts": 0,
+      "submitted_errors": 0,
+      "schedule_deviations": 0,
+      "forecast_status": "stgnn_simulation",
+      "elapsed_s": 6.823
+    },
+    {
+      "seed": 26,
+      "stgnn": false,
+      "scheduled_trains": 1,
+      "deferred_trains": 5,
+      "shipped_tons": 132.39000000000001,
+      "conflicts": 0,
+      "submitted_errors": 0,
+      "schedule_deviations": 0,
+      "forecast_status": "timetable_only",
+      "elapsed_s": 6.13
+    },
+    {
+      "seed": 26,
+      "stgnn": true,
+      "scheduled_trains": 1,
+      "deferred_trains": 5,
+      "shipped_tons": 132.39000000000001,
+      "conflicts": 0,
+      "submitted_errors": 0,
+      "schedule_deviations": 0,
+      "forecast_status": "stgnn_simulation",
+      "elapsed_s": 4.973
+    },
+    {
+      "seed": 27,
+      "stgnn": false,
+      "scheduled_trains": 1,
+      "deferred_trains": 5,
+      "shipped_tons": 132.39000000000001,
+      "conflicts": 0,
+      "submitted_errors": 0,
+      "schedule_deviations": 0,
+      "forecast_status": "timetable_only",
+      "elapsed_s": 6.023
+    },
+    {
+      "seed": 27,
+      "stgnn": true,
+      "scheduled_trains": 1,
+      "deferred_trains": 5,
+      "shipped_tons": 132.39000000000001,
+      "conflicts": 0,
+      "submitted_errors": 0,
+      "schedule_deviations": 0,
+      "forecast_status": "stgnn_simulation",
+      "elapsed_s": 4.928
+    }
+  ]
+}

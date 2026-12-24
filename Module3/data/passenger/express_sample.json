@@ -1,0 +1,10 @@
+{
+  "retrieved_on": "2026-12-24",
+  "effective_from": null,
+  "coverage": "incomplete",
+  "note": "Two published secondary-source express examples, not an exhaustive or same-edition timetable. Mixed with 2023 suburban records only in the labelled synthetic demo. Timing anchors use departure times (including dwell).",
+  "services": [
+    {"train_id":"12635","service_type":"express","weekdays":[0,1,2,3,4,5,6],"source_url":"https://erail.in/train-enquiry/12635/MS/MDU","stops":[{"code":"MS","time_hrs":13.25,"published_time":"13:15"},{"code":"TBM","time_hrs":13.7,"published_arrival":"13:40","published_time":"13:42"},{"code":"CGL","time_hrs":14.166666666666666,"published_arrival":"14:08","published_time":"14:10"}]},
+    {"train_id":"12605","service_type":"express","weekdays":[0,1,2,3,4,5,6],"source_url":"https://www.confirmtkt.com/train-schedule/12605","stops":[{"code":"MS","time_hrs":15.666666666666666,"published_time":"15:40"},{"code":"TBM","time_hrs":16.116666666666667,"published_arrival":"16:05","published_time":"16:07"},{"code":"CGL","time_hrs":16.583333333333332,"published_arrival":"16:33","published_time":"16:35"}]}
+  ]
+}

@@ -58,7 +58,6 @@ def _validate_grounding(
     errors: List[str] = []
     warnings: List[str] = []
     known_trains = sorted(ctx.trains.keys())
-    known_corridors = sorted(ctx.corridors.keys())
 
     if not intent.target_train_id:
         errors.append(
@@ -79,22 +78,16 @@ def _validate_grounding(
             )
         else:
             errors.append("No route or corridor ID identified.")
-    else:
-        route_ok = (
-            intent.proposed_route_id in ctx.corridors
-            or intent.proposed_route_id.startswith(("BYPASS", "CORRIDOR_BYPASS", "ROUTE_BYPASS"))
-            or intent.proposed_route_id in ctx.stations_by_id
-        )
-        if not route_ok:
-            errors.append(
-                f"Unknown route '{intent.proposed_route_id}'. Expected one of active corridors "
-                f"({', '.join(known_corridors)}) or a valid BYPASS_* override."
-            )
-        elif intent.proposed_route_id not in ctx.corridors:
-            warnings.append(
-                f"'{intent.proposed_route_id}' is a synthetic bypass override not currently in freight_network; "
-                "Module 4 will validate physical headway bounds against it."
-            )
+    elif intent.proposed_route_id not in ctx.corridors:
+        errors.append(f"Unknown corridor '{intent.proposed_route_id}' in this run.")
+    if intent.target_train_id in ctx.trains:
+        loco = ctx.trains[intent.target_train_id]["loco"]
+        if intent.loco_type and intent.loco_type != loco:
+            errors.append(f"The displayed train uses {loco}. Select the proposed locomotive and run again.")
+        elif not intent.loco_type:
+            intent.loco_type = loco
+    if intent.allocated_wagons:
+        errors.append("The plan has no individual wagon IDs. Use its existing cargo allocation.")
 
     intent.grounding_errors = errors
     intent.grounding_warnings = warnings
@@ -142,7 +135,7 @@ class IntentParser:
 
         wagons = [w.upper() for w in _WAGON_RE.findall(query) if not w.upper().startswith("TRAIN_")]
         loco_m = _LOCO_RE.search(query)
-        loco_type = _normalize_loco(loco_m.group(1) if loco_m else None)
+        loco_type = _normalize_loco(loco_m.group(1)) if loco_m else None
 
         delay_hrs = 0.0
         if action_type == "hold":

@@ -1,15 +1,15 @@
 {
   "status": "APPROVED_FOR_DISPATCH",
-  "optimizer_duration_s": 0.071,
-  "tier1_elapsed_ms": 1.7,
-  "tier2_duration_s": 0.004,
+  "optimizer_duration_s": 0.044,
+  "tier1_elapsed_ms": 0.46,
+  "tier2_duration_s": 0.059,
   "trains_scheduled": 6,
   "convoys_formed": 2,
   "safety_verdict": "ACCEPT",
   "gatekeeper_contract": {
     "headway_safety_violations": 0,
     "hazard_location": null,
-    "delay_reduction_percentage": 1.38,
-    "estimated_arrival_time": 3.71
+    "delay_reduction_percentage": 2.05,
+    "estimated_arrival_time": 3.3
   }
 }

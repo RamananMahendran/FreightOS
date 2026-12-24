@@ -1,0 +1,967 @@
+{
+  "trains": [
+    {
+      "id": "F_1",
+      "origin": "WJ",
+      "destination": "PALR",
+      "segment_id": "WJ_PALR_SINGLE_LINE",
+      "ready_time_hrs": 5.5,
+      "max_capacity_tons": 1000.0,
+      "wagon_type": null,
+      "wagon_count": null,
+      "priority": 1.0,
+      "yard_arrival_hrs": null
+    },
+    {
+      "id": "F_2",
+      "origin": "PALR",
+      "destination": "WJ",
+      "segment_id": "WJ_PALR_SINGLE_LINE",
+      "ready_time_hrs": 7.5,
+      "max_capacity_tons": 1000.0,
+      "wagon_type": null,
+      "wagon_count": null,
+      "priority": 1.0,
+      "yard_arrival_hrs": null
+    },
+    {
+      "id": "F_3",
+      "origin": "WJ",
+      "destination": "PALR",
+      "segment_id": "WJ_PALR_SINGLE_LINE",
+      "ready_time_hrs": 9.75,
+      "max_capacity_tons": 1000.0,
+      "wagon_type": null,
+      "wagon_count": null,
+      "priority": 1.0,
+      "yard_arrival_hrs": null
+    },
+    {
+      "id": "F_4",
+      "origin": "PALR",
+      "destination": "WJ",
+      "segment_id": "WJ_PALR_SINGLE_LINE",
+      "ready_time_hrs": 11.5,
+      "max_capacity_tons": 1000.0,
+      "wagon_type": null,
+      "wagon_count": null,
+      "priority": 1.0,
+      "yard_arrival_hrs": null
+    },
+    {
+      "id": "F_5",
+      "origin": "WJ",
+      "destination": "PALR",
+      "segment_id": "WJ_PALR_SINGLE_LINE",
+      "ready_time_hrs": 18.3,
+      "max_capacity_tons": 1000.0,
+      "wagon_type": null,
+      "wagon_count": null,
+      "priority": 1.0,
+      "yard_arrival_hrs": null
+    },
+    {
+      "id": "F_6",
+      "origin": "PALR",
+      "destination": "WJ",
+      "segment_id": "WJ_PALR_SINGLE_LINE",
+      "ready_time_hrs": 20.65,
+      "max_capacity_tons": 1000.0,
+      "wagon_type": null,
+      "wagon_count": null,
+      "priority": 1.0,
+      "yard_arrival_hrs": null
+    }
+  ],
+  "cargos": [
+    {
+      "id": "C_1",
+      "origin": "WJ",
+      "destination": "PALR",
+      "weight": 100.0,
+      "priority": 1.0,
+      "due_date_offset_hrs": 24.0,
+      "commodity": null
+    },
+    {
+      "id": "C_2",
+      "origin": "PALR",
+      "destination": "WJ",
+      "weight": 100.0,
+      "priority": 1.0,
+      "due_date_offset_hrs": 24.0,
+      "commodity": null
+    },
+    {
+      "id": "C_3",
+      "origin": "WJ",
+      "destination": "PALR",
+      "weight": 100.0,
+      "priority": 1.0,
+      "due_date_offset_hrs": 24.0,
+      "commodity": null
+    },
+    {
+      "id": "C_4",
+      "origin": "PALR",
+      "destination": "WJ",
+      "weight": 100.0,
+      "priority": 1.0,
+      "due_date_offset_hrs": 24.0,
+      "commodity": null
+    },
+    {
+      "id": "C_5",
+      "origin": "WJ",
+      "destination": "PALR",
+      "weight": 100.0,
+      "priority": 1.0,
+      "due_date_offset_hrs": 24.0,
+      "commodity": null
+    },
+    {
+      "id": "C_6",
+      "origin": "PALR",
+      "destination": "WJ",
+      "weight": 100.0,
+      "priority": 1.0,
+      "due_date_offset_hrs": 24.0,
+      "commodity": null
+    }
+  ],
+  "segments": [
+    {
+      "speed_sections": [],
+      "distance_km": 10.235281273751925,
+      "speed_limit_kmh": 50.0,
+      "route_source": null,
+      "id": "WJ_PALR_SINGLE_LINE",
+      "traversing_time_hrs": 0.21812768106323754,
+      "safe_headway_hrs": 0.04
+    }
+  ],
+  "train_sequence": [
+    "F_2",
+    "F_5",
+    "F_6",
+    "F_4",
+    "F_1",
+    "F_3"
+  ],
+  "allocation": {
+    "C_1": "F_1",
+    "C_2": "F_2",
+    "C_3": "F_1",
+    "C_4": "F_2",
+    "C_5": "F_1",
+    "C_6": "F_2"
+  },
+  "remaining_capacity": {
+    "F_1": 700.0,
+    "F_2": 700.0,
+    "F_3": 1000.0,
+    "F_4": 1000.0,
+    "F_5": 1000.0,
+    "F_6": 1000.0
+  },
+  "claimed_arrivals": {
+    "F_2": 7.974794347729905,
+    "F_5": 18.74146101439657,
+    "F_6": 21.5247943477299,
+    "F_4": 12.008127681063236,
+    "F_1": 5.974794347729905,
+    "F_3": 10.174794347729902
+  },
+  "convoys": [],
+  "passenger_context": {
+    "schema_version": 1,
+    "epoch": "2026-12-21T00:00:00+05:30",
+    "horizon_hrs": 24.0,
+    "cutoff_hrs": 0.0,
+    "resources": [
+      {
+        "id": "WJ_PALR_SINGLE_LINE",
+        "length_km": 10.235281273751925,
+        "clearance_hrs": 0.04,
+        "kind": "section",
+        "capacity": 1,
+        "conflict_groups": [],
+        "path": [
+          [
+            79.8189593,
+            12.796723
+          ],
+          [
+            79.8213781,
+            12.7953791
+          ],
+          [
+            79.8223779,
+            12.7948178
+          ],
+          [
+            79.8225216,
+            12.794737
+          ],
+          [
+            79.8240096,
+            12.793887
+          ],
+          [
+            79.8281931,
+            12.7914974
+          ],
+          [
+            79.8353594,
+            12.7875302
+          ],
+          [
+            79.8391058,
+            12.7854001
+          ],
+          [
+            79.8423375,
+            12.7836176
+          ],
+          [
+            79.8438453,
+            12.7827906
+          ],
+          [
+            79.8442699,
+            12.7825975
+          ],
+          [
+            79.8447049,
+            12.7824524
+          ],
+          [
+            79.8451247,
+            12.7823367
+          ],
+          [
+            79.8456355,
+            12.7822653
+          ],
+          [
+            79.8462676,
+            12.7821959
+          ],
+          [
+            79.8469375,
+            12.7820969
+          ],
+          [
+            79.8491836,
+            12.7817855
+          ],
+          [
+            79.8505514,
+            12.7815896
+          ],
+          [
+            79.8555084,
+            12.7808973
+          ],
+          [
+            79.8572845,
+            12.7806435
+          ],
+          [
+            79.858872,
+            12.7804054
+          ],
+          [
+            79.8667755,
+            12.7793145
+          ],
+          [
+            79.8683203,
+            12.7790986
+          ],
+          [
+            79.868833,
+            12.7790338
+          ],
+          [
+            79.8694566,
+            12.7789014
+          ],
+          [
+            79.8696881,
+            12.7788338
+          ],
+          [
+            79.8700497,
+            12.7787283
+          ],
+          [
+            79.8716043,
+            12.7782535
+          ],
+          [
+            79.8767317,
+            12.7769122
+          ],
+          [
+            79.8779675,
+            12.7765889
+          ],
+          [
+            79.8822309,
+            12.7754836
+          ],
+          [
+            79.8828533,
+            12.7753293
+          ],
+          [
+            79.8847175,
+            12.7748672
+          ],
+          [
+            79.8944377,
+            12.7723449
+          ],
+          [
+            79.8945041,
+            12.7723266
+          ],
+          [
+            79.896358,
+            12.7718148
+          ],
+          [
+            79.8968884,
+            12.7716068
+          ],
+          [
+            79.8974136,
+            12.7713827
+          ],
+          [
+            79.8981893,
+            12.7710182
+          ],
+          [
+            79.9004413,
+            12.7698114
+          ],
+          [
+            79.9013173,
+            12.769342
+          ],
+          [
+            79.9068662,
+            12.7664414
+          ]
+        ]
+      }
+    ],
+    "routes": {
+      "F_1": [
+        {
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "duration_hrs": 0.21812768106323754,
+          "direction": 1,
+          "holding_after": null
+        }
+      ],
+      "F_2": [
+        {
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "duration_hrs": 0.21812768106323754,
+          "direction": -1,
+          "holding_after": null
+        }
+      ],
+      "F_3": [
+        {
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "duration_hrs": 0.21812768106323754,
+          "direction": 1,
+          "holding_after": null
+        }
+      ],
+      "F_4": [
+        {
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "duration_hrs": 0.21812768106323754,
+          "direction": -1,
+          "holding_after": null
+        }
+      ],
+      "F_5": [
+        {
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "duration_hrs": 0.21812768106323754,
+          "direction": 1,
+          "holding_after": null
+        }
+      ],
+      "F_6": [
+        {
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "duration_hrs": 0.21812768106323754,
+          "direction": -1,
+          "holding_after": null
+        }
+      ]
+    },
+    "reservations": [
+      {
+        "train_id": "P_40902",
+        "resource_id": "WJ_PALR_SINGLE_LINE",
+        "enter_hrs": 5.55,
+        "exit_hrs": 5.716666666666667,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "P_40702",
+        "resource_id": "WJ_PALR_SINGLE_LINE",
+        "enter_hrs": 6.366666666666666,
+        "exit_hrs": 6.533333333333333,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "P_44001",
+        "resource_id": "WJ_PALR_SINGLE_LINE",
+        "enter_hrs": 6.716666666666667,
+        "exit_hrs": 6.883333333333333,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "P_40802",
+        "resource_id": "WJ_PALR_SINGLE_LINE",
+        "enter_hrs": 7.5,
+        "exit_hrs": 7.666666666666667,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "P_40904",
+        "resource_id": "WJ_PALR_SINGLE_LINE",
+        "enter_hrs": 8.5,
+        "exit_hrs": 8.65,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "P_16111",
+        "resource_id": "WJ_PALR_SINGLE_LINE",
+        "enter_hrs": 8.7,
+        "exit_hrs": 8.883333333333333,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "P_40704",
+        "resource_id": "WJ_PALR_SINGLE_LINE",
+        "enter_hrs": 9.75,
+        "exit_hrs": 9.916666666666666,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "P_40804",
+        "resource_id": "WJ_PALR_SINGLE_LINE",
+        "enter_hrs": 11.583333333333334,
+        "exit_hrs": 11.75,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "P_40906",
+        "resource_id": "WJ_PALR_SINGLE_LINE",
+        "enter_hrs": 18.266666666666666,
+        "exit_hrs": 18.433333333333334,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "P_44003",
+        "resource_id": "WJ_PALR_SINGLE_LINE",
+        "enter_hrs": 19.5,
+        "exit_hrs": 19.666666666666668,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "P_40806",
+        "resource_id": "WJ_PALR_SINGLE_LINE",
+        "enter_hrs": 20.666666666666668,
+        "exit_hrs": 20.833333333333332,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "P_40701",
+        "resource_id": "WJ_PALR_SINGLE_LINE",
+        "enter_hrs": 7.566666666666666,
+        "exit_hrs": 7.716666666666667,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "P_44002",
+        "resource_id": "WJ_PALR_SINGLE_LINE",
+        "enter_hrs": 8.866666666666667,
+        "exit_hrs": 9.066666666666666,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "P_40801",
+        "resource_id": "WJ_PALR_SINGLE_LINE",
+        "enter_hrs": 9.616666666666667,
+        "exit_hrs": 9.766666666666667,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "P_40901",
+        "resource_id": "WJ_PALR_SINGLE_LINE",
+        "enter_hrs": 15.283333333333333,
+        "exit_hrs": 15.433333333333334,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "P_40803",
+        "resource_id": "WJ_PALR_SINGLE_LINE",
+        "enter_hrs": 17.283333333333335,
+        "exit_hrs": 17.433333333333334,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "P_16112",
+        "resource_id": "WJ_PALR_SINGLE_LINE",
+        "enter_hrs": 18.3,
+        "exit_hrs": 18.483333333333334,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "P_40903",
+        "resource_id": "WJ_PALR_SINGLE_LINE",
+        "enter_hrs": 19.833333333333332,
+        "exit_hrs": 19.983333333333334,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "P_44004",
+        "resource_id": "WJ_PALR_SINGLE_LINE",
+        "enter_hrs": 20.833333333333332,
+        "exit_hrs": 20.983333333333334,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "P_40905",
+        "resource_id": "WJ_PALR_SINGLE_LINE",
+        "enter_hrs": 21.116666666666667,
+        "exit_hrs": 21.266666666666666,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "P_40703",
+        "resource_id": "WJ_PALR_SINGLE_LINE",
+        "enter_hrs": 21.616666666666667,
+        "exit_hrs": 21.766666666666666,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "P_40805",
+        "resource_id": "WJ_PALR_SINGLE_LINE",
+        "enter_hrs": 22.116666666666667,
+        "exit_hrs": 22.266666666666666,
+        "direction": -1,
+        "service_type": "passenger"
+      }
+    ],
+    "forecasts": [],
+    "coverage": "incomplete",
+    "gaps": [
+      "No certified same-edition passenger manifest or special/diverted-service coverage",
+      "Nonstop services use conservative bounding-stop windows, not exact passage times",
+      "Station main-line projections are not validated signal/block boundaries or platform routes",
+      "Release clearance of 2.4 minutes and freight speed cap of 50 km/h are declared model assumptions",
+      "ST-GNN checkpoint from the synthetic network is incompatible and is not used for this corridor",
+      "Unresolved through-service inventory: 06902"
+    ],
+    "provenance": {
+      "source": "postgresql_apache_age_export",
+      "exported_at": "2026-12-24T14:37:09.529872+00:00",
+      "fallback_used": false,
+      "database_nodes": 11836,
+      "database_edges": 12295,
+      "database_sha256": "5ccf94c40045e363d63fab1d682fd0c5be978242f04caba1c350a01cb87f377a",
+      "osm_metadata_sha256": "8675fff6459304b186e6f42f4eda91c15b3db7c40e7093d2796566ba4b342b06",
+      "station_ids": {
+        "WJ": "OSM_NODE_261716087",
+        "PALR": "OSM_NODE_3725756379"
+      },
+      "station_projection_km": {
+        "WJ": 0.042364015851947046,
+        "PALR": 0.01147300216386082
+      },
+      "length_km": 10.235281273751925,
+      "track_edge_ids": [
+        "1407374883575852",
+        "1407374883575851",
+        "1407374883575850",
+        "1407374883575849",
+        "1407374883575848",
+        "1407374883575847",
+        "1407374883575846",
+        "1407374883575845",
+        "1407374883575844",
+        "1407374883575843",
+        "1407374883575842",
+        "1407374883575841",
+        "1407374883575840",
+        "1407374883575839",
+        "1407374883575838",
+        "1407374883575837",
+        "1407374883575836",
+        "1407374883575835",
+        "1407374883575834",
+        "1407374883575833",
+        "1407374883575832",
+        "1407374883575831",
+        "1407374883575830",
+        "1407374883575829",
+        "1407374883575828",
+        "1407374883575827",
+        "1407374883575826",
+        "1407374883575825",
+        "1407374883575824",
+        "1407374883575823",
+        "1407374883575822",
+        "1407374883575821",
+        "1407374883575820",
+        "1407374883575819",
+        "1407374883575818",
+        "1407374883575817",
+        "1407374883575816",
+        "1407374883575815",
+        "1407374883575814",
+        "1407374883575813",
+        "1407374883575812"
+      ],
+      "track_segment_ids": [
+        "OSM_WAY_24161894_59",
+        "OSM_WAY_24161894_58",
+        "OSM_WAY_24161894_57",
+        "OSM_WAY_24161894_56",
+        "OSM_WAY_24161894_55",
+        "OSM_WAY_24161894_54",
+        "OSM_WAY_24161894_53",
+        "OSM_WAY_24161894_52",
+        "OSM_WAY_24161894_51",
+        "OSM_WAY_24161894_50",
+        "OSM_WAY_24161894_49",
+        "OSM_WAY_24161894_48",
+        "OSM_WAY_24161894_47",
+        "OSM_WAY_24161894_46",
+        "OSM_WAY_24161894_45",
+        "OSM_WAY_24161894_44",
+        "OSM_WAY_24161894_43",
+        "OSM_WAY_24161894_42",
+        "OSM_WAY_24161894_41",
+        "OSM_WAY_24161894_40",
+        "OSM_WAY_24161894_39",
+        "OSM_WAY_24161894_38",
+        "OSM_WAY_24161894_37",
+        "OSM_WAY_24161894_36",
+        "OSM_WAY_24161894_35",
+        "OSM_WAY_24161894_34",
+        "OSM_WAY_24161894_33",
+        "OSM_WAY_24161894_32",
+        "OSM_WAY_24161894_31",
+        "OSM_WAY_24161894_30",
+        "OSM_WAY_24161894_29",
+        "OSM_WAY_24161894_28",
+        "OSM_WAY_24161894_27",
+        "OSM_WAY_24161894_26",
+        "OSM_WAY_24161894_25",
+        "OSM_WAY_24161894_24",
+        "OSM_WAY_24161894_23",
+        "OSM_WAY_24161894_22",
+        "OSM_WAY_24161894_21",
+        "OSM_WAY_24161894_20",
+        "OSM_WAY_24161894_19"
+      ],
+      "excluded_siding_way_ids": [
+        "629931665",
+        "629931667",
+        "629931668"
+      ],
+      "geometry_length_basis": "geodesic sum of live database coordinates; database lacks length and speed on these edges",
+      "operational_boundary_status": "station coordinate projected to main line; signal/block boundary not certified",
+      "parent_freight_corridor": "Walajabad to Ennore (selected validation scope is WJ--PALR only)",
+      "single_line_source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2262619&lang=1&reg=1",
+      "passenger_times_shifted": false,
+      "nonstop_envelope_train_ids": [
+        "P_16351",
+        "P_16352",
+        "P_16367",
+        "P_16368",
+        "P_22101",
+        "P_22102"
+      ],
+      "freight_workload": "six explicit validation trains; not a Module2 cargo forecast"
+    },
+    "forecast_status": "timetable_only_unshifted_corridor",
+    "model_version": null
+  },
+  "resource_schedule": {
+    "F_2": [
+      {
+        "train_id": "F_2",
+        "resource_id": "WJ_PALR_SINGLE_LINE",
+        "enter_hrs": 7.756666666666667,
+        "exit_hrs": 7.974794347729905,
+        "direction": -1,
+        "service_type": "freight"
+      }
+    ],
+    "F_5": [
+      {
+        "train_id": "F_5",
+        "resource_id": "WJ_PALR_SINGLE_LINE",
+        "enter_hrs": 18.523333333333333,
+        "exit_hrs": 18.74146101439657,
+        "direction": 1,
+        "service_type": "freight"
+      }
+    ],
+    "F_6": [
+      {
+        "train_id": "F_6",
+        "resource_id": "WJ_PALR_SINGLE_LINE",
+        "enter_hrs": 21.306666666666665,
+        "exit_hrs": 21.5247943477299,
+        "direction": -1,
+        "service_type": "freight"
+      }
+    ],
+    "F_4": [
+      {
+        "train_id": "F_4",
+        "resource_id": "WJ_PALR_SINGLE_LINE",
+        "enter_hrs": 11.79,
+        "exit_hrs": 12.008127681063236,
+        "direction": -1,
+        "service_type": "freight"
+      }
+    ],
+    "F_1": [
+      {
+        "train_id": "F_1",
+        "resource_id": "WJ_PALR_SINGLE_LINE",
+        "enter_hrs": 5.756666666666667,
+        "exit_hrs": 5.974794347729905,
+        "direction": 1,
+        "service_type": "freight"
+      }
+    ],
+    "F_3": [
+      {
+        "train_id": "F_3",
+        "resource_id": "WJ_PALR_SINGLE_LINE",
+        "enter_hrs": 9.956666666666665,
+        "exit_hrs": 10.174794347729902,
+        "direction": 1,
+        "service_type": "freight"
+      }
+    ]
+  },
+  "unscheduled_trains": {},
+  "passenger_actual": [
+    {
+      "train_id": "P_40902",
+      "resource_id": "WJ_PALR_SINGLE_LINE",
+      "enter_hrs": 5.55,
+      "exit_hrs": 5.716666666666667,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "P_40702",
+      "resource_id": "WJ_PALR_SINGLE_LINE",
+      "enter_hrs": 6.366666666666666,
+      "exit_hrs": 6.533333333333333,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "P_44001",
+      "resource_id": "WJ_PALR_SINGLE_LINE",
+      "enter_hrs": 6.716666666666667,
+      "exit_hrs": 6.883333333333333,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "P_40802",
+      "resource_id": "WJ_PALR_SINGLE_LINE",
+      "enter_hrs": 7.5,
+      "exit_hrs": 7.666666666666667,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "P_40904",
+      "resource_id": "WJ_PALR_SINGLE_LINE",
+      "enter_hrs": 8.5,
+      "exit_hrs": 8.65,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "P_16111",
+      "resource_id": "WJ_PALR_SINGLE_LINE",
+      "enter_hrs": 8.7,
+      "exit_hrs": 8.883333333333333,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "P_40704",
+      "resource_id": "WJ_PALR_SINGLE_LINE",
+      "enter_hrs": 9.75,
+      "exit_hrs": 9.916666666666666,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "P_40804",
+      "resource_id": "WJ_PALR_SINGLE_LINE",
+      "enter_hrs": 11.583333333333334,
+      "exit_hrs": 11.75,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "P_40906",
+      "resource_id": "WJ_PALR_SINGLE_LINE",
+      "enter_hrs": 18.266666666666666,
+      "exit_hrs": 18.433333333333334,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "P_44003",
+      "resource_id": "WJ_PALR_SINGLE_LINE",
+      "enter_hrs": 19.5,
+      "exit_hrs": 19.666666666666668,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "P_40806",
+      "resource_id": "WJ_PALR_SINGLE_LINE",
+      "enter_hrs": 20.666666666666668,
+      "exit_hrs": 20.833333333333332,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "P_40701",
+      "resource_id": "WJ_PALR_SINGLE_LINE",
+      "enter_hrs": 7.566666666666666,
+      "exit_hrs": 7.716666666666667,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "P_44002",
+      "resource_id": "WJ_PALR_SINGLE_LINE",
+      "enter_hrs": 8.866666666666667,
+      "exit_hrs": 9.066666666666666,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "P_40801",
+      "resource_id": "WJ_PALR_SINGLE_LINE",
+      "enter_hrs": 9.616666666666667,
+      "exit_hrs": 9.766666666666667,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "P_40901",
+      "resource_id": "WJ_PALR_SINGLE_LINE",
+      "enter_hrs": 15.283333333333333,
+      "exit_hrs": 15.433333333333334,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "P_40803",
+      "resource_id": "WJ_PALR_SINGLE_LINE",
+      "enter_hrs": 17.283333333333335,
+      "exit_hrs": 17.433333333333334,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "P_16112",
+      "resource_id": "WJ_PALR_SINGLE_LINE",
+      "enter_hrs": 18.3,
+      "exit_hrs": 18.483333333333334,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "P_40903",
+      "resource_id": "WJ_PALR_SINGLE_LINE",
+      "enter_hrs": 19.833333333333332,
+      "exit_hrs": 19.983333333333334,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "P_44004",
+      "resource_id": "WJ_PALR_SINGLE_LINE",
+      "enter_hrs": 20.833333333333332,
+      "exit_hrs": 20.983333333333334,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "P_40905",
+      "resource_id": "WJ_PALR_SINGLE_LINE",
+      "enter_hrs": 21.116666666666667,
+      "exit_hrs": 21.266666666666666,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "P_40703",
+      "resource_id": "WJ_PALR_SINGLE_LINE",
+      "enter_hrs": 21.616666666666667,
+      "exit_hrs": 21.766666666666666,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "P_40805",
+      "resource_id": "WJ_PALR_SINGLE_LINE",
+      "enter_hrs": 22.116666666666667,
+      "exit_hrs": 22.266666666666666,
+      "direction": -1,
+      "service_type": "passenger"
+    }
+  ],
+  "schedule_snapshot": "a40c9414110d7ac0"
+}

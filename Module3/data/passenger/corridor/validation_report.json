@@ -1,0 +1,873 @@
+{
+  "corridor": "Walajabad (WJ) -- Palur (PALR)",
+  "scope": "10 km section of existing Walajabad--Ennore corridor, not the entire parent corridor",
+  "created_at": "2026-12-24T14:48:39.958691+00:00",
+  "database_access": "confirmed read-only",
+  "fallback_used": false,
+  "status": "NOT_OPERATIONALLY_VALIDATED",
+  "track_audit": {
+    "source": "postgresql_apache_age_export",
+    "exported_at": "2026-12-24T14:37:09.529872+00:00",
+    "fallback_used": false,
+    "database_nodes": 11836,
+    "database_edges": 12295,
+    "database_sha256": "5ccf94c40045e363d63fab1d682fd0c5be978242f04caba1c350a01cb87f377a",
+    "osm_metadata_sha256": "8675fff6459304b186e6f42f4eda91c15b3db7c40e7093d2796566ba4b342b06",
+    "station_ids": {
+      "WJ": "OSM_NODE_261716087",
+      "PALR": "OSM_NODE_3725756379"
+    },
+    "station_projection_km": {
+      "WJ": 0.042364015851947046,
+      "PALR": 0.01147300216386082
+    },
+    "length_km": 10.235281273751925,
+    "track_edge_ids": [
+      "1407374883575852",
+      "1407374883575851",
+      "1407374883575850",
+      "1407374883575849",
+      "1407374883575848",
+      "1407374883575847",
+      "1407374883575846",
+      "1407374883575845",
+      "1407374883575844",
+      "1407374883575843",
+      "1407374883575842",
+      "1407374883575841",
+      "1407374883575840",
+      "1407374883575839",
+      "1407374883575838",
+      "1407374883575837",
+      "1407374883575836",
+      "1407374883575835",
+      "1407374883575834",
+      "1407374883575833",
+      "1407374883575832",
+      "1407374883575831",
+      "1407374883575830",
+      "1407374883575829",
+      "1407374883575828",
+      "1407374883575827",
+      "1407374883575826",
+      "1407374883575825",
+      "1407374883575824",
+      "1407374883575823",
+      "1407374883575822",
+      "1407374883575821",
+      "1407374883575820",
+      "1407374883575819",
+      "1407374883575818",
+      "1407374883575817",
+      "1407374883575816",
+      "1407374883575815",
+      "1407374883575814",
+      "1407374883575813",
+      "1407374883575812"
+    ],
+    "track_segment_ids": [
+      "OSM_WAY_24161894_59",
+      "OSM_WAY_24161894_58",
+      "OSM_WAY_24161894_57",
+      "OSM_WAY_24161894_56",
+      "OSM_WAY_24161894_55",
+      "OSM_WAY_24161894_54",
+      "OSM_WAY_24161894_53",
+      "OSM_WAY_24161894_52",
+      "OSM_WAY_24161894_51",
+      "OSM_WAY_24161894_50",
+      "OSM_WAY_24161894_49",
+      "OSM_WAY_24161894_48",
+      "OSM_WAY_24161894_47",
+      "OSM_WAY_24161894_46",
+      "OSM_WAY_24161894_45",
+      "OSM_WAY_24161894_44",
+      "OSM_WAY_24161894_43",
+      "OSM_WAY_24161894_42",
+      "OSM_WAY_24161894_41",
+      "OSM_WAY_24161894_40",
+      "OSM_WAY_24161894_39",
+      "OSM_WAY_24161894_38",
+      "OSM_WAY_24161894_37",
+      "OSM_WAY_24161894_36",
+      "OSM_WAY_24161894_35",
+      "OSM_WAY_24161894_34",
+      "OSM_WAY_24161894_33",
+      "OSM_WAY_24161894_32",
+      "OSM_WAY_24161894_31",
+      "OSM_WAY_24161894_30",
+      "OSM_WAY_24161894_29",
+      "OSM_WAY_24161894_28",
+      "OSM_WAY_24161894_27",
+      "OSM_WAY_24161894_26",
+      "OSM_WAY_24161894_25",
+      "OSM_WAY_24161894_24",
+      "OSM_WAY_24161894_23",
+      "OSM_WAY_24161894_22",
+      "OSM_WAY_24161894_21",
+      "OSM_WAY_24161894_20",
+      "OSM_WAY_24161894_19"
+    ],
+    "excluded_siding_way_ids": [
+      "629931665",
+      "629931667",
+      "629931668"
+    ],
+    "geometry_length_basis": "geodesic sum of live database coordinates; database lacks length and speed on these edges",
+    "operational_boundary_status": "station coordinate projected to main line; signal/block boundary not certified",
+    "parent_freight_corridor": "Walajabad to Ennore (selected validation scope is WJ--PALR only)",
+    "single_line_source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2262619&lang=1&reg=1"
+  },
+  "timetable_sha256": "da72ebb14b3f8dfb1b43fa31706373eed1a0e248baf82f5523df2608b48a4ecc",
+  "artificial_passenger_shift_seconds": 0,
+  "days": [
+    {
+      "date": "2026-12-21",
+      "published_services": 22,
+      "nonstop_envelopes": 0,
+      "published_overlap_without_clearance": [
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40701",
+            "P_40802"
+          ],
+          "time_hrs": 7.56666667
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_16111",
+            "P_44002"
+          ],
+          "time_hrs": 8.86666667
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40704",
+            "P_40801"
+          ],
+          "time_hrs": 9.75
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_16112",
+            "P_40906"
+          ],
+          "time_hrs": 18.3
+        }
+      ],
+      "published_overlap_with_clearance": [
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40701",
+            "P_40802"
+          ],
+          "time_hrs": 7.56666667
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_16111",
+            "P_44002"
+          ],
+          "time_hrs": 8.86666667
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40704",
+            "P_40801"
+          ],
+          "time_hrs": 9.75
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_16112",
+            "P_40906"
+          ],
+          "time_hrs": 18.3
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40806",
+            "P_44004"
+          ],
+          "time_hrs": 20.83333333
+        }
+      ],
+      "envelope_or_passenger_overlaps": 5,
+      "scheduled_freight": 6,
+      "freight_conflicts": [],
+      "schedule_deviations": [],
+      "submitted_errors": [
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_40701,P_40802",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_16111,P_44002",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_40704,P_40801",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_16112,P_40906",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_40806,P_44004"
+      ],
+      "artificial_shift_seconds": 0,
+      "passenger_input_unchanged": true
+    },
+    {
+      "date": "2026-12-22",
+      "published_services": 22,
+      "nonstop_envelopes": 2,
+      "published_overlap_without_clearance": [
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40701",
+            "P_40802"
+          ],
+          "time_hrs": 7.56666667
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_16111",
+            "P_44002"
+          ],
+          "time_hrs": 8.86666667
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40704",
+            "P_40801"
+          ],
+          "time_hrs": 9.75
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_16112",
+            "P_40906"
+          ],
+          "time_hrs": 18.3
+        }
+      ],
+      "published_overlap_with_clearance": [
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40701",
+            "P_40802"
+          ],
+          "time_hrs": 7.56666667
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_16111",
+            "P_44002"
+          ],
+          "time_hrs": 8.86666667
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40704",
+            "P_40801"
+          ],
+          "time_hrs": 9.75
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_16112",
+            "P_40906"
+          ],
+          "time_hrs": 18.3
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40806",
+            "P_44004"
+          ],
+          "time_hrs": 20.83333333
+        }
+      ],
+      "envelope_or_passenger_overlaps": 8,
+      "scheduled_freight": 6,
+      "freight_conflicts": [],
+      "schedule_deviations": [],
+      "submitted_errors": [
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_16368,P_40902",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_16368,P_40702",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_40701,P_40802",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_16111,P_44002",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_40704,P_40801",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_16112,P_40906",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_16351,P_44003",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_40806,P_44004"
+      ],
+      "artificial_shift_seconds": 0,
+      "passenger_input_unchanged": true
+    },
+    {
+      "date": "2026-12-23",
+      "published_services": 22,
+      "nonstop_envelopes": 0,
+      "published_overlap_without_clearance": [
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40701",
+            "P_40802"
+          ],
+          "time_hrs": 7.56666667
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_16111",
+            "P_44002"
+          ],
+          "time_hrs": 8.86666667
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40704",
+            "P_40801"
+          ],
+          "time_hrs": 9.75
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_16112",
+            "P_40906"
+          ],
+          "time_hrs": 18.3
+        }
+      ],
+      "published_overlap_with_clearance": [
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40701",
+            "P_40802"
+          ],
+          "time_hrs": 7.56666667
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_16111",
+            "P_44002"
+          ],
+          "time_hrs": 8.86666667
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40704",
+            "P_40801"
+          ],
+          "time_hrs": 9.75
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_16112",
+            "P_40906"
+          ],
+          "time_hrs": 18.3
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40806",
+            "P_44004"
+          ],
+          "time_hrs": 20.83333333
+        }
+      ],
+      "envelope_or_passenger_overlaps": 5,
+      "scheduled_freight": 6,
+      "freight_conflicts": [],
+      "schedule_deviations": [],
+      "submitted_errors": [
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_40701,P_40802",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_16111,P_44002",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_40704,P_40801",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_16112,P_40906",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_40806,P_44004"
+      ],
+      "artificial_shift_seconds": 0,
+      "passenger_input_unchanged": true
+    },
+    {
+      "date": "2026-12-24",
+      "published_services": 22,
+      "nonstop_envelopes": 2,
+      "published_overlap_without_clearance": [
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40701",
+            "P_40802"
+          ],
+          "time_hrs": 7.56666667
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_16111",
+            "P_44002"
+          ],
+          "time_hrs": 8.86666667
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40704",
+            "P_40801"
+          ],
+          "time_hrs": 9.75
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_16112",
+            "P_40906"
+          ],
+          "time_hrs": 18.3
+        }
+      ],
+      "published_overlap_with_clearance": [
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40701",
+            "P_40802"
+          ],
+          "time_hrs": 7.56666667
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_16111",
+            "P_44002"
+          ],
+          "time_hrs": 8.86666667
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40704",
+            "P_40801"
+          ],
+          "time_hrs": 9.75
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_16112",
+            "P_40906"
+          ],
+          "time_hrs": 18.3
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40806",
+            "P_44004"
+          ],
+          "time_hrs": 20.83333333
+        }
+      ],
+      "envelope_or_passenger_overlaps": 6,
+      "scheduled_freight": 6,
+      "freight_conflicts": [],
+      "schedule_deviations": [],
+      "submitted_errors": [
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_40701,P_40802",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_16111,P_44002",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_40704,P_40801",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_16112,P_40906",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_16112,P_16352",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_40806,P_44004"
+      ],
+      "artificial_shift_seconds": 0,
+      "passenger_input_unchanged": true
+    },
+    {
+      "date": "2026-12-25",
+      "published_services": 22,
+      "nonstop_envelopes": 2,
+      "published_overlap_without_clearance": [
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40701",
+            "P_40802"
+          ],
+          "time_hrs": 7.56666667
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_16111",
+            "P_44002"
+          ],
+          "time_hrs": 8.86666667
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40704",
+            "P_40801"
+          ],
+          "time_hrs": 9.75
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_16112",
+            "P_40906"
+          ],
+          "time_hrs": 18.3
+        }
+      ],
+      "published_overlap_with_clearance": [
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40701",
+            "P_40802"
+          ],
+          "time_hrs": 7.56666667
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_16111",
+            "P_44002"
+          ],
+          "time_hrs": 8.86666667
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40704",
+            "P_40801"
+          ],
+          "time_hrs": 9.75
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_16112",
+            "P_40906"
+          ],
+          "time_hrs": 18.3
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40806",
+            "P_44004"
+          ],
+          "time_hrs": 20.83333333
+        }
+      ],
+      "envelope_or_passenger_overlaps": 5,
+      "scheduled_freight": 6,
+      "freight_conflicts": [],
+      "schedule_deviations": [],
+      "submitted_errors": [
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_40701,P_40802",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_16111,P_44002",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_40704,P_40801",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_16112,P_40906",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_40806,P_44004"
+      ],
+      "artificial_shift_seconds": 0,
+      "passenger_input_unchanged": true
+    },
+    {
+      "date": "2026-12-26",
+      "published_services": 22,
+      "nonstop_envelopes": 1,
+      "published_overlap_without_clearance": [
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40701",
+            "P_40802"
+          ],
+          "time_hrs": 7.56666667
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_16111",
+            "P_44002"
+          ],
+          "time_hrs": 8.86666667
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40704",
+            "P_40801"
+          ],
+          "time_hrs": 9.75
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_16112",
+            "P_40906"
+          ],
+          "time_hrs": 18.3
+        }
+      ],
+      "published_overlap_with_clearance": [
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40701",
+            "P_40802"
+          ],
+          "time_hrs": 7.56666667
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_16111",
+            "P_44002"
+          ],
+          "time_hrs": 8.86666667
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40704",
+            "P_40801"
+          ],
+          "time_hrs": 9.75
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_16112",
+            "P_40906"
+          ],
+          "time_hrs": 18.3
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40806",
+            "P_44004"
+          ],
+          "time_hrs": 20.83333333
+        }
+      ],
+      "envelope_or_passenger_overlaps": 6,
+      "scheduled_freight": 6,
+      "freight_conflicts": [],
+      "schedule_deviations": [],
+      "submitted_errors": [
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_40701,P_40802",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_16111,P_44002",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_40704,P_40801",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_16112,P_40906",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_16351,P_44003",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_40806,P_44004"
+      ],
+      "artificial_shift_seconds": 0,
+      "passenger_input_unchanged": true
+    },
+    {
+      "date": "2026-12-27",
+      "published_services": 22,
+      "nonstop_envelopes": 1,
+      "published_overlap_without_clearance": [
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40751",
+            "P_40852"
+          ],
+          "time_hrs": 7.61666667
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_16111",
+            "P_44002"
+          ],
+          "time_hrs": 8.86666667
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40754",
+            "P_40851"
+          ],
+          "time_hrs": 9.75
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_16112",
+            "P_40956"
+          ],
+          "time_hrs": 18.3
+        }
+      ],
+      "published_overlap_with_clearance": [
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40751",
+            "P_40852"
+          ],
+          "time_hrs": 7.61666667
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_16111",
+            "P_40954"
+          ],
+          "time_hrs": 8.7
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_16111",
+            "P_44002"
+          ],
+          "time_hrs": 8.86666667
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40754",
+            "P_40851"
+          ],
+          "time_hrs": 9.75
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_16112",
+            "P_40956"
+          ],
+          "time_hrs": 18.3
+        },
+        {
+          "kind": "PASSENGER_INPUT_CONFLICT",
+          "resource_id": "WJ_PALR_SINGLE_LINE",
+          "trains": [
+            "P_40856",
+            "P_44004"
+          ],
+          "time_hrs": 20.83333333
+        }
+      ],
+      "envelope_or_passenger_overlaps": 7,
+      "scheduled_freight": 6,
+      "freight_conflicts": [],
+      "schedule_deviations": [],
+      "submitted_errors": [
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_40751,P_40852",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_16111,P_40954",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_16111,P_44002",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_40754,P_40851",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_16112,P_40956",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_16112,P_16352",
+        "PASSENGER_INPUT_CONFLICT WJ_PALR_SINGLE_LINE P_40856,P_44004"
+      ],
+      "artificial_shift_seconds": 0,
+      "passenger_input_unchanged": true
+    }
+  ],
+  "gaps": [
+    "No certified same-edition passenger manifest or special/diverted-service coverage",
+    "Nonstop services use conservative bounding-stop windows, not exact passage times",
+    "Station main-line projections are not validated signal/block boundaries or platform routes",
+    "Release clearance of 2.4 minutes and freight speed cap of 50 km/h are declared model assumptions",
+    "ST-GNN checkpoint from the synthetic network is incompatible and is not used for this corridor",
+    "Unresolved through-service inventory: 06902"
+  ],
+  "endpoint_cross_check_mismatches": [],
+  "saved_plan_replay_equal": true,
+  "injected_freight_conflict_detected": true
+}

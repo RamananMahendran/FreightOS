@@ -5,7 +5,7 @@ profile). Use moving_block.assess() for the realistic verdict where followers br
 
 CONSERVATIVE V2V / moving-block rule (user decision, Week 21):
   * the LEADER may stop at its full EMERGENCY deceleration (worst case for the follower);
-  * the FOLLOWER may only rely on its guaranteed SERVICE deceleration, after comms latency
+  * the FOLLOWER may only rely on its modeled SERVICE deceleration, after comms latency
     plus its own brake build-up delay;
   * required gap (rear of leader to front of follower) at every instant:
         s_req = v_f (t_comm + t_delay_f) + v_f^2 / (2 b_f)  -  v_l^2 / (2 b_l)  +  margin
@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 import numpy as np
 from .cosim import SimRun
-from .params import LocoParams
+from .params import LocoParams, RAKE_LENGTH_M
 from .schemas import Plan
 
 HRS = 3600.0
@@ -26,14 +26,17 @@ HRS = 3600.0
 @dataclass(frozen=True)
 class SafetyConfig:
     leader_decel: str = "emergency"        # "emergency" (conservative, default) | "service"
-    follower_decel: str = "service"        # guaranteed rate the follower may rely on
+    follower_decel: str = "service"        # modeled rate the follower may rely on
     comm_latency_s: float = 1.0            # V2V message latency                          [ASSUMED]
     standstill_margin_m: float = 50.0      # buffer left when stopped                     [ASSUMED]
-    train_length_m: float = 700.0          # rake length (~58 wagons)                     [ASSUMED]
+    train_length_m: float = RAKE_LENGTH_M          # rake length (~58 wagons)                     [ASSUMED]
     static_headway_tol_hrs: float = 1e-3
     v2v_headway_hrs: float = 0.05          # headway allowed for convoy members (3 min)
     default_headway_hrs: float = 0.25
     dt_s: float = 1.0                      # monitor time step
+    stressed_segments: Tuple[str, ...] = ()
+    # Retain the stronger instantaneous leader stop as a separation stress case.
+    leader_emergency_floor_mps2: float = 0.60  # assumption, independent of EBD fit
 
 
 @dataclass
@@ -73,8 +76,14 @@ def _decel(loco: LocoParams, mode: str) -> float:
     return loco.emergency_decel_mps2 if mode == "emergency" else loco.service_decel_mps2
 
 
+def _leader_decel(loco: LocoParams, cfg: SafetyConfig) -> float:
+    if cfg.leader_decel == "emergency":
+        return max(loco.emergency_decel_mps2, cfg.leader_emergency_floor_mps2)
+    return loco.service_decel_mps2
+
+
 def required_gap_m(v_f, v_l, loco_f: LocoParams, loco_l: LocoParams, cfg: SafetyConfig):
-    b_f, b_l = _decel(loco_f, cfg.follower_decel), _decel(loco_l, cfg.leader_decel)
+    b_f, b_l = _decel(loco_f, cfg.follower_decel), _leader_decel(loco_l, cfg)
     return (v_f * (cfg.comm_latency_s + loco_f.brake_delay_s) + v_f ** 2 / (2 * b_f)
             - v_l ** 2 / (2 * b_l) + cfg.standstill_margin_m)
 
@@ -121,7 +130,9 @@ def evaluate_safety(run: SimRun, plan: Plan, cfg: SafetyConfig = SafetyConfig())
 
                 if not opposite:
                     # static / V2V departure headway (spec 5.1)
-                    hw = cfg.v2v_headway_hrs if same_convoy else seg_hw.get(seg_id, cfg.default_headway_hrs)
+                    hw = seg_hw.get(seg_id, cfg.default_headway_hrs)
+                    if same_convoy and seg_id not in cfg.stressed_segments:
+                        hw = cfg.v2v_headway_hrs
                     gap_h = rb.depart_hrs - ra.depart_hrs
                     if gap_h < hw - cfg.static_headway_tol_hrs:
                         events.append(SafetyEvent("HEADWAY", seg_id, (a, b), rb.depart_hrs, 0.0,

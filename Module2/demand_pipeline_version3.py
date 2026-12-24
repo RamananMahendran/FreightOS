@@ -15,13 +15,14 @@ v3 changes vs v2
 * NEW per-corridor direct multi-horizon LightGBM.
 * NEW equal-weight ENSEMBLE of LightGBM and the pooled embedding LSTM.
 * Model choice: generate_module2_cargos(model=...) / --model
-    lstm        legacy per-corridor single-layer LSTM (v2 behaviour, bug fixed)
-    lightgbm    per-corridor direct LightGBM
+    lstm        legacy per-corridor single-layer LSTM (v2 behaviour, bugs fixed)
+    lightgbm    per-corridor direct LightGBM (optional --shift quantile, D-07)
+    pooled_cal  pooled LSTM + calendar covariates (use_emb=False, D-04b default)
     pooled_emb  pooled LSTM + commodity embedding + calendar covariates
-    ensemble    0.5 * lightgbm + 0.5 * pooled_emb
-* Pooled/LightGBM paths normalise with TRAIN-split statistics only and purge one
-  horizon between train and validation targets (v2's per-corridor LSTM does not;
-  its val targets overlap train targets and its mean/std use the full series).
+    ensemble    0.5 * lightgbm + 0.5 * pooled (calendar-only unless --use-emb)
+* All training paths normalise with TRAIN-split statistics only and purge one
+  horizon between train and validation targets (fixed for legacy lstm in v3.1).
+* Data synthesis uses an explicit seeded RNG and fixed anchor date by default.
 
 PRODUCTION MODEL (legacy path): Single-layer LSTM (hidden_size=64), Cost-Matrix loss
 with underestimate_penalty=2.0, 6 input features including lag-7/lag-14 shortcuts,
@@ -35,6 +36,7 @@ import random
 import copy
 import sys
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from dataclasses import dataclass
 import json
 from typing import List, Tuple, Dict
@@ -59,13 +61,18 @@ np.random.seed(RANDOM_SEED)
 torch.manual_seed(RANDOM_SEED)
 
 # --- Path Configurations ---
-ANNUAL_CSV = os.getenv("ANNUAL_CSV", "Railway_Key_Statistics_1950-51_to_2013-14.CSV")
-MONTHLY_CSV = os.getenv("MONTHLY_CSV", "mothly_Railway_Traffic_Earnings_Freight_Revenue_upto_may_2014.csv")
-RECENT_CSV = os.getenv("RECENT_CSV", "ramanan2312001_17867751255402272.csv")
+MODULE2_DIR = Path(__file__).resolve().parent
+if str(MODULE2_DIR.parent) not in sys.path:
+    sys.path.insert(0, str(MODULE2_DIR.parent))
+
+from Module2 import forecast_store
+
+ANNUAL_CSV = os.getenv("ANNUAL_CSV", MODULE2_DIR / "Railway_Key_Statistics_1950-51_to_2013-14.CSV")
+MONTHLY_CSV = os.getenv("MONTHLY_CSV", MODULE2_DIR / "mothly_Railway_Traffic_Earnings_Freight_Revenue_upto_may_2014.csv")
+RECENT_CSV = os.getenv("RECENT_CSV", MODULE2_DIR / "ramanan2312001_17867751255402272.csv")
 
 # --- Robust DB Module Import Resolution ---
 DB_MODULE_AVAILABLE = False
-MODULE2_DIR = Path(__file__).resolve().parent
 MODULE1_DIR = MODULE2_DIR.parent / "Module1"
 
 if str(MODULE1_DIR) not in sys.path:
@@ -118,11 +125,12 @@ COMMODITY_MAP = {
     },
 }
 
+# Offline demand must be routable with the bundled Chennai network.
 FALLBACK_CORRIDORS = [
-    ("OSM_NODE_248545108", "OSM_NODE_261716087", "Container Service", 0.015),
-    ("OSM_NODE_248545108", "OSM_NODE_2048191334", "Coal", 0.012),
-    ("OSM_NODE_261716087", "OSM_NODE_262308384", "Cement", 0.008),
-    ("OSM_NODE_248545108", "OSM_NODE_304278622", "Foodgrains", 0.007),
+    ("OSM_NODE_261716087", "OSM_NODE_5311732620", "Container Service", 0.015),
+    ("OSM_NODE_2048191334", "OSM_NODE_5311732623", "Coal", 0.012),
+    ("OSM_NODE_2605993507", "OSM_NODE_261716087", "Cement", 0.008),
+    ("OSM_NODE_3725756379", "OSM_NODE_5311732624", "Foodgrains", 0.007),
 ]
 
 # ---------------------------------------------------------------------------
@@ -232,13 +240,14 @@ def fit_monthly_seasonal_index(monthly_df: pd.DataFrame) -> dict:
 # Stage 3.5: Meaningful Hub-Degree & Gravity-Ranked Corridor Selection
 # ---------------------------------------------------------------------------
 
-def fetch_chennai_corridors_from_graph(n_corridors: int = 8) -> list:
+def fetch_chennai_corridors_from_graph(n_corridors: int = 8, seed: int = RANDOM_SEED) -> list:
     """Ranks candidate station pairs by topological gravity (degree product + distance span)."""
     CHENNAI_SHARE_OF_NATIONAL = 0.02
+    rng = random.Random(seed)
 
     if not DB_MODULE_AVAILABLE:
         print("  ⚠️ db.py not importable -- using fallback corridors.")
-        return FALLBACK_CORRIDORS
+        return FALLBACK_CORRIDORS[:n_corridors]
 
     hub_degree_query = """
         MATCH (s:Station)-[r]-()
@@ -252,10 +261,10 @@ def fetch_chennai_corridors_from_graph(n_corridors: int = 8) -> list:
         )
     except Exception as e:
         print(f"  ⚠️ Hub degree query failed ({e}) -- using fallback corridors.")
-        return FALLBACK_CORRIDORS
+        return FALLBACK_CORRIDORS[:n_corridors]
 
     if not hub_rows:
-        return FALLBACK_CORRIDORS
+        return FALLBACK_CORRIDORS[:n_corridors]
 
     station_hubs = {}
     for row in hub_rows:
@@ -287,7 +296,7 @@ def fetch_chennai_corridors_from_graph(n_corridors: int = 8) -> list:
 
     candidate_pairs.sort(key=lambda x: x[0], reverse=True)
     if not candidate_pairs:
-        return FALLBACK_CORRIDORS
+        return FALLBACK_CORRIDORS[:n_corridors]
 
     try:
         recent_df = load_recent_dataset()
@@ -303,7 +312,7 @@ def fetch_chennai_corridors_from_graph(n_corridors: int = 8) -> list:
     selected_corridors = []
     print(f"📊 Top {n_corridors} Corridors Ranked by Hub Degree Gravity:")
     for score, s1_id, s1_name, s2_id, s2_name, d_km in candidate_pairs[:n_corridors]:
-        comm = random.choices(commodities, weights=weights, k=1)[0]
+        comm = rng.choices(commodities, weights=weights, k=1)[0]
         share = commodity_shares.get(comm, 0.1)
         corridor_weight = share * CHENNAI_SHARE_OF_NATIONAL
         selected_corridors.append((s1_id, s2_id, comm, corridor_weight))
@@ -315,11 +324,25 @@ def fetch_chennai_corridors_from_graph(n_corridors: int = 8) -> list:
 # Stage 4: Synthesize Daily Time-Series Demand
 # ---------------------------------------------------------------------------
 
+DEFAULT_ANCHOR_DATE = "2026-01-01"
+
+
 def synthesize_corridor_series(
-    corridors: list, growth_rates: dict, seasonal_index: dict, n_years: int = 3
+    corridors: list,
+    growth_rates: dict,
+    seasonal_index: dict,
+    n_years: int = 3,
+    seed: int = RANDOM_SEED,
+    anchor_date: str | pd.Timestamp | None = DEFAULT_ANCHOR_DATE,
 ) -> pd.DataFrame:
-    base_date = pd.Timestamp.today().normalize() - pd.Timedelta(days=365 * n_years)
-    dates = pd.date_range(base_date, periods=365 * n_years, freq="D")
+    rng = np.random.default_rng(seed)
+    end_date = (
+        pd.Timestamp(anchor_date).normalize()
+        if anchor_date is not None
+        else pd.Timestamp.today().normalize()
+    )
+    periods = 365 * n_years
+    dates = pd.date_range(end_date - pd.Timedelta(days=periods - 1), periods=periods, freq="D")
     base_year = dates[0].year
 
     records = []
@@ -334,10 +357,10 @@ def synthesize_corridor_series(
             seasonal_mult = s_index.get(d.month, 1.0)
             weekday_mult = 0.75 if d.dayofweek >= 5 else 1.0
 
-            noise = np.random.normal(loc=1.0, scale=0.08)
+            noise = float(rng.normal(loc=1.0, scale=0.08))
             disruption = 1.0
-            if random.random() < 0.01:
-                disruption = random.choice([0.3, 2.5])
+            if float(rng.random()) < 0.01:
+                disruption = float(rng.choice([0.3, 2.5]))
 
             tonnage = max(0.0, corridor_weight * trend * seasonal_mult * weekday_mult * noise * disruption)
             records.append({
@@ -386,14 +409,23 @@ class WindowConfig:
     horizon: int = 14
 
 class CorridorDemandDataset(Dataset):
-    def __init__(self, series_df: pd.DataFrame, corridor_key: tuple, cfg: WindowConfig):
+    def __init__(
+        self,
+        series_df: pd.DataFrame,
+        corridor_key: tuple,
+        cfg: WindowConfig,
+        train_end: int | None = None,
+    ):
         origin, dest, commodity = corridor_key
         sub = series_df[
             (series_df.origin == origin) & (series_df.dest == dest) & (series_df.commodity == commodity)
         ].sort_values("date").reset_index(drop=True)
 
         tonnage = sub["tonnage"].values.astype(np.float32)
-        self.mean, self.std = tonnage.mean(), tonnage.std() + 1e-6
+        self.n_obs = len(tonnage)
+        self.train_end = self.n_obs if train_end is None else max(1, min(int(train_end), self.n_obs))
+        fit_slice = tonnage[:self.train_end]
+        self.mean, self.std = float(fit_slice.mean()), float(fit_slice.std() + 1e-6)
         tonnage_norm = (tonnage - self.mean) / self.std
 
         dow = sub["date"].dt.dayofweek.values.astype(np.float32) / 6.0
@@ -408,11 +440,17 @@ class CorridorDemandDataset(Dataset):
         self.n_features = features.shape[1]
         self.features = features.astype(np.float32)
         self.lookback = cfg.lookback
+        self.horizon = cfg.horizon
 
         self.X, self.y = [], []
+        self.target_starts, self.target_ends = [], []
         for i in range(len(features) - cfg.lookback - cfg.horizon + 1):
             self.X.append(features[i:i + cfg.lookback])
-            self.y.append(tonnage_norm[i + cfg.lookback:i + cfg.lookback + cfg.horizon])
+            t_start = i + cfg.lookback
+            t_end = t_start + cfg.horizon
+            self.y.append(tonnage_norm[t_start:t_end])
+            self.target_starts.append(t_start)
+            self.target_ends.append(t_end)
         self.X = np.array(self.X, dtype=np.float32)
         self.y = np.array(self.y, dtype=np.float32)
 
@@ -429,19 +467,41 @@ class CorridorDemandDataset(Dataset):
     def denormalize(self, arr):
         return arr * self.std + self.mean
 
-def train_corridor_model(series_df: pd.DataFrame, corridor_key: tuple, epochs: int = MAX_EPOCHS):
-    """Trains LSTM forecaster with best-validation-MAE checkpoint tracking."""
+def train_corridor_model(
+    series_df: pd.DataFrame,
+    corridor_key: tuple,
+    epochs: int = MAX_EPOCHS,
+    val_frac: float = 0.15,
+    seed: int = RANDOM_SEED,
+):
+    """Trains LSTM forecaster with train-only scaling, one-horizon purge, and best-val-MAE checkpoint."""
     cfg = WindowConfig()
-    dataset = CorridorDemandDataset(series_df, corridor_key, cfg)
-    if len(dataset) < 10:
+    origin, dest, commodity = corridor_key
+    n_rows = int(
+        (
+            (series_df.origin == origin)
+            & (series_df.dest == dest)
+            & (series_df.commodity == commodity)
+        ).sum()
+    )
+    if n_rows < cfg.lookback + cfg.horizon + 10:
         return None, None
 
-    split = int(len(dataset) * 0.85)
-    train_ds = torch.utils.data.Subset(dataset, range(0, split))
-    val_ds = torch.utils.data.Subset(dataset, range(split, len(dataset)))
-    train_loader = DataLoader(train_ds, batch_size=16, shuffle=True)
+    train_end = int(n_rows * (1.0 - val_frac))
+    dataset = CorridorDemandDataset(series_df, corridor_key, cfg, train_end=train_end)
+    # Purge one full horizon: train targets end strictly before train_end; val targets start at/after train_end.
+    train_idx = [i for i, te in enumerate(dataset.target_ends) if te <= train_end]
+    val_idx = [i for i, ts in enumerate(dataset.target_starts) if ts >= train_end]
+    if not train_idx or not val_idx:
+        return None, None
+
+    train_ds = torch.utils.data.Subset(dataset, train_idx)
+    val_ds = torch.utils.data.Subset(dataset, val_idx)
+    dl_gen = torch.Generator().manual_seed(seed)
+    train_loader = DataLoader(train_ds, batch_size=16, shuffle=True, generator=dl_gen)
     val_loader = DataLoader(val_ds, batch_size=16, shuffle=False)
 
+    torch.manual_seed(seed)
     model = DemandLSTM(n_features=dataset.n_features, horizon=cfg.horizon)
     loss_fn = CostMatrixLoss(underestimate_penalty=PRODUCTION_UNDERESTIMATE_PENALTY)
     optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
@@ -491,7 +551,8 @@ def train_corridor_model(series_df: pd.DataFrame, corridor_key: tuple, epochs: i
                 print(f"    Early stopped at epoch {epoch} (no improvement for {EARLY_STOP_PATIENCE} epochs)")
                 break
 
-    model.load_state_dict(best_state)
+    if best_state is not None:
+        model.load_state_dict(best_state)
     print(f"    Using best checkpoint from epoch {best_epoch} (val_mae={best_val_mae:.3f})")
     return model, dataset
 
@@ -613,12 +674,43 @@ class PooledForecaster:
         with torch.no_grad():
             return self.model(X, cid, C).numpy().flatten() * sd + mu
 
+    def forecast_at_origins(
+        self, p: CorridorPanel, origins: List[int], cid_override: int = None
+    ) -> np.ndarray:
+        """Batch-forecast HORIZON days ahead at each historical origin index -> (len(origins), HORIZON)."""
+        if not origins:
+            return np.empty((0, HORIZON), dtype=np.float64)
+        mu, sd = self.stats[p.key]
+        yn = (p.y - mu) / sd
+        feats = build_past_features(yn, p.dates)
+        future = pd.date_range(p.dates[-1] + pd.Timedelta(days=1), periods=HORIZON, freq="D")
+        cal = calendar_covariates(p.dates.append(future))
+        X = torch.from_numpy(
+            np.stack([feats[t - PRODUCTION_LOOKBACK + 1:t + 1] for t in origins]).astype(np.float32)
+        )
+        C = torch.from_numpy(
+            np.stack([cal[t + 1:t + 1 + HORIZON] for t in origins]).astype(np.float32)
+        )
+        cid_val = p.cid if cid_override is None else cid_override
+        cid = torch.full((len(origins),), cid_val, dtype=torch.long)
+        self.model.eval()
+        with torch.no_grad():
+            return self.model(X, cid, C).numpy() * sd + mu
 
-def train_pooled_forecaster(panel: Dict[tuple, CorridorPanel], epochs: int = MAX_EPOCHS,
-                            batch_size: int = 64, val_frac: float = 0.15, use_emb: bool = True,
-                            use_cal: bool = True, verbose: bool = True) -> PooledForecaster:
+
+def train_pooled_forecaster(
+    panel: Dict[tuple, CorridorPanel],
+    epochs: int = MAX_EPOCHS,
+    batch_size: int = 64,
+    val_frac: float = 0.15,
+    use_emb: bool = False,
+    use_cal: bool = True,
+    verbose: bool = True,
+    seed: int = RANDOM_SEED,
+) -> PooledForecaster:
     """One model over all corridors. Chronological split per corridor, one-horizon purge,
-    train-split normalisation, best-val-MAE checkpoint restored."""
+    train-split normalisation, best-val-MAE checkpoint restored.
+    Defaults to use_emb=False (calendar-only) per Study 4 / decision D-04b."""
     L, H = PRODUCTION_LOOKBACK, HORIZON
     stats, tr, va = {}, [], []
     for key, p in panel.items():
@@ -633,13 +725,15 @@ def train_pooled_forecaster(panel: Dict[tuple, CorridorPanel], epochs: int = MAX
     cat = lambda parts: (tuple(torch.cat([q[0][i] for q in parts]) for i in range(3)), torch.cat([q[1] for q in parts]))
     (Xtr, Ytr), (Xva, Yva) = cat(tr), cat(va)
 
+    torch.manual_seed(seed)
+    gen = torch.Generator().manual_seed(seed)
     model = CommodityCovariateLSTM(use_emb=use_emb, use_cal=use_cal)
     loss_fn = CostMatrixLoss(PRODUCTION_UNDERESTIMATE_PENALTY)
     opt = torch.optim.Adam(model.parameters(), lr=1e-3)
     best, best_state, best_ep, stale = float("inf"), None, -1, 0
     for ep in range(epochs):
         model.train()
-        perm = torch.randperm(len(Ytr))
+        perm = torch.randperm(len(Ytr), generator=gen)
         for i in range(0, len(perm), batch_size):
             idx = perm[i:i + batch_size]
             opt.zero_grad()
@@ -657,7 +751,8 @@ def train_pooled_forecaster(panel: Dict[tuple, CorridorPanel], epochs: int = MAX
             stale += 1
             if stale >= EARLY_STOP_PATIENCE:
                 break
-    model.load_state_dict(best_state)
+    if best_state is not None:
+        model.load_state_dict(best_state)
     if verbose:
         print(f"    [pooled] best checkpoint epoch {best_ep} (val MAE normalised {best:.4f})")
     return PooledForecaster(model, stats)
@@ -671,8 +766,56 @@ def lgb_feature_matrix(y: np.ndarray, dates: pd.DatetimeIndex) -> np.ndarray:
                             np.asarray(nxt.dayofweek), np.asarray(nxt.month)]).astype(float)
 
 
-def forecast_lightgbm(p: CorridorPanel, seed: int = RANDOM_SEED) -> np.ndarray:
-    """Direct multi-horizon LightGBM fit on all history; forecasts the next HORIZON days."""
+SHIFT_TAU = PRODUCTION_UNDERESTIMATE_PENALTY / (PRODUCTION_UNDERESTIMATE_PENALTY + 1.0)
+
+
+def _compute_quantile_shifts(
+    F: np.ndarray,
+    y: np.ndarray,
+    seed: int,
+    shift_window: int,
+    shift_min_n: int,
+    val_frac: float = 0.15,
+    stride: int = 5,
+    tau: float = SHIFT_TAU,
+) -> np.ndarray:
+    """Per-horizon rolling TAU-quantile residual shift fitted strictly before the backtest span."""
+    n = len(y)
+    cut = max(LGB_MIN_T + HORIZON + 5, int(n * (1.0 - val_frac)))
+    origins = list(range(cut - 1, n - HORIZON, stride))
+    shifts = np.zeros(HORIZON, dtype=np.float64)
+    if len(origins) < shift_min_n:
+        return shifts
+    train_rows = np.arange(LGB_MIN_T, cut - HORIZON)
+    if len(train_rows) < 10:
+        return shifts
+    origin_arr = np.asarray(origins, dtype=int)
+    for h in range(HORIZON):
+        valid_mask = origin_arr + 1 + h <= n - 1
+        valid_origins = origin_arr[valid_mask]
+        if len(valid_origins) < shift_min_n:
+            continue
+        m = lgb.LGBMRegressor(
+            n_estimators=100, max_depth=4, learning_rate=0.05,
+            random_state=seed, verbose=-1, n_jobs=1,
+        )
+        m.fit(F[train_rows], y[train_rows + 1 + h])
+        resid = y[valid_origins + 1 + h] - m.predict(F[valid_origins])
+        shifts[h] = float(np.quantile(resid[-shift_window:], tau))
+    return shifts
+
+
+def forecast_lightgbm(
+    p: CorridorPanel,
+    seed: int = RANDOM_SEED,
+    shift: str = "none",
+    shift_window: int = 24,
+    shift_min_n: int = 5,
+) -> np.ndarray:
+    """Direct multi-horizon LightGBM fit on all history; forecasts the next HORIZON days.
+    Set shift='quantile' to add the optional rolling 2/3-quantile residual shift (Spec D-07)."""
+    if shift not in ("none", "quantile"):
+        raise ValueError("shift must be 'none' or 'quantile'")
     if not LIGHTGBM_AVAILABLE:
         raise ImportError("lightgbm is required for model='lightgbm' / 'ensemble' (pip install lightgbm)")
     n = len(p.y)
@@ -685,24 +828,258 @@ def forecast_lightgbm(p: CorridorPanel, seed: int = RANDOM_SEED) -> np.ndarray:
                               verbose=-1, n_jobs=1)
         m.fit(F[rows], p.y[rows + 1 + h])
         out[h] = m.predict(F[n - 1:n])[0]
+    if shift == "quantile":
+        out = out + _compute_quantile_shifts(F, p.y, seed, shift_window, shift_min_n)
     return out
 
 
-MODEL_CHOICES = ("lstm", "lightgbm", "pooled_emb", "ensemble")
-DEFAULT_MODEL = "lstm"  # switch after reviewing the evaluation (module2_eval_harness.py)
+MODEL_CHOICES = ("lstm", "lightgbm", "pooled_cal", "pooled_emb", "ensemble", "cold_start")
+DEFAULT_MODEL = "ensemble"  # Ens: LGB + cal + q (user-promoted 24 Dec 2026; Option B gate remained NOT PASSED on cold start)
+DEFAULT_SHIFT = "quantile"
+COLD_START_MIN_DAYS = 90
+_SNAIVE_K = np.arange(1, HORIZON + 1)
+_SNAIVE_OFF = _SNAIVE_K - 7 * np.ceil(_SNAIVE_K / 7).astype(int)
 
 
-def forecast_corridors(series_df: pd.DataFrame, corridors: list, model: str = DEFAULT_MODEL,
-                       epochs: int = MAX_EPOCHS) -> Dict[tuple, np.ndarray]:
-    """{corridor_key: 14-day forecast (tonnes/day)} for the days AFTER the last observed date."""
+def _seasonal_naive_at(y: np.ndarray, origin: int) -> np.ndarray:
+    """Lag-7 seasonal naive forecast issued at `origin` (strictly uses indices <= origin)."""
+    idx = np.clip(origin + _SNAIVE_OFF, 0, origin)
+    return y[idx].astype(np.float64)
+
+
+def pinball_loss(pred: torch.Tensor, target: torch.Tensor, tau: float = SHIFT_TAU) -> torch.Tensor:
+    err = target - pred
+    return torch.maximum(tau * err, (tau - 1.0) * err).mean()
+
+
+class RevINResidualLSTM(nn.Module):
+    """Per-window RevIN-normalised LSTM predicting scaled delta over Seasonal Naive (lag=7)."""
+
+    def __init__(self, n_past_feats: int = 6, n_cal: int = CAL_DIM, hidden: int = PRODUCTION_HIDDEN_SIZE,
+                 horizon: int = HORIZON):
+        super().__init__()
+        self.lstm = nn.LSTM(n_past_feats, hidden, batch_first=True)
+        self.dec = nn.Sequential(nn.Linear(hidden + n_cal + 1, 32), nn.ReLU(), nn.Linear(32, 1))
+        self.horizon = horizon
+        self.register_buffer("hpos", torch.linspace(0.0, 1.0, horizon))
+
+    def forward(self, x: torch.Tensor, cal: torch.Tensor) -> torch.Tensor:
+        B, _, _ = x.shape
+        H = self.horizon
+        _, (h_n, _) = self.lstm(x)
+        h = h_n[-1][:, None, :].expand(B, H, -1)
+        hp = self.hpos[None, :, None].expand(B, H, 1)
+        return self.dec(torch.cat([h, cal, hp], dim=-1)).squeeze(-1)
+
+
+def _revin_windows_for_panel(p: CorridorPanel, origins: List[int]):
+    """Builds leak-free per-window RevIN tensors, future calendar, Seasonal Naive baselines, and scales."""
+    cal_ext = calendar_covariates(
+        p.dates.append(pd.date_range(p.dates[-1] + pd.Timedelta(days=1), periods=HORIZON, freq="D"))
+    )
+    dow = p.dates.dayofweek.to_numpy(dtype=np.float32) / 6.0
+    m = p.dates.month.to_numpy(dtype=np.float32)
+    msin = np.sin(2 * np.pi * m / 12.0)
+    mc = np.cos(2 * np.pi * m / 12.0)
+    n = len(p.y)
+
+    xs, cs, sns, sds, ys = [], [], [], [], []
+    for t in origins:
+        win = p.y[t - PRODUCTION_LOOKBACK + 1:t + 1].astype(np.float32)
+        mu = float(np.median(win))
+        iqr = float(np.percentile(win, 75) - np.percentile(win, 25)) / 1.349
+        sd = max(iqr, float(win.std()), 1e-3 * max(abs(mu), 1.0), 1e-6)
+        wn = (win - mu) / sd
+        l7 = np.concatenate([np.full(7, wn[0], dtype=np.float32), wn[:-7]])
+        l14 = np.concatenate([np.full(14, wn[0], dtype=np.float32), wn[:-14]])
+        sl = slice(t - PRODUCTION_LOOKBACK + 1, t + 1)
+        xs.append(np.stack([wn, dow[sl], msin[sl], mc[sl], l7, l14], axis=1))
+        cs.append(cal_ext[t + 1:t + 1 + HORIZON])
+        sns.append(_seasonal_naive_at(p.y, t).astype(np.float32))
+        sds.append(sd)
+        ys.append(p.y[t + 1:t + 1 + HORIZON].astype(np.float32) if t + HORIZON < n else np.zeros(HORIZON, np.float32))
+
+    return (
+        torch.from_numpy(np.stack(xs).astype(np.float32)),
+        torch.from_numpy(np.stack(cs).astype(np.float32)),
+        torch.from_numpy(np.stack(sns).astype(np.float32)),
+        torch.from_numpy(np.asarray(sds, dtype=np.float32)[:, None]),
+        torch.from_numpy(np.stack(ys).astype(np.float32)),
+    )
+
+
+class RevINColdStartForecaster:
+    """Zero-shot cold-start forecaster: RevIN + Seasonal-Naive residual + Pinball (tau=2/3)
+    with causal online residual hedging against Seasonal Naive (lag=7)."""
+
+    def __init__(self, model: RevINResidualLSTM):
+        self.model = model
+
+    def _predict_origins(self, p: CorridorPanel, origins: List[int]) -> tuple[np.ndarray, np.ndarray]:
+        X, C, SN, SD, _ = _revin_windows_for_panel(p, origins)
+        self.model.eval()
+        with torch.no_grad():
+            delta = self.model(X, C)
+            pred = torch.clamp(SN + delta * SD, min=0.0).numpy().astype(np.float64)
+        return pred, SN.numpy().astype(np.float64)
+
+    def forecast(self, p: CorridorPanel, use_hedge: bool = True, eta: float = 4.0) -> np.ndarray:
+        n = len(p.y)
+        if n == 0:
+            return np.zeros(HORIZON, dtype=np.float64)
+        if n < PRODUCTION_LOOKBACK:
+            return _seasonal_naive_at(p.y, n - 1)
+        p_rev, p_sn = self._predict_origins(p, [n - 1])
+        pred_rev, pred_sn = p_rev[0], p_sn[0]
+        if not use_hedge or n < PRODUCTION_LOOKBACK + HORIZON + 2:
+            return pred_rev
+        # Causal online hedge weight from strictly realized historical origins (o + HORIZON <= n - 1)
+        hist_origins = list(range(PRODUCTION_LOOKBACK - 1, n - HORIZON, 5))
+        if len(hist_origins) < 2:
+            return pred_rev
+        h_rev, h_sn = self._predict_origins(p, hist_origins)
+        act = np.stack([p.y[t + 1:t + 1 + HORIZON] for t in hist_origins])
+        scale = max(float(np.median(np.abs(h_sn))), 1e-6)
+        e_m, e_s = act - h_rev, act - h_sn
+        l_m = float(np.maximum(SHIFT_TAU * e_m, (SHIFT_TAU - 1.0) * e_m).mean() / scale)
+        l_s = float(np.maximum(SHIFT_TAU * e_s, (SHIFT_TAU - 1.0) * e_s).mean() / scale)
+        m_min = min(l_m, l_s)
+        wm, ws = math.exp(-eta * (l_m - m_min)), math.exp(-eta * (l_s - m_min))
+        w = wm / (wm + ws)
+        return np.maximum(0.0, w * pred_rev + (1.0 - w) * pred_sn)
+
+
+def train_revin_cold_start(
+    panel: Dict[tuple, CorridorPanel],
+    train_keys: List[tuple],
+    epochs: int = 15,
+    patience: int = 4,
+    batch_size: int = 128,
+    val_frac: float = 0.15,
+    seed: int = RANDOM_SEED,
+    verbose: bool = False,
+) -> RevINColdStartForecaster:
+    """Trains RevIN + Seasonal-Naive residual LSTM with Pinball (tau=2/3) loss across established corridors."""
+    L, H = PRODUCTION_LOOKBACK, HORIZON
+    tr_parts, va_parts = [], []
+    for k in train_keys:
+        p = panel[k]
+        n = len(p.y)
+        a = int(n * (1.0 - val_frac))
+        tr_o = list(range(L - 1, a - H))
+        va_o = list(range(max(L - 1, a - 1), n - H))
+        if tr_o and va_o:
+            tr_parts.append(_revin_windows_for_panel(p, tr_o))
+            va_parts.append(_revin_windows_for_panel(p, va_o))
+    if not tr_parts or not va_parts:
+        return RevINColdStartForecaster(RevINResidualLSTM())
+
+    Xtr, Ctr, SNtr, SDtr, Ytr = (torch.cat([q[i] for q in tr_parts]) for i in range(5))
+    Xva, Cva, SNva, SDva, Yva = (torch.cat([q[i] for q in va_parts]) for i in range(5))
+    Rtr = torch.clamp((Ytr - SNtr) / SDtr, -8.0, 8.0)
+    Rva = torch.clamp((Yva - SNva) / SDva, -8.0, 8.0)
+
+    torch.manual_seed(seed)
+    gen = torch.Generator().manual_seed(seed)
+    model = RevINResidualLSTM(Xtr.shape[2], Ctr.shape[2])
+    opt = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-3)
+    best, best_state, stale = float("inf"), None, 0
+    for ep in range(epochs):
+        model.train()
+        perm = torch.randperm(len(Rtr), generator=gen)
+        for i in range(0, len(perm), batch_size):
+            idx = perm[i:i + batch_size]
+            opt.zero_grad()
+            loss = pinball_loss(model(Xtr[idx], Ctr[idx]), Rtr[idx], SHIFT_TAU)
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            opt.step()
+        model.eval()
+        with torch.no_grad():
+            v = pinball_loss(model(Xva, Cva), Rva, SHIFT_TAU).item()
+        if verbose and (ep % 5 == 0 or ep == epochs - 1):
+            print(f"    [revin-cold] epoch {ep:02d} | val pinball {v:.4f}")
+        if v < best - 1e-6:
+            best, stale, best_state = v, 0, copy.deepcopy(model.state_dict())
+        else:
+            stale += 1
+            if stale >= patience:
+                break
+    if best_state is not None:
+        model.load_state_dict(best_state)
+    model.eval()
+    return RevINColdStartForecaster(model)
+
+
+def _compute_ensemble_quantile_shifts(
+    p: CorridorPanel,
+    pooled: PooledForecaster,
+    seed: int,
+    shift_window: int,
+    shift_min_n: int,
+    val_frac: float = 0.15,
+    stride: int = 5,
+    tau: float = SHIFT_TAU,
+) -> np.ndarray:
+    """Per-horizon rolling TAU-quantile residual shift on the combined 50/50 ensemble forecast.
+    Matches Study 5 'Ensemble: LightGBM + LSTM pooled+cal +quantile shift' using realized
+    validation-span residuals only (no look-ahead)."""
+    n = len(p.y)
+    cut = max(LGB_MIN_T + HORIZON + 5, int(n * (1.0 - val_frac)))
+    origins = list(range(cut - 1, n - HORIZON, stride))
+    shifts = np.zeros(HORIZON, dtype=np.float64)
+    if len(origins) < shift_min_n:
+        return shifts
+    train_rows = np.arange(LGB_MIN_T, cut - HORIZON)
+    if len(train_rows) < 10:
+        return shifts
+    F = lgb_feature_matrix(p.y, p.dates)
+    origin_arr = np.asarray(origins, dtype=int)
+    p_pooled_val = pooled.forecast_at_origins(p, origins)
+    for h in range(HORIZON):
+        valid_mask = origin_arr + 1 + h <= n - 1
+        valid_origins = origin_arr[valid_mask]
+        if len(valid_origins) < shift_min_n:
+            continue
+        m = lgb.LGBMRegressor(
+            n_estimators=100, max_depth=4, learning_rate=0.05,
+            random_state=seed, verbose=-1, n_jobs=1,
+        )
+        m.fit(F[train_rows], p.y[train_rows + 1 + h])
+        p_ens = 0.5 * (m.predict(F[valid_origins]) + p_pooled_val[valid_mask, h])
+        resid = p.y[valid_origins + 1 + h] - p_ens
+        shifts[h] = float(np.quantile(resid[-shift_window:], tau))
+    return shifts
+
+
+def forecast_corridors(
+    series_df: pd.DataFrame,
+    corridors: list,
+    model: str = DEFAULT_MODEL,
+    epochs: int = MAX_EPOCHS,
+    use_emb: bool = False,
+    shift: str | None = None,
+    shift_window: int = 24,
+    shift_min_n: int = 5,
+    seed: int = RANDOM_SEED,
+    cold_start_days: int = COLD_START_MIN_DAYS,
+) -> Dict[tuple, np.ndarray]:
+    """{corridor_key: 14-day forecast (tonnes/day)} for the days AFTER the last observed date.
+    When `shift` is None, defaults to DEFAULT_SHIFT ('quantile') for model='ensemble' and 'none' otherwise.
+    Corridors with fewer than `cold_start_days` observations automatically route to the
+    RevIN + Seasonal-Naive residual + Pinball + Hedge cold-start fallback (or Seasonal Naive if
+    no established corridor exists)."""
     if model not in MODEL_CHOICES:
         raise ValueError(f"model must be one of {MODEL_CHOICES}")
+    eff_shift = shift if shift is not None else (DEFAULT_SHIFT if model == "ensemble" else "none")
+    if eff_shift not in ("none", "quantile"):
+        raise ValueError("shift must be 'none' or 'quantile'")
     out: Dict[tuple, np.ndarray] = {}
     if model == "lstm":
         for origin, dest, commodity, _ in corridors:
             key = (origin, dest, commodity)
             print(f"\n▶ Training per-corridor LSTM for: {origin} -> {dest} [{commodity}]")
-            net, dataset = train_corridor_model(series_df, key, epochs=epochs)
+            net, dataset = train_corridor_model(series_df, key, epochs=epochs, seed=seed)
             if net is None:
                 continue
             net.eval()
@@ -712,15 +1089,65 @@ def forecast_corridors(series_df: pd.DataFrame, corridors: list, model: str = DE
         return out
 
     panel = build_panel(series_df, corridors)
-    pooled = lgbm = None
-    if model in ("pooled_emb", "ensemble"):
-        print("\n▶ Training pooled commodity-embedding + calendar LSTM on all corridors")
-        pooled = train_pooled_forecaster(panel, epochs=epochs)
-    for key, p in panel.items():
+    established_keys = [k for k, p in panel.items() if len(p.y) >= cold_start_days]
+    cold_keys = [k for k, p in panel.items() if len(p.y) < cold_start_days]
+    established_panel = {k: panel[k] for k in established_keys}
+
+    if model == "cold_start":
+        if established_keys:
+            revin = train_revin_cold_start(panel, established_keys, epochs=min(epochs, 15), seed=seed)
+            for key, p in panel.items():
+                out[key] = revin.forecast(p, use_hedge=True)
+        else:
+            for key, p in panel.items():
+                out[key] = _seasonal_naive_at(p.y, len(p.y) - 1) if len(p.y) else np.zeros(HORIZON)
+        return out
+
+    pooled = None
+    if established_panel and model in ("pooled_cal", "pooled_emb", "ensemble"):
+        eff_emb = True if model == "pooled_emb" else (False if model == "pooled_cal" else use_emb)
+        label = "commodity-embedding + calendar" if eff_emb else "calendar-only"
+        print(f"\n▶ Training pooled {label} LSTM on {len(established_panel)} established corridor(s)")
+        pooled = train_pooled_forecaster(established_panel, epochs=epochs, use_emb=eff_emb, seed=seed)
+
+    for key in established_keys:
+        p = panel[key]
         f_pooled = pooled.forecast(p) if pooled is not None else None
-        f_lgb = forecast_lightgbm(p) if model in ("lightgbm", "ensemble") else None
-        out[key] = {"lightgbm": f_lgb, "pooled_emb": f_pooled,
-                    "ensemble": None if model != "ensemble" else 0.5 * (f_lgb + f_pooled)}[model]
+        f_lgb = (
+            forecast_lightgbm(
+                p,
+                seed=seed,
+                shift=eff_shift if model == "lightgbm" else "none",
+                shift_window=shift_window,
+                shift_min_n=shift_min_n,
+            )
+            if model in ("lightgbm", "ensemble")
+            else None
+        )
+        if model == "ensemble":
+            pred = 0.5 * (f_lgb + f_pooled)
+            if eff_shift == "quantile":
+                pred = pred + _compute_ensemble_quantile_shifts(
+                    p, pooled, seed, shift_window, shift_min_n
+                )
+            out[key] = pred
+        else:
+            out[key] = {
+                "lightgbm": f_lgb,
+                "pooled_cal": f_pooled,
+                "pooled_emb": f_pooled,
+            }[model]
+
+    if cold_keys:
+        print(f"\n▶ Cold-start fallback (RevIN + SN-Res + Pinball + Hedge) for {len(cold_keys)} short-history corridor(s)")
+        if established_keys:
+            revin = train_revin_cold_start(panel, established_keys, epochs=min(epochs, 15), seed=seed)
+            for key in cold_keys:
+                out[key] = revin.forecast(panel[key], use_hedge=True)
+        else:
+            for key in cold_keys:
+                py = panel[key].y
+                out[key] = _seasonal_naive_at(py, len(py) - 1) if len(py) else np.zeros(HORIZON)
     return out
 
 
@@ -744,38 +1171,62 @@ def to_module3_cargo_format(corridor_key: tuple, forecast_tonnage: np.ndarray, s
         })
     return cargos
 
-def save_forecasted_cargos(cargos: list, filepath: str = "data/forecasted_cargos.json"):
-    """
-    Saves Module 2's 14-day forecasted cargo objects to disk for Module 3 consumption.
-    Converts pandas Timestamp objects to ISO date strings.
-    """
-    os.makedirs(os.path.dirname(filepath), exist_ok=True)
-    serializable_cargos = []
-    for c in cargos:
-        item = dict(c)
-        if isinstance(item.get("due_date"), (pd.Timestamp, pd.DatetimeIndex)):
-            item["due_date"] = item["due_date"].strftime("%Y-%m-%d")
-        serializable_cargos.append(item)
-        
-    with open(filepath, "w") as f:
-        json.dump(serializable_cargos, f, indent=2)
-    print(f"💾 Exported {len(serializable_cargos)} forecasted cargos to {filepath}")
+def save_forecasted_cargos(cargos: list, filepath: str | Path | None = None):
+    """Publish a complete JSON export atomically so concurrent readers see a full batch."""
+    if not cargos:
+        raise ValueError("Module 2 produced no forecasted cargos.")
+    target = Path(filepath) if filepath is not None else forecast_store.FORECAST_FILE
+    target.parent.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for cargo in cargos:
+        row = dict(cargo)
+        if isinstance(row.get("due_date"), pd.Timestamp):
+            row["due_date"] = row["due_date"].strftime("%Y-%m-%d")
+        rows.append(row)
 
-def _prepare_series(n_corridors: int):
+    temp = NamedTemporaryFile(mode="w", encoding="utf-8", dir=target.parent, delete=False)
+    try:
+        with temp:
+            json.dump(rows, temp, indent=2, allow_nan=False)
+        os.replace(temp.name, target)
+    finally:
+        Path(temp.name).unlink(missing_ok=True)
+    print(f"Exported {len(rows)} forecasted cargos to {target}")
+
+
+def _prepare_series(
+    n_corridors: int,
+    seed: int = RANDOM_SEED,
+    anchor_date: str | pd.Timestamp | None = DEFAULT_ANCHOR_DATE,
+):
     annual_df, monthly_df, recent_df = load_annual_dataset(), load_monthly_dataset(), load_recent_dataset()
     growth_rates = fit_commodity_growth_rates(annual_df, recent_df)
     seasonal_index = fit_monthly_seasonal_index(monthly_df)
-    corridors = fetch_chennai_corridors_from_graph(n_corridors=n_corridors)
-    series_df = synthesize_corridor_series(corridors, growth_rates, seasonal_index, n_years=3)
+    corridors = fetch_chennai_corridors_from_graph(n_corridors=n_corridors, seed=seed)
+    series_df = synthesize_corridor_series(
+        corridors, growth_rates, seasonal_index, n_years=3, seed=seed, anchor_date=anchor_date
+    )
     return corridors, series_df
 
 
-def generate_module2_cargos(n_corridors: int = 8, epochs: int = MAX_EPOCHS, model: str = DEFAULT_MODEL) -> list:
+def generate_module2_cargos(
+    n_corridors: int = 8,
+    epochs: int = MAX_EPOCHS,
+    model: str = DEFAULT_MODEL,
+    use_emb: bool = False,
+    shift: str | None = None,
+    seed: int = RANDOM_SEED,
+    anchor_date: str | pd.Timestamp | None = DEFAULT_ANCHOR_DATE,
+    cold_start_days: int = COLD_START_MIN_DAYS,
+) -> list:
     """Programmatic entrypoint to run Module 2 and return forecasted cargos directly."""
-    corridors, series_df = _prepare_series(n_corridors)
+    corridors, series_df = _prepare_series(n_corridors, seed=seed, anchor_date=anchor_date)
     last_date = series_df["date"].max()
     all_cargos = []
-    for key, forecast in forecast_corridors(series_df, corridors, model, epochs).items():
+    for key, forecast in forecast_corridors(
+        series_df, corridors, model, epochs, use_emb=use_emb, shift=shift, seed=seed,
+        cold_start_days=cold_start_days,
+    ).items():
         all_cargos.extend(to_module3_cargo_format(key, forecast, last_date))
     save_forecasted_cargos(all_cargos)
     return all_cargos
@@ -785,40 +1236,27 @@ def generate_module2_cargos(n_corridors: int = 8, epochs: int = MAX_EPOCHS, mode
 # Main Pipeline Entrypoint
 # ---------------------------------------------------------------------------
 
-def main(model: str = DEFAULT_MODEL, n_corridors: int = 8, epochs: int = MAX_EPOCHS):
-    print("=" * 70)
-    print("STAGE 1-3: Loading IR Historical Statistics & Fitting Priors")
-    print("=" * 70)
-    annual_df, monthly_df, recent_df = load_annual_dataset(), load_monthly_dataset(), load_recent_dataset()
-    growth_rates = fit_commodity_growth_rates(annual_df, recent_df)
-    seasonal_index = fit_monthly_seasonal_index(monthly_df)
-
-    print("\n" + "=" * 70)
-    print("STAGE 3.5: Fetching Gravity-Ranked Corridors from Apache AGE Graph")
-    print("=" * 70)
-    corridors = fetch_chennai_corridors_from_graph(n_corridors=n_corridors)
-
-    print("\n" + "=" * 70)
-    print("STAGE 4: Synthesizing Multi-Year Daily Demand Series")
-    print("=" * 70)
-    series_df = synthesize_corridor_series(corridors, growth_rates, seasonal_index, n_years=3)
-    print(f"Generated {len(series_df)} records across {len(corridors)} corridors.")
-
-    print("\n" + "=" * 70)
-    print(f"STAGE 5-6: Training Forecasters (model={model}) & Emitting Module 3 Cargo Intent")
-    print("=" * 70)
-    last_date = series_df["date"].max()
-    all_cargos = []
-    for key, forecast in forecast_corridors(series_df, corridors, model, epochs).items():
-        all_cargos.extend(to_module3_cargo_format(key, forecast, last_date))
-        print(f"    {key[0]} -> {key[1]} [{key[2]}] 14-day demand (t/day): {np.round(forecast, 1).tolist()}")
-
-    print("\n" + "=" * 70)
-    print(f"✅ COMPLETE: Emitted {len(all_cargos)} cargo allocations ready for Module 3.")
-    if all_cargos:
-        print("Sample Cargo Payload for Optimization Solver:\n", all_cargos[0])
-    save_forecasted_cargos(all_cargos)
-    print("=" * 70)
+def main(
+    model: str = DEFAULT_MODEL,
+    n_corridors: int = 8,
+    epochs: int = MAX_EPOCHS,
+    use_emb: bool = False,
+    shift: str | None = None,
+    seed: int = RANDOM_SEED,
+    anchor_date: str | pd.Timestamp | None = DEFAULT_ANCHOR_DATE,
+):
+    print(f"Generating demand forecasts with {model} for up to {n_corridors} corridors.")
+    cargos = generate_module2_cargos(
+        n_corridors=n_corridors,
+        epochs=epochs,
+        model=model,
+        use_emb=use_emb,
+        shift=shift,
+        seed=seed,
+        anchor_date=anchor_date,
+    )
+    print(f"Emitted {len(cargos)} cargo allocations ready for Module 3.")
+    print("Sample Cargo Payload for Optimization Solver:", cargos[0])
 
 
 if __name__ == "__main__":
@@ -826,5 +1264,18 @@ if __name__ == "__main__":
     ap.add_argument("--model", choices=MODEL_CHOICES, default=DEFAULT_MODEL)
     ap.add_argument("--n-corridors", type=int, default=8)
     ap.add_argument("--epochs", type=int, default=MAX_EPOCHS)
+    ap.add_argument("--use-emb", action="store_true", help="enable commodity embedding for ensemble")
+    ap.add_argument("--shift", choices=("none", "quantile"), default=None,
+                    help="residual shift ('quantile' defaults on for ensemble, 'none' otherwise)")
+    ap.add_argument("--seed", type=int, default=RANDOM_SEED)
+    ap.add_argument("--anchor-date", default=DEFAULT_ANCHOR_DATE, help="YYYY-MM-DD end date for synthetic history")
     a = ap.parse_args()
-    main(model=a.model, n_corridors=a.n_corridors, epochs=a.epochs)
+    main(
+        model=a.model,
+        n_corridors=a.n_corridors,
+        epochs=a.epochs,
+        use_emb=a.use_emb,
+        shift=a.shift,
+        seed=a.seed,
+        anchor_date=a.anchor_date,
+    )

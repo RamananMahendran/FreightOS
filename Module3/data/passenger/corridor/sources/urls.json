@@ -1,0 +1,19 @@
+{
+  "train_16367.html": "https://erail.in/train-enquiry/16367",
+  "train_16368.html": "https://erail.in/train-enquiry/16368",
+  "pyv_passing.html": "https://railjournal.in/stations/PYV/",
+  "osm_ways.json": "https://api.openstreetmap.org/api/0.6/ways.json?ways=24161894,629931665,629931667,629931668",
+  "train_16351.html": "https://erail.in/train-enquiry/16351",
+  "train_16352.html": "https://erail.in/train-enquiry/16352",
+  "train_22101.html": "https://erail.in/train-enquiry/22101",
+  "train_22102.html": "https://erail.in/train-enquiry/22102",
+  "wj_station.html": "https://etrain.in/station/wj",
+  "palr_station.html": "https://etrain.in/station/palr",
+  "single_line.html": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2262619&lang=1&reg=1",
+  "passing_services.html": "https://www.travelkhana.com/travelkhana/utilities/station-trains/wj-walajabad",
+  "osm_tracks.json": "https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%3Bway%28id%3A24161894%2C629931665%2C629931667%2C629931668%29%3Bout%20meta%20geom%3B",
+  "wj_palr.html": "https://disha.rpunia.com/route/WJ/PALR",
+  "palr_wj.html": "https://disha.rpunia.com/route/PALR/WJ",
+  "official_cgl_tmlp.pdf": "https://sr.indianrailways.gov.in/uploads/files/1309840803773-CGL-TMLP.pdf",
+  "official_cgl_tmlp_alt.pdf": "https://sr.indianrailways.gov.in/cris/uploads/files/1309840803773-CGL-TMLP.pdf"
+}

@@ -246,7 +246,7 @@ Option 2: Creating a Fresh Virtual Environment (Cross-Platform)
   pip install --upgrade pip
   pip install torch lightgbm prophet pulp networkx psycopg2-binary \
               pandas numpy scipy scikit-learn matplotlib fastapi uvicorn \
-              pydantic python-dotenv requests
+              pydantic python-dotenv requests httpx
 
   # On Windows PowerShell:
   python -m venv freightos_env
@@ -254,7 +254,7 @@ Option 2: Creating a Fresh Virtual Environment (Cross-Platform)
   python -m pip install --upgrade pip
   pip install torch lightgbm prophet pulp networkx psycopg2-binary `
               pandas numpy scipy scikit-learn matplotlib fastapi uvicorn `
-              pydantic python-dotenv requests
+              pydantic python-dotenv requests httpx
 
 --------------------------------------------------------------------------------
 4.2 Database Configuration & Initialization (PostgreSQL + Apache AGE)
@@ -262,7 +262,22 @@ Option 2: Creating a Fresh Virtual Environment (Cross-Platform)
 FreightOS stores the topological rail network in PostgreSQL using the Apache AGE 
 openCypher graph extension.
 
-Step 1: Configure Credentials
+Step 1: Start PostgreSQL Service (WSL2 / Ubuntu)
+Open a WSL Ubuntu terminal and start the PostgreSQL service:
+  sudo service postgresql start
+  sudo service postgresql status
+
+  Verify Apache AGE and the `freight_network` graph are available:
+    psql -h localhost -p 5432 -U postgres -d postgres -c "LOAD 'age'; SET search_path = ag_catalog, \"\$user\", public; SELECT * FROM ag_catalog.ag_graph;"
+
+  Verify Windows PowerShell can reach WSL2 PostgreSQL on port 5432:
+    Test-NetConnection -ComputerName 127.0.0.1 -Port 5432 | Select-Object TcpTestSucceeded
+
+  (If TcpTestSucceeded is False while Postgres is running inside WSL, ensure
+   `listen_addresses = '*'` in `/etc/postgresql/*/main/postgresql.conf`, verify
+   `pg_hba.conf` allows local host connections, and run `sudo service postgresql restart`.)
+
+Step 2: Configure Credentials
 Inspect and edit `Module1/.env` if your local database credentials differ:
   DB_HOST=localhost
   DB_PORT=5432
@@ -270,7 +285,7 @@ Inspect and edit `Module1/.env` if your local database credentials differ:
   DB_USER=postgres
   DB_PASS=12345678
 
-Step 2: Initialize Database and Graph Schema
+Step 3: Initialize Database and Graph Schema (First-Time Setup)
 Run the provided SQL initialization script to enable Apache AGE and create 
 the `freight_network` graph:
   psql -h localhost -p 5432 -U postgres -d postgres -f DB/init_db.sql
@@ -364,29 +379,37 @@ Step 1: Execute Main Optimization on Actual Demand
   cd Module3
   python run_module3.py
 
+  The planner requests one Module 1 route per origin/destination pair. Set
+  MODULE1_BASE_URL to override http://127.0.0.1:8000. Planning sums travel time
+  over route legs. The twin uses the route distance and applies leg speed limits
+  at their respective chainages. If Module 1 is unreachable, bundled Chennai
+  routes use snapshot distances and an assumed 80 km/h. The dashboard API
+  reports the source and speed limit on each corridor.
+
 Execution Highlights:
-  - Automatically loads `Module2/data/forecasted_cargos.json`.
+  - Reads `Module2/data/forecasted_cargos.json` from any working directory.
+    If missing, Module 3 runs the version 3 forecaster with four corridors
+    and ten epochs, then reads the newly published file. Run Module 2
+    explicitly to refresh an existing export or choose a different model.
   - Provisions realistic BCNHL / BOXNHL / BTPN freight rakes.
-  - Solves the scheduling and allocation problem under 5 seconds (SLA verified).
+  - Solves the scheduling and allocation problem with a five-second target.
   - Displays train departure/arrival timetables and capacity utilization.
   - Computes Virtual Coupling (V2V) convoys with reduced 3-minute dynamic headways 
     and identified dynamic uncoupling siding points.
 
-Step 2: Run Exact MILP vs. GA+OPT Benchmark Comparison
-  python benchmark_comparison.py
+Step 2: Matched CBC and hybrid benchmark (from the repository root)
+  python -m Module3.benchmarks.generate_instances --suite chennai
+  python -m Module3.benchmarks.run_benchmark --split pilot --policy hard --resume
+  python -m Module3.benchmarks.run_benchmark --split pilot --policy soft --resume
+  python -m Module3.benchmarks.statistics
+  python -m Module3.benchmarks.plot_results
 
-Benchmark Details:
-  - Compares the Hybrid Elitist GA+OPT solver against an exact Mixed-Integer 
-    Linear Programming (MILP) solver powered by COIN-OR CBC with a 60-second limit.
-  - Exports mathematical formulation to `Module3/data/freightos_baseline.gms`.
-  - Reports computation time, best objective score, and optimality gap percentage.
+See plan.md and Module3/benchmarks/README.md for the full experiment.
+The hard-policy pilot produced three higher M3 service scores and one tie
+against time-limited CBC on four synthetic cases. The 3x target is unverified.
+The original GAMS export is an allocation illustration only. Historical
+scalability tables compare different constraints and cannot prove optimality.
 
-Step 3: Generate Scalability Benchmark Curves
-  python plot_scalability_benchmark.py
-  (Executes problem sweeps from 10 to 120 trains, plotting execution runtime 
-   scaling and saving the visualization to `Module3/data/scalability_benchmark.png`).
-
---------------------------------------------------------------------------------
 4.6 Module 4: SimPy/Mesa Digital Twin, Telemetry & FastAPI Service
 --------------------------------------------------------------------------------
 Module 4 validates Module 3 dispatch schedules under continuous locomotive physics,
@@ -410,7 +433,7 @@ Key Module 4 API Endpoints:
   - GET  /api/v1/sim/network       : Chennai stations, sidings, and rail ways
   - POST /api/v1/sim/run           : Runs pipeline & returns full replay + TripsLayer data
   - POST /api/v1/sim/plan          : Simulates a custom Module 3 Plan JSON
-  - POST /execute-co-sim           : Gatekeeper verification contract (SimRequest -> SimResult)
+  - POST /execute-co-sim           : Validates a proposed change against a stored run_id and returns evaluated_run_id
   - WS   /ws/sim                   : Live paced WebSocket telemetry stream + controls
 
 --------------------------------------------------------------------------------
@@ -536,11 +559,10 @@ B. What Every Button, Toggle & Panel Does in the Web UI
    - Status Strip & `Use LLM` checkbox: Displays `Ollama phi3:latest` (or
      `Grounded Fallback`). Uncheck `Use LLM` to force instant deterministic mode.
    - Quick Prompt Chips:
-       * `Coal Corridors (RAG)`: Asks Graph-RAG about Coal corridors and lowest-cost
+       * `Coal Corridors`: Asks Graph-RAG about Coal corridors and lowest-cost
          locomotives.
-       * `Safe Reroute (Gate 1->2)`: Stages a safe bypass reroute for
-         `TRAIN_BCNHL_001` (`APPROVED_FOR_DISPATCH`).
-       * `30s Headway Test (Reject)`: Stages a 30s headway stress test
+       * `Validate Dispatch`: Checks the first displayed train on its assigned corridor.
+       * `30s Headway Test`: Stages a 30s headway stress test
          (`REJECTED_BY_SIMULATOR`).
        * `Hallucination Guard`: Tests a nonexistent train (`TRAIN_FAKE_999`) to
          demonstrate the anti-hallucination filter (`REJECTED_HALLUCINATION`).
@@ -554,9 +576,11 @@ B. What Every Button, Toggle & Panel Does in the Web UI
          logs the decision to `Module5/audit_log.jsonl`.
        * `Test Unconfirmed` button: Submits with `operator_confirmed_intent=false`
          to demonstrate Gate 1 blocking unconfirmed actuation with HTTP `422`.
-       * `Preview Result on Deck.gl Map` button (shown after Gate 2 completes):
-         Loads that exact Gatekeeper scenario onto the Deck.gl map for visual
-         inspection.
+       * `View audit record` retrieves the matching recent Gatekeeper decision.
+       * `Replay evaluated run` button (shown after simulation):
+         Fetches the stored evaluated_run_id for replay. Proposals are tied to the
+         displayed run_id. After changing runs, submit the command again.
+         Individual wagon IDs are unavailable in the current cargo-level plan.
    - Chat Input & Send Button: Ask any Graph-RAG question or type a custom command
      (e.g., `"Hold TRAIN_BOXNHL_002 by 1.0 hours"`).
 
@@ -619,3 +643,11 @@ A5: Ensure Ollama is running (`ollama serve`) and `phi3:latest` + `nomic-embed-t
 ================================================================================
                                 END OF README
 ================================================================================
+
+
+BROWSER ACCEPTANCE AND SUBMISSION
+---------------------------------
+Open output/pdf/FreightOS-final-report.pdf for the final report, architecture
+defense and rehearsal. The recorded run used deterministic Copilot parsing.
+Run python submission/verify_evidence.py to verify the archived replay locally.
+See submission/Rehearsal.md for the Chrome test and fresh-run instructions.

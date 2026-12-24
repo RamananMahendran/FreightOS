@@ -1,0 +1,10 @@
+# Install alongside the existing project/Module4 dependencies.
+torch>=2.9,<3
+numpy
+networkx
+pydantic>=2,<3
+# Optional unless regenerating the published PDF import:
+pdfplumber
+psycopg2-binary
+python-dotenv
+beautifulsoup4

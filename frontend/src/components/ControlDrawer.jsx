@@ -4,7 +4,7 @@ import { AlertTriangle, Cpu, PlayCircle, ShieldCheck, Wrench, Zap } from "lucide
 const LOCOS = [
   { id: "WAG_9", label: "WAG-9 (4.5 MW Electric)" },
   { id: "WAG_12B", label: "WAG-12B (9.0 MW Heavy Haul)" },
-  { id: "WDG_4D", label: "WDG-4D (3.3 MW Diesel)" },
+  { id: "WDG_4D", label: "WDG-4D (3.09 MW traction input)" },
 ];
 
 export default function ControlDrawer({
@@ -168,6 +168,14 @@ export default function ControlDrawer({
         </label>
       </div>
 
+      <label className="flex items-center justify-between rounded-lg border border-amber-500/30 bg-slate-950/50 p-3 text-xs">
+        <span>Passenger schedules <small className="block text-amber-300">Historical data · unverified simulation</small></span>
+        <input type="checkbox" aria-label="Passenger schedules" checked={!!params.passenger_aware} onChange={e => update({passenger_aware:e.target.checked})} />
+      </label>
+      {params.passenger_aware && <label className="flex items-center justify-between text-xs text-slate-300">
+        Use ST-GNN delay forecasts
+        <input type="checkbox" aria-label="Use ST-GNN delay forecasts" checked={params.use_stgnn !== false} onChange={e => update({use_stgnn:e.target.checked})} />
+      </label>}
       <button
         type="button"
         disabled={loading}

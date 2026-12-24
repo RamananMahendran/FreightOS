@@ -1,15 +1,14 @@
 {
   "args": {
     "scenarios": [
-      "baseline",
-      "hard"
+      "baseline"
     ],
     "n_seeds": 1,
     "seed0": 42,
     "n_corridors": 3,
     "n_years": 3,
     "stride": 5,
-    "refit_every": 4,
+    "refit_every": 20,
     "epochs": 3,
     "patience": 8,
     "lr": 0.001,
@@ -25,23 +24,23 @@
     "no_per_corridor_nn": false,
     "model_module": "demand_pipeline_version3",
     "pipeline_module": "demand_pipeline_version3",
-    "no_shift": false,
+    "no_shift": true,
     "shift_window": 24,
     "shift_min_n": 5,
-    "skip_prophet": false,
+    "skip_prophet": true,
     "prophet_multiplicative": false,
     "require_prophet": false,
-    "no_neural": false,
+    "no_neural": true,
     "plots": false,
     "smoke": true,
     "preset": "none",
     "out_dir": "module2_eval_out"
   },
-  "prophet_backend": "prophet",
-  "prophet_name": "Prophet (additive)",
+  "prophet_backend": "fallback",
+  "prophet_name": "Prophet-fallback (Fourier OLS)",
   "split": "70/15/15",
   "horizon": 14,
   "lookback": 30,
   "tau": 0.6666666666666666,
-  "torch": "2.13.0+cpu"
+  "torch": "2.9.1+cpu"
 }

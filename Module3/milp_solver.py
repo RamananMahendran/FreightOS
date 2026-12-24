@@ -217,7 +217,7 @@ class ExactMILPSolver:
         os.makedirs(os.path.dirname(filepath), exist_ok=True)
 
         lines = [
-            "$Title FreightOS Module 3 MILP Scheduling Baseline Model",
+            "$Title Illustrative allocation only - not the matched CBC benchmark",
             "$Ontext",
             "Exact Mixed-Integer Linear Program for Train Timetabling & Wagon Allocation",
             "Generated from FreightOS Module 2 actual forecasted freight demand.",

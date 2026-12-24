@@ -143,6 +143,7 @@ def build_simulation_payload(
     """Produces a complete geospatial replay + frame-stream dictionary for FastAPI & Deck.gl."""
     net = geo or get_network_geo()
     train_plan_map = {t.id: t for t in plan.trains}
+    segment_map = {s.id: s for s in plan.segments}
 
     # Resolve 2D track geometry per train corridor
     train_geoms: Dict[str, TrackGeometry] = {}
@@ -161,6 +162,8 @@ def build_simulation_payload(
                 "segment_id": tr.segment_id,
                 "origin": tp.origin,
                 "destination": tp.destination,
+                "route_source": segment_map[tr.segment_id].route_source if tr.segment_id in segment_map else None,
+                "speed_limit_kmh": round(tr.v_limit_mps * 3.6, 2),
                 "length_km": round(tr.profile.length_m / 1000.0, 2),
                 "geo_length_km": round(geom.total_geo_m / 1000.0, 2),
                 "path": [[lon, lat] for lon, lat in geom.path],
@@ -300,6 +303,14 @@ def build_simulation_payload(
             "origin_name": active_stations[train_plan_map[tid].origin]["name"],
             "destination_name": active_stations[train_plan_map[tid].destination]["name"],
             "loco": sim_run.locos[tid].name if tid in sim_run.locos else "WAG_9",
+            "wagon_type": tr.wagon_type,
+            "wagon_count": tr.wagon_count,
+            "gross_tons": round(tr.mass_t, 2),
+            "resistance_model": (
+                None if tid not in sim_run.locos else
+                "constant override" if sim_run.locos[tid].rolling_resistance is not None else
+                f"{sim_run.locos[tid].davis.source} proxy"
+            ),
             "ready_hrs": round(tr.ready_hrs, 3),
             "depart_hrs": round(tr.depart_hrs, 3),
             "arrive_hrs": round(tr.arrive_hrs, 3),

@@ -1,0 +1,64 @@
+scenario,metric,candidate,baseline,wins,n,med_diff,p
+baseline,nmae,"Old LOCC (static norm, CostMatrix)",Seasonal Naive (lag=7),23,24,-0.023645203185681647,2.384185791015625e-07
+baseline,nmae,RevIN + SN-Res + Pinball (LOCC),Seasonal Naive (lag=7),2,24,0.004682837503586418,8.344650268554688e-07
+baseline,nmae,RevIN + SN-Res + Pinball (LOCC),"Old LOCC (static norm, CostMatrix)",0,24,0.029691618853524206,1.1920928955078125e-07
+baseline,nmae,RevIN + SN-Res + Pinball + Priors (LOCC),Seasonal Naive (lag=7),0,24,0.00819801617231837,1.1920928955078125e-07
+baseline,nmae,RevIN + SN-Res + Pinball + Priors (LOCC),"Old LOCC (static norm, CostMatrix)",0,24,0.031066680162357654,1.1920928955078125e-07
+baseline,nmae,RevIN + SN-Res + Pinball + Hedge (LOCC),Seasonal Naive (lag=7),17,24,-0.0016505483898196296,0.001092672348022461
+baseline,nmae,RevIN + SN-Res + Pinball + Hedge (LOCC),"Old LOCC (static norm, CostMatrix)",0,24,0.02167686606665481,1.1920928955078125e-07
+baseline,asym_cost,"Old LOCC (static norm, CostMatrix)",Seasonal Naive (lag=7),23,24,-0.022657352925896754,3.5762786865234375e-07
+baseline,asym_cost,RevIN + SN-Res + Pinball (LOCC),Seasonal Naive (lag=7),23,24,-0.00500530912196513,3.5762786865234375e-07
+baseline,asym_cost,RevIN + SN-Res + Pinball (LOCC),"Old LOCC (static norm, CostMatrix)",1,24,0.01881053494704424,8.344650268554688e-07
+baseline,asym_cost,RevIN + SN-Res + Pinball + Priors (LOCC),Seasonal Naive (lag=7),21,24,-0.003535223381858958,3.6597251892089844e-05
+baseline,asym_cost,RevIN + SN-Res + Pinball + Priors (LOCC),"Old LOCC (static norm, CostMatrix)",1,24,0.01967764921559447,3.5762786865234375e-07
+baseline,asym_cost,RevIN + SN-Res + Pinball + Hedge (LOCC),Seasonal Naive (lag=7),24,24,-0.0040605458768892405,1.1920928955078125e-07
+baseline,asym_cost,RevIN + SN-Res + Pinball + Hedge (LOCC),"Old LOCC (static norm, CostMatrix)",2,24,0.01818920759477545,1.6689300537109375e-06
+baseline,npinball_q67,"Old LOCC (static norm, CostMatrix)",Seasonal Naive (lag=7),23,24,-0.01668195931761887,3.5762786865234375e-07
+baseline,npinball_q67,RevIN + SN-Res + Pinball (LOCC),Seasonal Naive (lag=7),24,24,-0.00774628977038648,1.1920928955078125e-07
+baseline,npinball_q67,RevIN + SN-Res + Pinball (LOCC),"Old LOCC (static norm, CostMatrix)",2,24,0.008491652231804349,3.0159950256347656e-05
+baseline,npinball_q67,RevIN + SN-Res + Pinball + Priors (LOCC),Seasonal Naive (lag=7),24,24,-0.007005008306272768,1.1920928955078125e-07
+baseline,npinball_q67,RevIN + SN-Res + Pinball + Priors (LOCC),"Old LOCC (static norm, CostMatrix)",2,24,0.008997659125786778,2.467632293701172e-05
+baseline,npinball_q67,RevIN + SN-Res + Pinball + Hedge (LOCC),Seasonal Naive (lag=7),24,24,-0.005924751148991058,1.1920928955078125e-07
+baseline,npinball_q67,RevIN + SN-Res + Pinball + Hedge (LOCC),"Old LOCC (static norm, CostMatrix)",2,24,0.01062232899767774,3.6597251892089844e-05
+hard,nmae,"Old LOCC (static norm, CostMatrix)",Seasonal Naive (lag=7),17,24,-0.014912398459417206,0.013779282569885254
+hard,nmae,RevIN + SN-Res + Pinball (LOCC),Seasonal Naive (lag=7),9,24,0.003416103609155667,0.6431422233581543
+hard,nmae,RevIN + SN-Res + Pinball (LOCC),"Old LOCC (static norm, CostMatrix)",5,24,0.019967700484077297,0.005897641181945801
+hard,nmae,RevIN + SN-Res + Pinball + Priors (LOCC),Seasonal Naive (lag=7),9,24,0.004185343150836775,0.45587432384490967
+hard,nmae,RevIN + SN-Res + Pinball + Priors (LOCC),"Old LOCC (static norm, CostMatrix)",4,24,0.019868478084834766,0.007189035415649414
+hard,nmae,RevIN + SN-Res + Pinball + Hedge (LOCC),Seasonal Naive (lag=7),21,24,-0.006668020349133039,2.014636993408203e-05
+hard,nmae,RevIN + SN-Res + Pinball + Hedge (LOCC),"Old LOCC (static norm, CostMatrix)",7,24,0.010659481533031367,0.06464934349060059
+hard,asym_cost,"Old LOCC (static norm, CostMatrix)",Seasonal Naive (lag=7),22,24,-0.02841903632463465,5.960464477539062e-07
+hard,asym_cost,RevIN + SN-Res + Pinball (LOCC),Seasonal Naive (lag=7),23,24,-0.021525791043783868,2.384185791015625e-07
+hard,asym_cost,RevIN + SN-Res + Pinball (LOCC),"Old LOCC (static norm, CostMatrix)",5,24,0.0072110170050888114,0.0013997554779052734
+hard,asym_cost,RevIN + SN-Res + Pinball + Priors (LOCC),Seasonal Naive (lag=7),24,24,-0.020143133219583893,1.1920928955078125e-07
+hard,asym_cost,RevIN + SN-Res + Pinball + Priors (LOCC),"Old LOCC (static norm, CostMatrix)",5,24,0.005387517181318149,0.0025163888931274414
+hard,asym_cost,RevIN + SN-Res + Pinball + Hedge (LOCC),Seasonal Naive (lag=7),24,24,-0.019046034382612098,1.1920928955078125e-07
+hard,asym_cost,RevIN + SN-Res + Pinball + Hedge (LOCC),"Old LOCC (static norm, CostMatrix)",3,24,0.0069734869282927665,0.00017547607421875
+hard,npinball_q67,"Old LOCC (static norm, CostMatrix)",Seasonal Naive (lag=7),20,24,-0.014047281302999915,0.00010764598846435547
+hard,npinball_q67,RevIN + SN-Res + Pinball (LOCC),Seasonal Naive (lag=7),24,24,-0.012988551853032916,1.1920928955078125e-07
+hard,npinball_q67,RevIN + SN-Res + Pinball (LOCC),"Old LOCC (static norm, CostMatrix)",13,24,-0.0026103229701129813,0.8115357160568237
+hard,npinball_q67,RevIN + SN-Res + Pinball + Priors (LOCC),Seasonal Naive (lag=7),24,24,-0.01275985606431631,1.1920928955078125e-07
+hard,npinball_q67,RevIN + SN-Res + Pinball + Priors (LOCC),"Old LOCC (static norm, CostMatrix)",12,24,-0.00030474518768230235,0.944107174873352
+hard,npinball_q67,RevIN + SN-Res + Pinball + Hedge (LOCC),Seasonal Naive (lag=7),24,24,-0.010396667757047527,1.1920928955078125e-07
+hard,npinball_q67,RevIN + SN-Res + Pinball + Hedge (LOCC),"Old LOCC (static norm, CostMatrix)",10,24,0.0014456186594121907,0.3165123462677002
+independent,nmae,"Old LOCC (static norm, CostMatrix)",Seasonal Naive (lag=7),14,24,-0.017141438216690785,0.8553357124328613
+independent,nmae,RevIN + SN-Res + Pinball (LOCC),Seasonal Naive (lag=7),9,24,0.008813800083073434,0.04906117916107178
+independent,nmae,RevIN + SN-Res + Pinball (LOCC),"Old LOCC (static norm, CostMatrix)",8,24,0.02075728204954075,0.4223414659500122
+independent,nmae,RevIN + SN-Res + Pinball + Priors (LOCC),Seasonal Naive (lag=7),8,24,0.009915763770541597,0.05264079570770264
+independent,nmae,RevIN + SN-Res + Pinball + Priors (LOCC),"Old LOCC (static norm, CostMatrix)",9,24,0.028268880830261675,0.47316575050354004
+independent,nmae,RevIN + SN-Res + Pinball + Hedge (LOCC),Seasonal Naive (lag=7),15,24,-0.00341284152017049,0.1355280876159668
+independent,nmae,RevIN + SN-Res + Pinball + Hedge (LOCC),"Old LOCC (static norm, CostMatrix)",10,24,0.010268892289194809,0.899570107460022
+independent,asym_cost,"Old LOCC (static norm, CostMatrix)",Seasonal Naive (lag=7),19,24,-0.05317446642859708,0.029131293296813965
+independent,asym_cost,RevIN + SN-Res + Pinball (LOCC),Seasonal Naive (lag=7),19,24,-0.026877648960819053,0.00027811527252197266
+independent,asym_cost,RevIN + SN-Res + Pinball (LOCC),"Old LOCC (static norm, CostMatrix)",6,24,0.028254894826018104,0.09509599208831787
+independent,asym_cost,RevIN + SN-Res + Pinball + Priors (LOCC),Seasonal Naive (lag=7),18,24,-0.02167788840962425,0.0009626150131225586
+independent,asym_cost,RevIN + SN-Res + Pinball + Priors (LOCC),"Old LOCC (static norm, CostMatrix)",6,24,0.026558340998060447,0.12084019184112549
+independent,asym_cost,RevIN + SN-Res + Pinball + Hedge (LOCC),Seasonal Naive (lag=7),23,24,-0.023349444090968417,2.384185791015625e-07
+independent,asym_cost,RevIN + SN-Res + Pinball + Hedge (LOCC),"Old LOCC (static norm, CostMatrix)",6,24,0.030432683774672127,0.09509599208831787
+independent,npinball_q67,"Old LOCC (static norm, CostMatrix)",Seasonal Naive (lag=7),17,24,-0.016135475017215135,0.21821892261505127
+independent,npinball_q67,RevIN + SN-Res + Pinball (LOCC),Seasonal Naive (lag=7),21,24,-0.01015881537386533,2.9802322387695312e-06
+independent,npinball_q67,RevIN + SN-Res + Pinball (LOCC),"Old LOCC (static norm, CostMatrix)",8,24,0.005639314237979389,0.6634435653686523
+independent,npinball_q67,RevIN + SN-Res + Pinball + Priors (LOCC),Seasonal Naive (lag=7),20,24,-0.010181574818743766,1.633167266845703e-05
+independent,npinball_q67,RevIN + SN-Res + Pinball + Priors (LOCC),"Old LOCC (static norm, CostMatrix)",8,24,0.006053876633533833,0.746925950050354
+independent,npinball_q67,RevIN + SN-Res + Pinball + Hedge (LOCC),Seasonal Naive (lag=7),24,24,-0.009199273491428801,1.1920928955078125e-07
+independent,npinball_q67,RevIN + SN-Res + Pinball + Hedge (LOCC),"Old LOCC (static norm, CostMatrix)",9,24,0.0075247570770850675,0.5087660551071167

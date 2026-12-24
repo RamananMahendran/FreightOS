@@ -7,43 +7,42 @@ for active corridors, and runs the Hybrid Elitist GA+OPT solver and V2V planner.
 import sys
 import os
 import json
+import math
+import httpx
 from pathlib import Path
-from datetime import datetime
+from threading import Lock
 import pandas as pd
 
 # --- Cross-Module Path Setup ---
 MODULE3_DIR = Path(__file__).resolve().parent
-MODULE2_DIR = MODULE3_DIR.parent / "Module2"
-MODULE1_DIR = MODULE3_DIR.parent / "Module1"
+if str(MODULE3_DIR.parent) not in sys.path:
+    sys.path.insert(0, str(MODULE3_DIR.parent))
 
-for p in [str(MODULE2_DIR), str(MODULE1_DIR)]:
-    if p not in sys.path:
-        sys.path.insert(0, p)
+from Module2 import forecast_store
 
-from optimizer import FreightHeuristicSolverImproved
-from virtual_coupling import VirtualCouplingPlanner
+if __package__:
+    from .optimizer import FreightHeuristicSolverImproved
+    from .virtual_coupling import VirtualCouplingPlanner
+else:
+    from optimizer import FreightHeuristicSolverImproved
+    from virtual_coupling import VirtualCouplingPlanner
 
-# Path to the exported Module 2 demand forecast
-FORECAST_FILE = MODULE2_DIR / "data" / "forecasted_cargos.json"
+_generation_lock = Lock()
 
 
 def fetch_actual_cargos_from_module2() -> list:
-    """
-    Ingests real forecasted cargo demands produced by Module 2.
-    If the export file does not exist, triggers Module 2 dynamically.
-    """
-    if not FORECAST_FILE.exists():
-        print(f"⚠️ Forecast file not found at {FORECAST_FILE}.")
-        print("🚀 Invoking Module 2 Demand Pipeline directly...")
-        try:
-            from demand_pipeline_module2 import generate_module2_cargos
-            raw_cargos = generate_module2_cargos(n_corridors=4, epochs=10)
-        except Exception as e:
-            raise RuntimeError(f"Could not run Module 2 pipeline dynamically: {e}")
-    else:
-        print(f"📦 Loading actual forecasted cargos from {FORECAST_FILE}...")
-        with open(FORECAST_FILE, "r") as f:
-            raw_cargos = json.load(f)
+    """Use the same published forecast on a clean start and subsequent runs."""
+    path = forecast_store.FORECAST_FILE
+    with _generation_lock:
+        if not path.exists():
+            from Module2.demand_pipeline_version3 import generate_module2_cargos
+
+            print(f"Generating missing Module 2 forecast at {path}...")
+            generate_module2_cargos(n_corridors=4, epochs=10)
+
+    print(f"Loading forecasted cargos from {path}...")
+    with path.open(encoding="utf-8") as stream:
+        raw_cargos = json.load(stream)
 
     if not raw_cargos:
         raise ValueError("Module 2 returned 0 forecasted cargos.")
@@ -101,10 +100,11 @@ def provision_fleet_for_corridors(cargos: list) -> list:
                 "id": f"TRAIN_{tmpl['type']}_{rake_counter:03d}",
                 "origin": origin,
                 "destination": dest,
+                "wagon_type": tmpl["type"],
                 "max_capacity_tons": tmpl["capacity"],
                 "priority": tmpl["priority"],
                 "ready_time_hrs": tmpl["offset"] + (r_idx * 0.4),  # Staggered departure windows
-                "segment_id": f"CORRIDOR_{origin[:8]}_{dest[:8]}",
+                "segment_id": f"CORRIDOR_{len(origin)}_{origin}_{dest}",
             })
             rake_counter += 1
 
@@ -116,19 +116,59 @@ def build_track_infrastructure(trains: list) -> list:
     """
     Defines segment traversing times and safety headway bounds for each corridor.
     """
-    segment_ids = set(t["segment_id"] for t in trains)
+    routes = {t["segment_id"]: (t["origin"], t["destination"]) for t in trains}
+    url = os.getenv("MODULE1_BASE_URL", "http://127.0.0.1:8000").rstrip("/") + "/api/v1/route"
+    snapshot = None
     segments = []
-    for s_id in segment_ids:
-        segments.append({
-            "id": s_id,
-            "name": f"TrackSegment_{s_id}",
-            "traversing_time_hrs": 2.2,
-            "safe_headway_hrs": 0.25,  # 15 min safety headway
-        })
+    with httpx.Client(timeout=5.0) as client:
+        for segment_id, (origin, destination) in sorted(routes.items()):
+            if snapshot is None:
+                try:
+                    response = client.post(url, json={"origin_station_id": origin, "destination_station_id": destination})
+                    response.raise_for_status()
+                except (httpx.ConnectError, httpx.TimeoutException):
+                    path = MODULE3_DIR.parent / "Module4/data/chennai_freight_network.json"
+                    snapshot = json.loads(path.read_text(encoding="utf-8"))["corridors"]
+            if snapshot is not None:
+                route = snapshot.get(f"{origin}->{destination}") or snapshot.get(f"{destination}->{origin}")
+                if route is None:
+                    raise ValueError(f"No offline route for {origin} to {destination}. Start Module 1.")
+                distance = route["distance_km"]
+                speed = 80.0  # Snapshot contains distances only.
+                travel_hours = distance / speed
+                speed_sections = []
+                source = "osm_snapshot_assumed_speed"
+            else:
+                route = response.json()
+                distance = route["total_distance_km"]
+                legs = [step for step in route["path"] if step["segment_distance_km"] > 0]
+                if not legs:
+                    raise ValueError(f"Module 1 returned no traversable legs for {segment_id}")
+                speeds = [leg["speed_limit_kmh"] for leg in legs]
+                if not all(math.isfinite(v) and v > 0 for v in speeds):
+                    raise ValueError(f"Invalid Module 1 speed for {segment_id}")
+                travel_hours = sum(leg["segment_distance_km"] / leg["speed_limit_kmh"] for leg in legs)
+                speed = max(speeds)
+                speed_sections = []
+                for leg in legs:
+                    limit = leg["speed_limit_kmh"]
+                    if speed_sections and speed_sections[-1]["speed_limit_kmh"] == limit:
+                        speed_sections[-1]["distance_km"] += leg["segment_distance_km"]
+                    else:
+                        speed_sections.append({"distance_km": leg["segment_distance_km"], "speed_limit_kmh": limit})
+                source = "module1"
+            if not all(math.isfinite(v) and v > 0 for v in (distance, travel_hours)):
+                raise ValueError(f"Invalid route geometry for {segment_id}")
+            segments.append({
+                "id": segment_id, "name": f"TrackSegment_{segment_id}",
+                "distance_km": distance, "speed_limit_kmh": speed, "route_source": source,
+                "speed_sections": speed_sections,
+                "traversing_time_hrs": travel_hours, "safe_headway_hrs": 0.25,
+            })
     return segments
 
 
-def main():
+def main(passenger_aware=False):
     print("=" * 75)
     print("🚀 FREIGHTOS MODULE 3: OPERATIONAL OPTIMIZATION ON REAL DEMAND")
     print("=" * 75)
@@ -152,9 +192,19 @@ def main():
         max_iterations=200,
         convergence_patience=20,
     )
-    results = solver.solve()
+    if passenger_aware:
+        from Module3.passenger.pipeline import solve_passenger
+        results = solve_passenger(trains, active_dispatch_cargos, segments)
+        from Module4.adapters import plan_from_solver_result, save_plan
+        plan = plan_from_solver_result(results, trains, active_dispatch_cargos, segments)
+        save_plan(plan, MODULE3_DIR / "data/passenger/latest_plan.json")
+        print("Passenger mode: UNVERIFIED SIMULATION; published-data gaps and synthetic delays are recorded in latest_plan.json")
+        print(f"Unscheduled trains: {results['unscheduled_trains']}")
+    else:
+        results = solver.solve()
 
-    print(f"✅ Solver Converged in: {results['execution_time_seconds']}s (SLA < 5.0s PASSED)")
+    sla = "PASSED" if results["execution_time_seconds"] < 5 else "MISSED"
+    print(f"Solver finished in {results['execution_time_seconds']}s (SLA < 5.0s {sla})")
     print(f"📊 Iterations Completed: {results['iterations_completed']} | Best Fitness: {results['best_fitness']}")
 
     best_sol = results["best_solution"]
@@ -163,12 +213,19 @@ def main():
     print("\n" + "-" * 75)
     print("📋 DISPATCH SCHEDULE & WAGON ALLOCATIONS (REAL DEMAND)")
     print("-" * 75)
-    train_dict = {t["id"]: t for t in trains}
+    travel = {s["id"]: s["traversing_time_hrs"] for s in segments}
+    train_dict = {t["id"]: dict(t, ready_time_hrs=arrivals[t["id"]]-travel[t["segment_id"]])
+                  for t in trains if t["id"] in arrivals}
+    if passenger_aware:
+        for tid, rows in results["resource_schedule"].items():
+            train_dict[tid]["ready_time_hrs"] = rows[0]["enter_hrs"]
+    active = [tid for tid in best_sol["train_sequence"] if tid in best_sol["allocation"].values()]
+    print(f"Loaded trains: {len(active)} | Inactive: {len(trains)-len(active)}")
 
     allocated_cargo_count = 0
     total_shipped_tonnage = 0.0
 
-    for t_id in best_sol["train_sequence"]:
+    for t_id in active:
         train = train_dict[t_id]
         allocated_cargos = [c_id for c_id, assigned_t in best_sol["allocation"].items() if assigned_t == t_id]
         used_cap = train["max_capacity_tons"] - best_sol["remaining_capacity"][t_id]
@@ -191,7 +248,7 @@ def main():
     print("🔗 VIRTUAL COUPLING CONVOY FORMATION (V2V PLATOONING)")
     print("=" * 75)
     vc_planner = VirtualCouplingPlanner(departure_window_tolerance_hrs=0.5, v2v_dynamic_headway_hrs=0.05)
-    convoys = vc_planner.plan_convoys(best_sol["train_sequence"], train_dict, arrivals)
+    convoys = vc_planner.plan_convoys(active, train_dict, arrivals)
 
     if not convoys:
         print("ℹ️ No platooning opportunities identified within the 30-minute departure window.")
@@ -212,4 +269,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--passenger-aware", action="store_true")
+    main(parser.parse_args().passenger_aware)

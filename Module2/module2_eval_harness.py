@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-FreightOS Module 2 -- Evaluation Harness (v5)
+FreightOS Module 2 -- Evaluation Harness (v6)
 =============================================
 
 v5 adds three experiments on top of v4 (rolling origin, 70/15/15 split, multi-seed,
@@ -120,8 +120,11 @@ EMB_NOEMB_NAME = "LSTM pooled+cal (no emb)"
 EMB_LOCO_NAME = "LSTM+emb+cal zero-shot (leave-one-corridor-out)"
 EMB_LOCC_NAME = "LSTM+emb+cal zero-shot (leave-one-commodity-out)"
 ENS_LGB_POOLED = "Ensemble: LightGBM + LSTM pooled"
+ENS_LGB_CAL = "Ensemble: LightGBM + LSTM pooled+cal"
 ENS_LGB_EMB = "Ensemble: LightGBM + LSTM pooled+emb+cal"
 ENS_LGB_PROPHET = "Ensemble: LightGBM + Prophet"
+ENS_LGB_PROPHET_CAL = "Ensemble: LightGBM + Prophet + LSTM pooled+cal"
+ENS_LGB_PROPHET_EMB = "Ensemble: LightGBM + Prophet + LSTM pooled+emb+cal"
 M2 = None  # production-pipeline module (model classes), imported in main()
 NAIVE, SNAIVE = "Naive Persistence", "Seasonal Naive (lag=7)"
 
@@ -175,13 +178,51 @@ def _hard_multiplier(rng: np.random.Generator, n: int) -> np.ndarray:
     return np.exp(e) * level * disr
 
 
+def _independent_multiplier(rng: np.random.Generator, n: int) -> np.ndarray:
+    """Heterogeneous corridor dynamics: per-corridor AR(1) persistence, volatility,
+    tail shape, regime-shift rate/size, and disruption frequency/polarity."""
+    phi = float(rng.uniform(0.15, 0.88))
+    sig = float(rng.uniform(0.04, 0.16))
+    heavy_tail = bool(rng.random() < 0.5)
+    scale = sig * math.sqrt(1 - phi**2)
+    if heavy_tail:
+        innov = rng.standard_t(df=4.0, size=n) * (scale / math.sqrt(2.0))
+    else:
+        innov = rng.normal(0.0, scale, n)
+    e = np.empty(n)
+    e[0] = float(rng.normal(0.0, sig))
+    for i in range(1, n):
+        e[i] = phi * e[i - 1] + innov[i]
+    level = np.ones(n)
+    shift_rate = float(rng.uniform(0.5, 4.0))
+    shift_sd = float(rng.uniform(0.12, 0.35))
+    n_shifts = int(rng.poisson(shift_rate))
+    if n_shifts > 0:
+        for cp in np.sort(rng.integers(int(0.15 * n), int(0.95 * n), size=n_shifts)):
+            level[cp:] *= math.exp(float(rng.normal(0.0, shift_sd)))
+    disr = np.ones(n)
+    p_dis = float(rng.uniform(0.003, 0.025))
+    p_drop = float(rng.uniform(0.25, 0.75))
+    for s in np.flatnonzero(rng.random(n) < p_dis):
+        dur = int(rng.integers(2, 14))
+        mult = float(rng.uniform(0.25, 0.65) if rng.random() < p_drop else rng.uniform(1.4, 2.7))
+        disr[s : s + dur] *= mult
+    return np.clip(np.exp(e) * level * disr, 0.0, 20.0)
+
+
 def corridor_label(origin, dest, commodity) -> str:
     return f"{str(origin)[-6:]}->{str(dest)[-6:]} [{commodity}]"
 
 
 def synthesize_series(corridors, growth_rates, seasonal_index, scenario: str, seed: int,
                       n_years: int = 3, start: str = "2023-01-01"):
-    """Returns {label: (dates, y)}. Fixed start date + seeded Generator => reproducible."""
+    """Returns {label: (dates, y)}. Fixed start date + seeded Generator => reproducible.
+    Scenarios:
+      baseline    : shared stationary seasonality + Gaussian noise + single-day spikes
+      hard        : shared AR(1) noise + persistent level shifts + multi-day disruptions
+      independent : per-corridor weekend effect, seasonal phase/amplitude, drift, noise
+                    persistence/tail shape, shift rate, and disruption regime
+    """
     rng = np.random.default_rng(seed)
     dates = pd.date_range(start, periods=int(365 * n_years), freq="D")
     n = len(dates)
@@ -191,18 +232,29 @@ def synthesize_series(corridors, growth_rates, seasonal_index, scenario: str, se
     for origin, dest, commodity, weight in corridors:
         g = growth_rates.get(commodity, 0.03)
         s_idx = seasonal_index.get(commodity, {m: 1.0 for m in range(1, 13)})
-        seas = np.array([s_idx.get(m, 1.0) for m in range(1, 13)])[month - 1]
-        base = weight * 1200.0 * np.exp(g * t_years) * seas * np.where(dow >= 5, 0.75, 1.0)
-        if scenario == "baseline":
-            noise = rng.normal(1.0, 0.08, n)
-            disr = np.ones(n)
-            hit = rng.random(n) < 0.01
-            disr[hit] = rng.choice([0.3, 2.5], int(hit.sum()))
-            mult = noise * disr
-        elif scenario == "hard":
-            mult = _hard_multiplier(rng, n)
+        raw_seas = np.array([s_idx.get(m, 1.0) for m in range(1, 13)], dtype=float)
+        if scenario == "independent":
+            g_i = g + float(rng.normal(0.0, 0.04))
+            phase = int(rng.integers(0, 12))
+            amp = float(rng.uniform(0.4, 1.6))
+            seas_curve = np.maximum(0.2, 1.0 + amp * (np.roll(raw_seas, phase) - 1.0))
+            wknd = float(rng.uniform(0.55, 1.05))
+            seas = seas_curve[month - 1]
+            base = weight * 1200.0 * np.exp(g_i * t_years) * seas * np.where(dow >= 5, wknd, 1.0)
+            mult = _independent_multiplier(rng, n)
         else:
-            raise ValueError(f"unknown scenario {scenario!r}")
+            seas = raw_seas[month - 1]
+            base = weight * 1200.0 * np.exp(g * t_years) * seas * np.where(dow >= 5, 0.75, 1.0)
+            if scenario == "baseline":
+                noise = rng.normal(1.0, 0.08, n)
+                disr = np.ones(n)
+                hit = rng.random(n) < 0.01
+                disr[hit] = rng.choice([0.3, 2.5], int(hit.sum()))
+                mult = noise * disr
+            elif scenario == "hard":
+                mult = _hard_multiplier(rng, n)
+            else:
+                raise ValueError(f"unknown scenario {scenario!r}")
         label = corridor_label(origin, dest, commodity)
         out[label] = (dates, np.maximum(0.0, base * mult))
     return out
@@ -602,8 +654,10 @@ def _make_pooled_model(kind, nf, seed):
     return M2.CommodityCovariateLSTM(n_past_feats=nf, use_emb=kind != "cal_only", use_cal=kind != "emb_only")
 
 
-def train_pooled(prep, S, o_te, args, seed, train_keys, target_keys, kind="plain", target_cid=None):
+def train_pooled(prep, S, o_te, args, seed, train_keys, target_keys, kind="plain", target_cid=None,
+                 o_val=None):
     """One LSTM trained on windows pooled from `train_keys`; returns {key: (n,H) tonnes} for `target_keys`.
+    When `o_val` is provided, returns (test_preds, val_preds) using block-0 weights for val backtest.
     kind: 'plain' | 'emb' (commodity embedding + calendar) | 'emb_only' | 'cal_only'.
     target_cid: {key: id} overriding the commodity id used when scoring a target (0 = UNK).
     Block-wise refit follows --neural-refit. Checkpoints use normalised-space MAE (sd=1)."""
@@ -611,6 +665,7 @@ def train_pooled(prep, S, o_te, args, seed, train_keys, target_keys, kind="plain
     c_under = 2.0
     fwd = (lambda m, x: m(x)) if kind == "plain" else (lambda m, x: m(*x))
     preds = {k: np.empty((n, HORIZON)) for k in target_keys}
+    val_preds = {k: np.empty((len(o_val), HORIZON)) for k in target_keys} if o_val is not None else None
     model = None
     for bi, blk in enumerate(neural_blocks(n, args)):
         t0 = o_te[blk[0]]
@@ -625,18 +680,24 @@ def train_pooled(prep, S, o_te, args, seed, train_keys, target_keys, kind="plain
             Xtr, Ytr, Xva, Yva, 1.0, seed, **_hp(args, fresh, args.pooled_batch_size))
         for k in target_keys:
             cid = prep[k]["cid"] if not target_cid or k not in target_cid else target_cid[k]
+            if bi == 0 and val_preds is not None and len(o_val) > 0:
+                Xvb, _ = _pooled_windows(prep, k, o_val, kind, cid)
+                with torch.no_grad():
+                    val_preds[k] = fwd(model, Xvb).numpy() * prep[k]["sd"] + prep[k]["mu0"]
             Xte, _ = _pooled_windows(prep, k, [o_te[i] for i in blk], kind, cid)
             with torch.no_grad():
                 preds[k][blk] = fwd(model, Xte).numpy() * prep[k]["sd"] + prep[k]["mu0"]
-    return preds
+    return (preds, val_preds) if val_preds is not None else preds
 
 
-def run_pooled_suite(series, args, seed, commodity_of=None):
-    """{label: {model_name: (n,H) preds}} for pooled / zero-shot / embedding LSTMs."""
+def run_pooled_suite(series, args, seed, commodity_of=None, return_val=False):
+    """{label: {model_name: (n,H) preds}} for pooled / zero-shot / embedding LSTMs.
+    When return_val=True, returns (test_out, val_out) for ensemble post-hoc shifting."""
     keys = list(series)
     n = len(series[keys[0]][1])
     S = make_splits(n)
     o_te = origins_test(S, HORIZON, args.stride)
+    o_vbt = list(range(S.a - 1, S.b - HORIZON, args.stride)) if (return_val and not args.no_shift) else None
     prep = {}
     for k, (dates, y) in series.items():
         mu0, sd = float(y[:S.a].mean()), float(y[:S.a].std() + 1e-6)
@@ -646,11 +707,20 @@ def run_pooled_suite(series, args, seed, commodity_of=None):
                        cal=M2.calendar_covariates(dates) if M2 is not None else None,
                        cid=M2.COMMODITY_INDEX.get(comm, 0) if M2 is not None else 0)
     out = {k: {} for k in keys}
+    val_out = {k: {} for k in keys}
 
     def run(name, kind, train_keys, target_keys, target_cid=None):
-        res = train_pooled(prep, S, o_te, args, seed, train_keys, target_keys, kind, target_cid)
-        for k in target_keys:
-            out[k][name] = res[k]
+        want_val = o_vbt is not None and name in (POOLED_NAME, EMB_NAME, EMB_NOEMB_NAME)
+        res = train_pooled(prep, S, o_te, args, seed, train_keys, target_keys, kind, target_cid,
+                           o_val=o_vbt if want_val else None)
+        if want_val:
+            te_res, va_res = res
+            for k in target_keys:
+                out[k][name] = te_res[k]
+                val_out[k][name] = va_res[k]
+        else:
+            for k in target_keys:
+                out[k][name] = res[k]
 
     if args.pooled in ("pooled", "both"):
         run(POOLED_NAME, "plain", keys, keys)
@@ -665,31 +735,45 @@ def run_pooled_suite(series, args, seed, commodity_of=None):
                 run(EMB_NOEMB_NAME, "cal_only", keys, keys)
         if args.emb in ("transfer", "all"):
             comms = sorted({prep[k]["commodity"] for k in keys if prep[k]["commodity"]})
-            for k in keys:  # new corridor: keeps its commodity id only if a sibling was trained on
-                others = [x for x in keys if x != k]
-                if not others:
-                    continue
-                seen = any(prep[x]["commodity"] == prep[k]["commodity"] for x in others)
-                run(EMB_LOCO_NAME, "emb", others, [k], None if seen else {k: 0})
             if len(comms) > 1:  # withhold a WHOLE commodity: true cold start
                 for c in comms:
                     held = [k for k in keys if prep[k]["commodity"] == c]
                     rest = [k for k in keys if prep[k]["commodity"] != c]
                     run(LOCC_NAME, "plain", rest, held)
                     run(EMB_LOCC_NAME, "emb", rest, held, {k: 0 for k in held})
-    return out
+            for k in keys:  # new corridor: keeps its commodity id only if a sibling was trained on
+                others = [x for x in keys if x != k]
+                if not others:
+                    continue
+                seen = any(prep[x]["commodity"] == prep[k]["commodity"] for x in others)
+                if not seen and EMB_LOCC_NAME in out[k]:
+                    # Identical split and UNK override when this corridor is the sole member of its commodity.
+                    out[k][EMB_LOCO_NAME] = out[k][EMB_LOCC_NAME]
+                else:
+                    run(EMB_LOCO_NAME, "emb", others, [k], None if seen else {k: 0})
+    return (out, val_out) if return_val else out
 
 
 # --------------------------------------------------------------------------- #
 # Per-series evaluation
 # --------------------------------------------------------------------------- #
-def add_ensembles(preds: dict, prophet_labels: dict) -> None:
-    """Equal-weight forecast combinations (no fitted weights, so nothing to overfit)."""
+def add_ensembles(preds: dict, prophet_labels: dict) -> list[str]:
+    """Equal-weight forecast combinations (no fitted weights, so nothing to overfit).
+    Returns the list of ensemble names added."""
     pn = next(iter(prophet_labels.values()))
-    for name, a, b in [(ENS_LGB_POOLED, LGB_NAME, POOLED_NAME), (ENS_LGB_EMB, LGB_NAME, EMB_NAME),
-                       (ENS_LGB_PROPHET, LGB_NAME, pn)]:
-        if a in preds and b in preds:
-            preds[name] = 0.5 * (preds[a] + preds[b])
+    added = []
+    for name, members in [
+        (ENS_LGB_POOLED, (LGB_NAME, POOLED_NAME)),
+        (ENS_LGB_CAL, (LGB_NAME, EMB_NOEMB_NAME)),
+        (ENS_LGB_EMB, (LGB_NAME, EMB_NAME)),
+        (ENS_LGB_PROPHET, (LGB_NAME, pn)),
+        (ENS_LGB_PROPHET_CAL, (LGB_NAME, pn, EMB_NOEMB_NAME)),
+        (ENS_LGB_PROPHET_EMB, (LGB_NAME, pn, EMB_NAME)),
+    ]:
+        if all(m in preds for m in members):
+            preds[name] = sum(preds[m] for m in members) / len(members)
+            added.append(name)
+    return added
 
 
 def classical_forecasts(y, dates, origins, args, prophet_labels, backend, seed):
@@ -700,7 +784,9 @@ def classical_forecasts(y, dates, origins, args, prophet_labels, backend, seed):
     return out
 
 
-def evaluate_series(label, dates, y, scenario, seed, args, prophet_labels, backend, extra_preds=None):
+def evaluate_series(
+    label, dates, y, scenario, seed, args, prophet_labels, backend, extra_preds=None, extra_val_preds=None
+):
     S = make_splits(len(y))
     o_te = origins_test(S, HORIZON, args.stride)
     act = np.stack([y[t + 1:t + 1 + HORIZON] for t in o_te])
@@ -711,10 +797,13 @@ def evaluate_series(label, dates, y, scenario, seed, args, prophet_labels, backe
     classical = classical_forecasts(y, dates, o_te, args, prophet_labels, backend, seed)
     preds.update(classical)
 
+    val_pool = {}
+    o_vbt = act_v = None
     if not args.no_shift:  # experiment C: warm-up residuals from a rolling backtest over the VAL span
         o_vbt = list(range(S.a - 1, S.b - HORIZON, args.stride))
         act_v = np.stack([y[t + 1:t + 1 + HORIZON] for t in o_vbt])
         classical_v = classical_forecasts(y, dates, o_vbt, args, prophet_labels, backend, seed)
+        val_pool.update(classical_v)
         for name, p_te in classical.items():
             for kind in ("expectile", "quantile"):
                 preds[shifted_name(name, kind)] = rolling_posthoc_shift(
@@ -729,7 +818,15 @@ def evaluate_series(label, dates, y, scenario, seed, args, prophet_labels, backe
             da_preds, prob_rows = deepar_outputs(da, act, scale)
             preds.update(da_preds)
         preds.update(extra_preds or {})
-    add_ensembles(preds, prophet_labels)
+        val_pool.update(extra_val_preds or {})
+    added_ens = add_ensembles(preds, prophet_labels)
+    if not args.no_shift and o_vbt is not None and added_ens:
+        val_ens = add_ensembles(val_pool, prophet_labels)
+        for name in val_ens:
+            if name in preds:
+                preds[shifted_name(name, "quantile")] = rolling_posthoc_shift(
+                    val_pool[name], act_v, o_vbt, preds[name], act, o_te,
+                    "quantile", args.shift_window, args.shift_min_n)
 
     base = dict(scenario=scenario, seed=seed, corridor=label)
     rows = [dict(**base, model=name, backend=backend if name.startswith("Prophet") else "",
@@ -792,7 +889,10 @@ def print_report(df, prob_df, prophet_name, out_dir):
     E, Q = (lambda m: shifted_name(m, "expectile")), (lambda m: shifted_name(m, "quantile"))
     shift = [prophet_name, E(prophet_name), Q(prophet_name), LGB_NAME, E(LGB_NAME), Q(LGB_NAME), "LSTM baseline"]
     transfer = [prophet_name, LGB_NAME, SNAIVE, "LSTM baseline", POOLED_NAME, LOCO_NAME]
-    ensemble = [LGB_NAME, prophet_name, POOLED_NAME, EMB_NAME, ENS_LGB_POOLED, ENS_LGB_EMB, ENS_LGB_PROPHET]
+    ensemble = [LGB_NAME, prophet_name, POOLED_NAME, EMB_NOEMB_NAME, EMB_NAME,
+                ENS_LGB_POOLED, ENS_LGB_CAL, ENS_LGB_EMB, ENS_LGB_PROPHET,
+                ENS_LGB_PROPHET_CAL, ENS_LGB_PROPHET_EMB,
+                Q(ENS_LGB_CAL), Q(ENS_LGB_EMB), Q(ENS_LGB_PROPHET_CAL)]
     ablation = [POOLED_NAME, EMB_NAME, EMB_NOCAL_NAME, EMB_NOEMB_NAME]
     cold = [SNAIVE, LOCC_NAME, EMB_LOCC_NAME, LOCO_NAME, EMB_LOCO_NAME, EMB_NAME]
     plan = [("core", core, "mae"), ("core", core, "asym_cost"),
@@ -817,6 +917,10 @@ def print_report(df, prob_df, prophet_name, out_dir):
              (ENS_LGB_EMB, LGB_NAME, "nmae"), (ENS_LGB_EMB, EMB_NAME, "nmae"),
              (ENS_LGB_EMB, ENS_LGB_POOLED, "nmae"), (ENS_LGB_EMB, LGB_NAME, "asym_cost"),
              (ENS_LGB_PROPHET, LGB_NAME, "nmae"), (ENS_LGB_PROPHET, prophet_name, "nmae"),
+             (ENS_LGB_CAL, LGB_NAME, "nmae"), (ENS_LGB_CAL, EMB_NOEMB_NAME, "nmae"),
+             (ENS_LGB_CAL, ENS_LGB_EMB, "nmae"), (ENS_LGB_CAL, LGB_NAME, "asym_cost"),
+             (ENS_LGB_PROPHET_CAL, ENS_LGB_PROPHET, "nmae"), (ENS_LGB_PROPHET_EMB, ENS_LGB_PROPHET, "nmae"),
+             (Q(ENS_LGB_CAL), ENS_LGB_CAL, "npinball_q67"), (Q(ENS_LGB_EMB), ENS_LGB_EMB, "npinball_q67"),
              (EMB_LOCC_NAME, LOCC_NAME, "nmae"), (EMB_LOCO_NAME, LOCO_NAME, "nmae"),
              (EMB_LOCC_NAME, SNAIVE, "nmae"), (EMB_LOCC_NAME, LGB_NAME, "nmae"), (EMB_LOCO_NAME, EMB_NAME, "nmae")]
     pd.set_option("display.width", 200)
@@ -887,7 +991,8 @@ def make_plots(df, out_dir):
 # --------------------------------------------------------------------------- #
 def parse_args():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--scenarios", nargs="+", default=["baseline", "hard"], choices=["baseline", "hard"])
+    p.add_argument("--scenarios", nargs="+", default=["baseline", "hard"],
+                   choices=["baseline", "hard", "independent"])
     p.add_argument("--n-seeds", type=int, default=5)
     p.add_argument("--seed0", type=int, default=42)
     p.add_argument("--n-corridors", type=int, default=8)
@@ -985,11 +1090,15 @@ def main():
             np.random.seed(seed)
             series = synthesize_series(corridors, growth, seasonal, scenario, seed, args.n_years)
             extra = {k: {} for k in series}
+            extra_val = {k: {} for k in series}
             if not args.no_neural and (args.pooled != "off" or args.emb != "off"):
-                extra = run_pooled_suite(series, args, seed, commodity_of)
+                extra, extra_val = run_pooled_suite(series, args, seed, commodity_of, return_val=True)
                 print(f"[{time.time() - t_start:7.0f}s] {scenario:8s} seed={seed} pooled/LOCO models done")
             for label, (dates, y) in series.items():
-                r, pr = evaluate_series(label, dates, y, scenario, seed, args, prophet_labels, backend, extra[label])
+                r, pr = evaluate_series(
+                    label, dates, y, scenario, seed, args, prophet_labels, backend,
+                    extra[label], extra_val[label],
+                )
                 rows += r
                 prob_rows += pr
                 print(f"[{time.time() - t_start:7.0f}s] {scenario:8s} seed={seed} {label}")

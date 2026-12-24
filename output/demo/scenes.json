@@ -1,0 +1,9 @@
+[
+  {"title":"FreightOS","label":"COGNITIVE DIGITAL TWIN","lines":["FreightOS connects freight planning with a digital twin and a safety-checked Copilot."],"kind":"intro"},
+  {"title":"From demand to decisions","label":"FIVE CONNECTED MODULES","lines":["Route data and demand forecasts feed the optimizer.","The digital twin tests the plan, while the Copilot grounds and checks proposed changes."],"kind":"pipeline"},
+  {"title":"Run the digital twin","label":"01 / BASELINE PLAN","lines":["This recorded demo uses sixty cargos, ten trains, and five corridors.","The baseline simulation passes with zero safety violations."],"kind":"baseline"},
+  {"title":"Confirm. Simulate. Approve.","label":"02 / SAFE COPILOT","lines":["First, request a two-hour train hold.","After operator confirmation, the simulator approves it and saves an audit record."],"kind":"approve"},
+  {"title":"Catch an unsafe change","label":"03 / SAFETY CHECK","lines":["Next, test a ten-second headway for the same train.","The simulator rejects it because the departure point is still occupied."],"kind":"reject"},
+  {"title":"Replay the evidence","label":"04 / TRACEABLE RESULTS","lines":["Replay opens the exact evaluated run and locates the clearance failure.","The original plan stays unchanged, and both decisions remain auditable."],"kind":"replay"},
+  {"title":"Plan smarter. Test first.","label":"FREIGHTOS","lines":["FreightOS brings planning, simulation, and explainable decision checks into one workflow."],"kind":"outro"}
+]

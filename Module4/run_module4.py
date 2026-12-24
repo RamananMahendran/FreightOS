@@ -112,7 +112,7 @@ def run_pipeline(
     # Step 4: Module 4 Tier 2 SimPy + Mesa Digital Twin Simulation
     # ---------------------------------------------------------
     print(f"\n[Step 4] Running Module 4 Tier 2 Co-Simulation (SimPy + Mesa)...")
-    print(f"  • Locomotive Physics Model: {loco_type} (4500 kW / 460 kN, Davis resistance)")
+    print(f"  • Locomotive Physics Model: {loco_type} ({LOCOS[loco_type].traction_summary}, rake-specific mass and Davis proxies)")
     yard_params = YardParams() if simulate_yard else YardParams.instant()
     if simulate_yard:
         print(f"  • Yard Simulation: Active (loading slots={yard_params.slots}, rate={yard_params.loading_rate_tph} tph, crew dwell={yard_params.min_crew_dwell_hrs*60:.0f}m)")

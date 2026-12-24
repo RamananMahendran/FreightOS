@@ -1,0 +1,31 @@
+scenario,model_set,metric,model,mean_rank,friedman_p,nemenyi_cd,n_blocks,tied_with_best
+baseline,core,mae,Prophet (additive),1.0,0.02929088653488826,2.7084525883296244,3,True
+baseline,core,mae,LightGBM (rolling refit),2.0,0.02929088653488826,2.7084525883296244,3,True
+baseline,core,mae,Seasonal Naive (lag=7),3.0,0.02929088653488826,2.7084525883296244,3,True
+baseline,core,mae,Naive Persistence,4.0,0.02929088653488826,2.7084525883296244,3,False
+baseline,core,asym_cost,Prophet (additive),1.0,0.04205418289496618,2.7084525883296244,3,True
+baseline,core,asym_cost,LightGBM (rolling refit),2.0,0.04205418289496618,2.7084525883296244,3,True
+baseline,core,asym_cost,Seasonal Naive (lag=7),3.3333333333333335,0.04205418289496618,2.7084525883296244,3,True
+baseline,core,asym_cost,Naive Persistence,3.6666666666666665,0.04205418289496618,2.7084525883296244,3,True
+baseline,transfer,mae,Prophet (additive),1.0,0.04205418289496618,2.7084525883296244,3,True
+baseline,transfer,mae,LightGBM (rolling refit),2.0,0.04205418289496618,2.7084525883296244,3,True
+baseline,transfer,mae,Seasonal Naive (lag=7),3.3333333333333335,0.04205418289496618,2.7084525883296244,3,True
+baseline,transfer,mae,LSTM pooled (all corridors),3.6666666666666665,0.04205418289496618,2.7084525883296244,3,True
+baseline,transfer,asym_cost,Prophet (additive),1.0,0.04205418289496618,2.7084525883296244,3,True
+baseline,transfer,asym_cost,LightGBM (rolling refit),2.0,0.04205418289496618,2.7084525883296244,3,True
+baseline,transfer,asym_cost,LSTM pooled (all corridors),3.3333333333333335,0.04205418289496618,2.7084525883296244,3,True
+baseline,transfer,asym_cost,Seasonal Naive (lag=7),3.6666666666666665,0.04205418289496618,2.7084525883296244,3,True
+baseline,ensemble,mae,Prophet (additive),1.0,0.006987321595941291,5.201410007999572,3,True
+baseline,ensemble,mae,Ensemble: LightGBM + Prophet,2.0,0.006987321595941291,5.201410007999572,3,True
+baseline,ensemble,mae,Ensemble: LightGBM + LSTM pooled+emb+cal,3.0,0.006987321595941291,5.201410007999572,3,True
+baseline,ensemble,mae,LightGBM (rolling refit),4.333333333333333,0.006987321595941291,5.201410007999572,3,True
+baseline,ensemble,mae,LSTM pooled+emb+cal,4.666666666666667,0.006987321595941291,5.201410007999572,3,True
+baseline,ensemble,mae,Ensemble: LightGBM + LSTM pooled,6.0,0.006987321595941291,5.201410007999572,3,True
+baseline,ensemble,mae,LSTM pooled (all corridors),7.0,0.006987321595941291,5.201410007999572,3,False
+baseline,ensemble,asym_cost,Prophet (additive),1.0,0.015372501413250542,5.201410007999572,3,True
+baseline,ensemble,asym_cost,Ensemble: LightGBM + Prophet,2.0,0.015372501413250542,5.201410007999572,3,True
+baseline,ensemble,asym_cost,Ensemble: LightGBM + LSTM pooled+emb+cal,3.6666666666666665,0.015372501413250542,5.201410007999572,3,True
+baseline,ensemble,asym_cost,LSTM pooled+emb+cal,4.333333333333333,0.015372501413250542,5.201410007999572,3,True
+baseline,ensemble,asym_cost,Ensemble: LightGBM + LSTM pooled,4.666666666666667,0.015372501413250542,5.201410007999572,3,True
+baseline,ensemble,asym_cost,LightGBM (rolling refit),5.333333333333333,0.015372501413250542,5.201410007999572,3,True
+baseline,ensemble,asym_cost,LSTM pooled (all corridors),7.0,0.015372501413250542,5.201410007999572,3,False

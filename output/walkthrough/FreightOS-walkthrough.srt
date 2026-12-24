@@ -1,0 +1,135 @@
+1
+00:00:00,300 --> 00:00:03,789
+Welcome to FreightOS, a freight rail digital twin.
+
+2
+00:00:04,139 --> 00:00:09,792
+This walkthrough uses the running application, with real simulation results and Copilot decisions.
+
+3
+00:00:11,649 --> 00:00:15,978
+The planner uses the project's existing demand export and Chennai rail network.
+
+4
+00:00:16,328 --> 00:00:24,171
+Choose sixty cargos, the heavy-haul locomotive, and moving-block protection. We'll disable yard handling for the baseline.
+
+5
+00:00:26,008 --> 00:00:29,917
+Run Digital Twin optimizes the plan and simulates train movements.
+
+6
+00:00:30,267 --> 00:00:36,590
+The header identifies this run and its safety verdict. WebSocket telemetry updates the trains on the map.
+
+7
+00:00:38,446 --> 00:00:43,384
+Select a train to focus the map and inspect its speed, position, and operating state.
+
+8
+00:00:43,734 --> 00:00:49,123
+Pause, change playback speed, or scrub the timeline to inspect a specific moment.
+
+9
+00:00:50,960 --> 00:00:55,118
+REST Replay provides client-side playback of a simulation response.
+
+10
+00:00:55,468 --> 00:01:00,487
+Restart the timeline and accelerate playback to review the route as trains move through the network.
+
+11
+00:01:03,764 --> 00:01:07,998
+Enable yard handling to include loading, slot queues, and crew dwell.
+
+12
+00:01:08,348 --> 00:01:14,361
+Running again creates a new scenario. The timeline and fleet states reflect the added yard activity.
+
+13
+00:01:16,185 --> 00:01:20,229
+Next, inject a mid-line breakdown with yard handling disabled.
+
+14
+00:01:20,579 --> 00:01:27,182
+The breakdown is configured at thirty kilometres for seventy-five minutes. We seek to the recorded dwelling state.
+
+15
+00:01:28,764 --> 00:01:32,838
+Now test a thirty-second headway with moving-block mitigation disabled.
+
+16
+00:01:33,188 --> 00:01:39,916
+The safety panel exposes the resulting violations. Clicking an alert jumps directly to the event and its location.
+
+17
+00:01:41,748 --> 00:01:45,607
+Enable moving-block mitigation and rerun the same stress scenario.
+
+18
+00:01:45,957 --> 00:01:54,669
+Compare the verdict, safety alerts, and intervention delay. Protection is evaluated by the simulator, not assumed to guarantee approval.
+
+19
+00:01:56,484 --> 00:02:00,823
+Clear the stress controls and run a fresh baseline before using the Copilot.
+
+20
+00:02:01,173 --> 00:02:06,226
+Each proposed change will be grounded against this displayed run and its actual train allocation.
+
+21
+00:02:08,052 --> 00:02:12,710
+The Safe Copilot can answer network questions using retrieved project facts.
+
+22
+00:02:13,060 --> 00:02:21,093
+For this repeatable demo, we use the grounded fallback with the language model disabled. Open the retrieved sources to inspect its evidence.
+
+23
+00:02:22,923 --> 00:02:26,406
+The hallucination guard tests a train that does not exist.
+
+24
+00:02:26,756 --> 00:02:31,195
+The proposal is flagged because its target cannot be grounded in the displayed run.
+
+25
+00:02:33,022 --> 00:02:35,956
+Now request a two-hour hold for a real train.
+
+26
+00:02:36,306 --> 00:02:42,744
+Review the train, corridor, and run identifier. Testing without confirmation is blocked by Gate One.
+
+27
+00:02:44,571 --> 00:02:48,589
+Confirm the proposal to run Gate Two, the physical simulation.
+
+28
+00:02:48,939 --> 00:02:56,292
+This hold is approved. Its audit record links the original run, evaluated run, operator, and decision.
+
+29
+00:02:58,125 --> 00:03:02,523
+For the same train, request a ten-second headway and confirm the test.
+
+30
+00:03:02,873 --> 00:03:09,611
+The simulator rejects the proposal and records the safety violation. The original baseline remains on screen.
+
+31
+00:03:11,439 --> 00:03:15,378
+Open Replay evaluated run, then select the clearance alert.
+
+32
+00:03:15,728 --> 00:03:23,281
+The dashboard loads the exact evaluated scenario and jumps to the failure. The run identifier matches the decision's audit record.
+
+33
+00:03:25,118 --> 00:03:32,350
+FreightOS combines configurable planning, train telemetry, disruption testing, grounded proposals, and traceable decisions.
+
+34
+00:03:32,700 --> 00:03:37,634
+This is a simulation demonstration; no command is sent to a live railway system.

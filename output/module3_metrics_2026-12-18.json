@@ -1,0 +1,55 @@
+{
+  "instance": {
+    "cargos": 30,
+    "trains": 6,
+    "corridors": 3,
+    "demand_tonnes": 232.81,
+    "source": "Module2/data/forecasted_cargos.json, first 30 records",
+    "route_sources": [
+      "osm_snapshot_assumed_speed"
+    ]
+  },
+  "hybrid_ga_opt": {
+    "status": "Completed",
+    "solve_seconds": 0.032,
+    "objective": 0.3584,
+    "iterations": 21,
+    "assigned": 30,
+    "shipped_tonnes": 232.81,
+    "trains_used": 3,
+    "below_60pct_floor": 3,
+    "train_utilization_pct": {
+      "TRAIN_BOXNHL_002": 0.979,
+      "TRAIN_BOXNHL_004": 6.624,
+      "TRAIN_BOXNHL_006": 0.712
+    }
+  },
+  "milp_configured_60pct": {
+    "status": "Optimal",
+    "solve_seconds": 0.456,
+    "objective": 0.0,
+    "iterations": null,
+    "assigned": 0,
+    "shipped_tonnes": 0,
+    "trains_used": 0,
+    "below_60pct_floor": 0,
+    "train_utilization_pct": {}
+  },
+  "milp_relaxed_0pct": {
+    "status": "Optimal",
+    "solve_seconds": 0.035,
+    "objective": -0.5,
+    "iterations": null,
+    "assigned": 30,
+    "shipped_tonnes": 232.81,
+    "trains_used": 5,
+    "below_60pct_floor": 5,
+    "train_utilization_pct": {
+      "TRAIN_BCNHL_001": 1.054,
+      "TRAIN_BCNHL_003": 4.798,
+      "TRAIN_BOXNHL_004": 2.169,
+      "TRAIN_BCNHL_005": 0.388,
+      "TRAIN_BOXNHL_006": 0.352
+    }
+  }
+}

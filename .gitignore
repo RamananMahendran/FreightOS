@@ -1,8 +1,76 @@
-*.env
+# Environment & secrets
 .env
-
-# Ignore Python virtual environment
-venv/
-Module1/venv/
-# Ignore environment configuration file
+*.env
+.env.*
+!.env.example
 env.py
+
+# Python virtual environments
+venv/
+.venv/
+ENV/
+Module*/venv/
+
+# Python bytecode, caches & test artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.hypothesis/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Node / Frontend build & dependencies
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Demo & walkthrough videos, audio, previews & vendored tools
+output/demo/*.mp4
+output/demo/*.wav
+output/demo/*.jpg
+output/demo/*.log
+output/demo/deps/
+output/walkthrough/*.mp4
+output/walkthrough/*.webm
+output/walkthrough/*.wav
+output/walkthrough/raw/
+output/walkthrough/browser-tools/
+
+# Media & large generated binaries/archives
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.wav
+*.mp3
+*.exe
+output/*.zip
+
+# Temporary files, logs & backups
+tmp/
+*.log
+*.tmp
+*.bak
+*.swp
+*.swo
+*~
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

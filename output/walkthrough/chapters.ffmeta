@@ -1,0 +1,87 @@
+;FFMETADATA1
+title=FreightOS - Live Application Walkthrough
+[CHAPTER]
+TIMEBASE=1/1000
+START=0
+END=11348
+title=FreightOS | Live application walkthrough
+[CHAPTER]
+TIMEBASE=1/1000
+START=11349
+END=25707
+title=01 | Configure demand and locomotive
+[CHAPTER]
+TIMEBASE=1/1000
+START=25708
+END=38145
+title=02 | Run the digital twin
+[CHAPTER]
+TIMEBASE=1/1000
+START=38146
+END=50659
+title=03 | Inspect trains and control time
+[CHAPTER]
+TIMEBASE=1/1000
+START=50660
+END=63464
+title=04 | REST playback
+[CHAPTER]
+TIMEBASE=1/1000
+START=63464
+END=75884
+title=05 | Yard loading and dwell
+[CHAPTER]
+TIMEBASE=1/1000
+START=75885
+END=88464
+title=06 | Mid-line breakdown scenario
+[CHAPTER]
+TIMEBASE=1/1000
+START=88464
+END=101448
+title=07 | Headway stress and safety alerts
+[CHAPTER]
+TIMEBASE=1/1000
+START=101448
+END=116184
+title=08 | Compare moving-block mitigation
+[CHAPTER]
+TIMEBASE=1/1000
+START=116184
+END=127751
+title=09 | Restore a clean baseline
+[CHAPTER]
+TIMEBASE=1/1000
+START=127752
+END=142622
+title=10 | Ask a grounded network question
+[CHAPTER]
+TIMEBASE=1/1000
+START=142623
+END=152721
+title=11 | Reject an invented train
+[CHAPTER]
+TIMEBASE=1/1000
+START=152722
+END=164270
+title=12 | Gate 1: explicit confirmation
+[CHAPTER]
+TIMEBASE=1/1000
+START=164271
+END=177824
+title=13 | Gate 2: simulation and audit
+[CHAPTER]
+TIMEBASE=1/1000
+START=177825
+END=191138
+title=14 | Reject an unsafe proposal
+[CHAPTER]
+TIMEBASE=1/1000
+START=191139
+END=204817
+title=15 | Replay the evaluated run
+[CHAPTER]
+TIMEBASE=1/1000
+START=204818
+END=219164
+title=FreightOS | Plan, simulate, verify, replay

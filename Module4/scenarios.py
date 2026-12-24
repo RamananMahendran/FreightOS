@@ -33,3 +33,4 @@ class Scenario:
     delays: Tuple[Delay, ...] = ()
     breakdowns: Tuple[Breakdown, ...] = ()
     closures: Tuple[LineClosure, ...] = ()
+    stressed_segments: Tuple[str, ...] = ()

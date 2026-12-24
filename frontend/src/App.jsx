@@ -5,6 +5,7 @@ import ControlDrawer from "./components/ControlDrawer.jsx";
 import TelemetryPanel from "./components/TelemetryPanel.jsx";
 import CopilotDrawer from "./components/CopilotDrawer.jsx";
 import PlaybackBar from "./components/PlaybackBar.jsx";
+import PassengerPanel from "./components/PassengerPanel.jsx";
 
 const DEFAULT_VIEW = {
   longitude: 80.21,
@@ -54,6 +55,8 @@ export default function App() {
     mitigated: true,
     force_headway_s: null,
     inject_breakdown: false,
+    passenger_aware: false,
+    use_stgnn: true,
   });
   const [mode, setMode] = useState("stream"); // "stream" (WebSocket) | "replay" (REST)
   const [simData, setSimData] = useState(null);
@@ -69,6 +72,7 @@ export default function App() {
   const [rightTab, setRightTab] = useState("telemetry"); // "telemetry" | "copilot"
 
   const wsRef = useRef(null);
+  const replayRequest = useRef(0);
   const rafRef = useRef(null);
   const lastWallRef = useRef(null);
 
@@ -149,33 +153,39 @@ export default function App() {
   }, [mode]);
 
   // REST Replay runner
-  const fetchReplay = useCallback(async (reqParams) => {
+  const fetchReplay = useCallback(async (reqParams, runId) => {
+    const request = ++replayRequest.current;
     setLoading(true);
     setErrorMsg(null);
     try {
-      const res = await fetch("/api/v1/sim/run", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(reqParams),
-      });
+      const res = runId
+        ? await fetch(`/api/v1/sim/runs/${encodeURIComponent(runId)}`)
+        : await fetch("/api/v1/sim/run", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(reqParams),
+          });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const payload = await res.json();
+      if (request !== replayRequest.current) return;
+      if (runId && payload.run_id !== runId) throw new Error("Replay ID mismatch");
       setSimData(payload);
       setSimTime(payload.time_range?.min_s ?? 0);
       setPlaying(true);
       setViewState(computeCorridorView(payload.corridors));
     } catch (err) {
-      setErrorMsg(`Failed to execute simulation: ${err.message}`);
+      if (request === replayRequest.current) setErrorMsg(`Could not load replay (${err.message}).`);
     } finally {
-      setLoading(false);
+      if (request === replayRequest.current) setLoading(false);
     }
   }, []);
 
-  useEffect(() => {
-    if (mode === "replay") {
-      fetchReplay(params);
-    }
-  }, [mode]);
+  const changeMode = (nextMode) => {
+    if (nextMode === mode) return;
+    ++replayRequest.current;
+    setMode(nextMode);
+    if (nextMode === "replay") fetchReplay(params);
+  };
 
   // Client-side RAF loop for REST Replay mode
   useEffect(() => {
@@ -215,18 +225,15 @@ export default function App() {
     if (mode === "stream" && wsRef.current?.readyState === WebSocket.OPEN) {
       setLoading(true);
       wsRef.current.send(JSON.stringify({ action: "rerun", params: reqParams }));
-    } else if (mode === "stream") {
-      setMode("replay");
-      setTimeout(() => setMode("stream"), 50);
     } else {
+      setMode("replay");
       fetchReplay(reqParams);
     }
   };
 
-  const handlePreviewSimulation = (previewParams) => {
-    const nextParams = { ...params, ...previewParams };
-    setParams(nextParams);
-    handleRun(nextParams);
+  const handlePreviewSimulation = (evaluatedRunId) => {
+    setMode("replay");
+    fetchReplay(null, evaluatedRunId);
   };
 
   const handleTogglePlay = () => {
@@ -338,7 +345,13 @@ export default function App() {
               WS {wsStatus}
             </span>
           )}
-          <span className="text-[11px] text-slate-400">Safety Verdict</span>
+          {simData?.run_id && (
+            <div className="text-right text-[11px] text-slate-400">
+              Run <code data-testid="displayed-run" className="text-cyan-200">{simData.run_id}</code>
+              {simData.summary?.source_run_id && <div>Source <code>{simData.summary.source_run_id}</code></div>}
+            </div>
+          )}
+          <span className="text-[11px] text-slate-400">{simData?.passenger?.coverage_status === "incomplete" ? "UNVERIFIED DEMO" : "Safety Verdict"}</span>
           <span className={`rounded-md border px-2.5 py-0.5 font-mono text-xs font-semibold ${verdictCls}`}>
             {verdict}
           </span>
@@ -359,7 +372,7 @@ export default function App() {
           onRun={handleRun}
           loading={loading}
           mode={mode}
-          onModeChange={setMode}
+          onModeChange={changeMode}
           summary={simData?.summary}
         />
       </div>
@@ -367,7 +380,8 @@ export default function App() {
       {/* Right Telemetry & Module 5 Copilot Panel */}
       <div className="pointer-events-none absolute right-4 top-22 z-20">
         <div className="pointer-events-auto flex max-h-[calc(100vh-11rem)] w-96 flex-col gap-3 rounded-xl border border-slate-800/90 bg-slate-900/90 p-3.5 shadow-2xl backdrop-blur-md">
-          <div className="grid grid-cols-2 gap-1 rounded-lg bg-slate-950 p-1 text-xs">
+          <div className="grid grid-cols-3 gap-1 rounded-lg bg-slate-950 p-1 text-xs">
+            <button type="button" onClick={() => setRightTab("passengers")} className={`rounded-md py-1.5 ${rightTab === "passengers" ? "bg-amber-500/20 text-amber-200" : "text-slate-400"}`}>Passengers</button>
             <button
               type="button"
               onClick={() => setRightTab("telemetry")}
@@ -399,7 +413,7 @@ export default function App() {
             </button>
           </div>
 
-          {rightTab === "telemetry" ? (
+          {rightTab === "passengers" ? <PassengerPanel report={simData?.passenger} /> : rightTab === "telemetry" ? (
             <TelemetryPanel
               liveEvents={liveEvents}
               safetyEvents={simData?.safety_events || []}
@@ -409,7 +423,8 @@ export default function App() {
             />
           ) : (
             <CopilotDrawer
-              nCargos={params.n_cargos}
+              runId={loading ? null : simData?.run_id}
+              trains={simData?.trains || []}
               onPreviewSimulation={handlePreviewSimulation}
             />
           )}

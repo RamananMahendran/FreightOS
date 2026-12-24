@@ -1,13 +1,14 @@
 """Orchestrator (Week 19 scope): run a Plan through SimPy + Mesa and report departure/arrival.
 Trains depart in Module 3's `train_sequence` order, each after max(ready, predecessor+headway)."""
 from __future__ import annotations
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from math import ceil
 from typing import Callable, Dict, Optional, Union
 import mesa
 import simpy
-from .params import DEFAULT_LOCO, IDEAL, LOCOS, LocoParams, TARE_FRACTION_OF_CAPACITY, YardParams
+from .params import DEFAULT_LOCO, IDEAL, LOCOS, LocoParams, TARE_FRACTION_OF_CAPACITY, WAGONS, YardParams
 from .yard import Yard
-from .physics import SpeedProfile, build_profile, with_breakdown
+from .physics import SpeedProfile, build_profile, route_profile, with_breakdown
 from .schemas import Plan, Segment
 from .scenarios import Scenario
 from .track import TrackSegment
@@ -33,6 +34,8 @@ class TrainRun:
     utilization: float = 0.0
     segment_id: str = "CORRIDOR_MAIN"
     v_limit_mps: float = 80.0 / 3.6
+    wagon_type: Optional[str] = None
+    wagon_count: Optional[int] = None
 
     @property
     def dwell_hrs(self) -> Optional[float]:
@@ -99,11 +102,24 @@ def simulate_plan(
     }
 
     locos_resolved: Dict[str, LocoParams] = {}
+    formations = {}
     agents: Dict[str, TrainAgent] = {}
     yards: Dict[str, Yard] = {}
 
-    seq = plan.train_sequence
-    for idx, tid in enumerate(seq):
+    seq = [tid for tid in plan.train_sequence if tid not in plan.unscheduled_trains]
+    if plan.passenger_context is not None:
+        if any(not plan.resource_schedule.get(tid) for tid in seq):
+            raise ValueError("Passenger-aware plans require submitted movements for every scheduled train")
+        seq.sort(key=lambda tid: plan.resource_schedule[tid][0].enter_hrs)
+    # Entry locks are per segment. The next train globally may use another lock.
+    next_on_segment = {}
+    following = {}
+    for tid in reversed(seq):
+        segment_id = trains[tid].segment_id
+        following[tid] = next_on_segment.get(segment_id)
+        next_on_segment[segment_id] = tid
+
+    for tid in seq:
         t = trains[tid]
         # Resolve locomotive
         if isinstance(loco, dict):
@@ -113,6 +129,22 @@ def simulate_plan(
         loco_p = loco_spec if isinstance(loco_spec, LocoParams) else (
             IDEAL if loco_spec == "IDEAL" else LOCOS[loco_spec]
         )
+        # Legacy Module 3 plans encoded the type only in TRAIN_<type>_<number>.
+        parts = tid.split("_")
+        legacy = parts[1] if len(parts) == 3 and parts[0] == "TRAIN" and parts[2].isdigit() else None
+        wagon_type = (t.wagon_type or legacy or "").strip().upper() or None
+        wagon = WAGONS.get(wagon_type)
+        count = t.wagon_count
+        if wagon:
+            # Keep the physical formation fixed even when no cargo is allocated.
+            count = count or max(1, ceil(t.max_capacity_tons / wagon.payload_t))
+            tare_t = count * wagon.tare_t
+            if loco_p.rolling_resistance is None:
+                curve = wagon.loaded if load[tid] > 0 else wagon.empty
+                loco_p = replace(loco_p, davis=curve)
+        else:
+            tare_t = TARE_FRACTION_OF_CAPACITY * t.max_capacity_tons
+        formations[tid] = (wagon_type, count)
         locos_resolved[tid] = loco_p
 
         # Track segment
@@ -123,28 +155,41 @@ def simulate_plan(
             tracks[t.segment_id] = TrackSegment.from_schema(env, seg)
         trk = tracks[t.segment_id]
 
-        mass_kg = (load[tid] + TARE_FRACTION_OF_CAPACITY * t.max_capacity_tons) * 1000.0
-        prof = build_profile(trk.length_m, trk.v_limit_mps, mass_kg, loco_p, dt=dt)
+        mass_kg = (load[tid] + tare_t) * 1000.0
+        segment = segs_in.get(t.segment_id)
+        sections = segment.speed_sections if segment and len(segment.speed_sections) > 1 else ()
+        if sections:
+            prof = route_profile(trk.length_m, sections, mass_kg, loco_p)
+        else:
+            prof = build_profile(trk.length_m, trk.v_limit_mps, mass_kg, loco_p, dt=dt)
+        if plan.passenger_context is not None:
+            from .resource_physics import scheduled_profile
+            prof = scheduled_profile(plan, tid, mass_kg, loco_p, dt=max(dt,1))
 
         # Apply breakdown if scheduled
         if tid in breakdowns:
             bk = breakdowns[tid]
             t_fail = prof.time_at_position(bk.at_km * 1000.0)
             prof = with_breakdown(
-                prof, t_fail, bk.duration_hrs * HRS, mass_kg, loco_p, trk.v_limit_mps, dt=dt
+                prof, t_fail, bk.duration_hrs * HRS, mass_kg, loco_p, trk.v_limit_mps, dt=dt, sections=sections
             )
 
+        stressed = scenario is not None and t.segment_id in scenario.stressed_segments
         y = None
-        if yard is not None:
+        if stressed:
+            # Force the requested interval without a yard queue masking the stress.
+            y = Yard(env, t.origin, YardParams.instant())
+        elif yard is not None:
             y = yards.setdefault(t.origin, Yard(env, t.origin, yard))
 
         ready_h = t.ready_time_hrs + delays.get(tid, 0.0)
         arr_h = (t.yard_arrival_hrs if t.yard_arrival_hrs is not None else t.ready_time_hrs) + delays.get(tid, 0.0)
 
         # Dynamic V2V headway hold: if next train in sequence is in the same convoy
-        next_tid = seq[idx + 1] if idx + 1 < len(seq) else None
+        next_tid = following[tid]
         same_convoy = (
-            v2v_headway_hrs is not None
+            not stressed
+            and v2v_headway_hrs is not None
             and next_tid is not None
             and tid in convoy_of
             and convoy_of[tid] == convoy_of.get(next_tid)
@@ -166,10 +211,12 @@ def simulate_plan(
             yard_arrival_s=arr_h * HRS,
             headway_hold_s=hw_hold_s,
             closures=seg_closures,
+            scheduled_depart_s=(plan.resource_schedule[tid][0].enter_hrs * HRS
+                                if plan.passenger_context is not None else None),
         )
 
     last_departed: Dict[str, simpy.Event] = {}
-    for tid in plan.train_sequence:
+    for tid in seq:
         a = agents[tid]
         ev = env.event()
         env.process(a.run(env, last_departed.get(a.segment.id), ev))
@@ -193,6 +240,8 @@ def simulate_plan(
             load_tons=a.load_tons,
             utilization=a.load_tons / trains[tid].max_capacity_tons,
             segment_id=trains[tid].segment_id,
+            wagon_type=formations[tid][0],
+            wagon_count=formations[tid][1],
             v_limit_mps=tracks[trains[tid].segment_id].v_limit_mps,
         )
         for tid, a in agents.items()

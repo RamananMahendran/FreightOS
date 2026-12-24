@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import List, Optional, Tuple
 import numpy as np
-from .params import G, LocoParams
+from .params import BOXN_START_KGF_PER_T, G, LocoParams
 
 
 def braking_distance_m(v_mps: float, decel_mps2: float, delay_s: float = 0.0) -> float:
@@ -12,10 +12,25 @@ def braking_distance_m(v_mps: float, decel_mps2: float, delay_s: float = 0.0) ->
     return v_mps * delay_s + v_mps ** 2 / (2.0 * decel_mps2)
 
 
+def running_resistance_n(v_mps: float, mass_kg: float, loco: LocoParams) -> float:
+    """Wagon resistance on level tangent track, using gross trailing mass."""
+    if loco.rolling_resistance is not None:
+        return loco.rolling_resistance * mass_kg * G
+    a, b, c = loco.davis.coefficients
+    kmh = abs(v_mps) * 3.6
+    kgf_per_t = a + kmh * (b + c * kmh)
+    return kgf_per_t * (mass_kg / 1000.0) * G
+
+
 def accel_mps2(v_mps: float, mass_kg: float, loco: LocoParams) -> float:
-    """Net acceleration at speed v: min(TE, P/v) minus rolling resistance, over mass."""
+    """Net acceleration under traction, after checking starting capability."""
     force = min(loco.tractive_effort_n, loco.power_w / max(v_mps, 0.1))
-    return (force - loco.rolling_resistance * mass_kg * G) / mass_kg
+    if v_mps == 0 and loco.rolling_resistance is None:
+        # RDSO includes acceleration reserve in this threshold. Subtracting
+        # it as drag would count the reserve against actual acceleration.
+        if force < BOXN_START_KGF_PER_T * (mass_kg / 1000.0) * G:
+            return 0.0
+    return (force - running_resistance_n(v_mps, mass_kg, loco)) / mass_kg
 
 
 @dataclass(frozen=True)
@@ -100,7 +115,7 @@ class SpeedProfile:
             if ph.s0 <= x <= ph.s1 or ph is self.phases[-1]:
                 dx = x - ph.s0
                 if ph.kind == "track" and ph._xs is not None and ph._ts is not None:
-                    return float(ph.t0 + np.interp(dx, ph._xs, ph._ts))
+                    return float(ph.t0 + np.interp(x, ph._xs, ph._ts))
                 if ph.kind == "stall":
                     return ph.t1
                 if ph.kind == "accel":
@@ -156,6 +171,41 @@ def build_profile(length_m: float, v_limit_mps: float, mass_kg: float, loco: Loc
     return SpeedProfile(length_m, phases, v, np.array(ts), np.array(ss))
 
 
+def route_profile(length_m, sections, mass_kg, loco, start_m=0.0) -> SpeedProfile:
+    """Build a continuous trajectory with acceleration and braking across speed changes."""
+    # Module 1 rounds leg lengths separately from its total. Anchor boundaries to the total.
+    scale = length_m / sum(section.distance_km for section in sections)
+    positions = [0.0]
+    limits = [0.0]
+    end = 0.0
+    for section in sections:
+        end += section.distance_km * scale
+        remaining = min(end, length_m) - start_m - positions[-1]
+        if remaining <= 1e-7:
+            continue
+        limit = section.speed_limit_kmh / 3.6
+        limits[-1] = min(limits[-1], limit)
+        steps = max(2, int(np.ceil(remaining / 20.0)))
+        positions.extend(np.linspace(positions[-1], positions[-1] + remaining, steps + 1)[1:])
+        limits.extend([limit] * steps)
+    positions[-1] = length_m - start_m
+    limits[-1] = 0.0
+    xs = np.asarray(positions)
+    dx = np.diff(xs)
+    vs = np.asarray(limits)
+    for i in range(len(dx) - 1, -1, -1):
+        vs[i] = min(vs[i], np.sqrt(vs[i+1]**2 + 2 * loco.service_decel_mps2 * dx[i]))
+    for i, distance in enumerate(dx):
+        acceleration = accel_mps2(vs[i], mass_kg, loco)
+        reachable = np.sqrt(max(0.0, vs[i]**2 + 2 * acceleration * distance))
+        vs[i+1] = min(vs[i+1], reachable)
+    if np.any(vs[:-1] + vs[1:] <= 0):
+        raise ValueError("Train cannot traverse the route with its assigned locomotive")
+    ts = np.r_[0.0, np.cumsum(2 * dx / (vs[:-1] + vs[1:]))]
+    phase = Phase("track", 0.0, ts[-1], 0.0, xs[-1], 0.0, 0.0, ts, xs, vs)
+    return SpeedProfile(xs[-1], [phase], float(vs.max()))
+
+
 def with_breakdown(
     free: SpeedProfile,
     t_fail: float,
@@ -164,14 +214,17 @@ def with_breakdown(
     loco: LocoParams,
     v_limit_mps: float,
     dt: float = 0.5,
+    sections=(),
 ) -> SpeedProfile:
     """Builds a modified SpeedProfile incorporating a mid-corridor breakdown:
-    Train operates freely up to t_fail, brakes to an emergency stop, stalls for
+    Train follows the planned profile through the response delay, brakes, stalls for
     duration_s, and then accelerates from rest to complete the journey to segment end.
     """
-    t_fail = min(max(t_fail, 0.0), free.total_time_s)
-    s_fail = free.position_at(t_fail)
-    v_fail = free.speed_at(t_fail)
+    # Planned stops already anticipate brake application. An unexpected
+    # command takes effect after the equivalent pneumatic response time.
+    t_brake = min(max(t_fail, 0.0) + loco.brake_delay_s, free.total_time_s)
+    s_fail = free.position_at(t_brake)
+    v_fail = free.speed_at(t_brake)
 
     b_em = loco.emergency_decel_mps2
     t_stop = v_fail / b_em if b_em > 0 else 0.0
@@ -179,23 +232,22 @@ def with_breakdown(
     s_stopped = min(s_fail + d_stop, free.length_m)
 
     new_phases: List[Phase] = []
-    # 1. Free motion up to t_fail
+    # 1. Free motion up to t_brake
     for ph in free.phases:
-        if ph.t1 <= t_fail:
+        if ph.t1 <= t_brake:
             new_phases.append(ph)
-        elif ph.t0 < t_fail:
-            dt_trim = t_fail - ph.t0
-            new_phases.append(Phase(ph.kind, ph.t0, t_fail, ph.s0, s_fail, ph.v0, v_fail))
+        elif ph.t0 < t_brake:
+            new_phases.append(Phase(ph.kind, ph.t0, t_brake, ph.s0, s_fail, ph.v0, v_fail, ph._ts, ph._xs, ph._vs))
             break
         else:
             break
 
     # 2. Emergency braking phase to 0
-    t_stop_end = t_fail + t_stop
+    t_stop_end = t_brake + t_stop
     if t_stop > 1e-6:
-        new_phases.append(Phase("brake", t_fail, t_stop_end, s_fail, s_stopped, v_fail, 0.0))
+        new_phases.append(Phase("brake", t_brake, t_stop_end, s_fail, s_stopped, v_fail, 0.0))
     else:
-        t_stop_end = t_fail
+        t_stop_end = t_brake
 
     # 3. Stall phase at standstill
     t_resume = t_stop_end + duration_s
@@ -204,7 +256,10 @@ def with_breakdown(
     # 4. Resume to segment end
     d_rem = max(0.0, free.length_m - s_stopped)
     if d_rem > 1e-6:
-        rem_profile = build_profile(d_rem, v_limit_mps, mass_kg, loco, dt=dt)
+        if sections:
+            rem_profile = route_profile(free.length_m, sections, mass_kg, loco, s_stopped)
+        else:
+            rem_profile = build_profile(d_rem, v_limit_mps, mass_kg, loco, dt=dt)
         for rph in rem_profile.phases:
             new_phases.append(
                 Phase(
@@ -215,6 +270,7 @@ def with_breakdown(
                     rph.s1 + s_stopped,
                     rph.v0,
                     rph.v1,
+                    rph._ts, rph._xs, rph._vs,
                 )
             )
 

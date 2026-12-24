@@ -1,73 +1,39 @@
-FreightOS - Module 4 Remaining Tasks & Telemetry Calibration (Yet To Do)
-===========================================================================
+FreightOS remaining work after the 18 December 2026 submission package
+======================================================================
 
-1. Integration Boundary: FastAPI Microservice Wrapper
-------------------------------------------------------
-- Current state: Module4/schemas.py defines SimRequest and SimResult, and
-  Module4/run_module4.py runs the full triage + SimPy/Mesa pipeline in-process.
-- To do: Expose a FastAPI endpoint (POST /execute-co-sim, matching Section 6.7
-  of FreightOS_Technical_Master_Specification.md) so Module 5's Gatekeeper can
-  invoke Module 4 over HTTP (SIMULATOR_ENGINE_URL).
+1. Physical model validation
+----------------------------
+- Obtain loaded formation trials for service and emergency braking by wagon type.
+  The current stopping-distance fit does not establish separate measured rates
+  for loaded BOXNHL and BCNHL.
+- Obtain class-specific loaded and empty resistance curves and starting limits
+  for BOXNHL and BCNHL. Current curves use loaded BOXN and draft empty BOXNS
+  proxies. Add locomotive drag, gradient and curvature resistance.
+- Verify WDG-4D power at the rail against measured speed and tractive-effort
+  curves. The current 4,150 hp value is an input-side upper bound.
+- Calibrate V2V latency, clearance margin, rake length, yard throughput and
+  crew dwell against applicable operating data.
 
+2. Forecast and field data
+--------------------------
+- Backtest Module 2 on real corridor demand or pre-booking series. Current
+  model-selection evidence comes from synthetic series.
+- [x] Repeat cold-start tests under independent corridor dynamics, then revisit
+  the model decision gate in technical specification section 11.
+  Completed 24 Dec 2026 (5 seeds x 4 offline fallback corridors, --skip-prophet,
+  Module2/module2_option_b_out/; Spec Section 11.13). Option B gate: NOT PASSED
+  (cold-start LOCC fails vs Seasonal Naive in hard p=0.571 and independent
+  p=0.701). Follow-up (Spec Section 11.14): benchmarked RevIN + SN-Res + Pinball
+  + Hedge on 12 live freight_network corridors (24/24 npinball wins vs Seasonal
+  Naive in all 3 scenarios, p=1.2e-7) and wired it in as the <90-day cold-start
+  fallback. DEFAULT_MODEL promoted to "ensemble" (Ens: LGB + cal + q).
+- Seek anonymized FOIS, Rake Management System or control-office data through
+  an authorized railway research arrangement if operational validation is needed.
 
-2. Telemetry & Physical Parameter Calibration (Replacing ASSUMED Constants)
----------------------------------------------------------------------------
-Replace the order-of-magnitude [ASSUMED] defaults in Module4/params.py and
-Module4/kpi.py with calibrated Indian Railways / RDSO figures:
-
-A. Locomotive Traction & Braking Physics (Module4/params.py -> LocoParams)
-   Parameters: power_w, tractive_effort_n, service_decel_mps2,
-               emergency_decel_mps2, brake_delay_s, rolling_resistance
-   Sources (Public):
-   - RDSO Portal (rdso.indianrailways.gov.in): Electrical Directorate
-     (WAG-9 / WAG-12B speed-tractive effort curves), Motive Power Directorate
-     (WDG-4D), and Carriage & Wagon Directorate.
-   - CLW / BLW Locomotive Manuals: Exact continuous power, starting tractive
-     effort, and regenerative braking curves.
-     * Immediate fix noted: WAG_9 in params.py is set to 6.0e6 W (6,000 kW),
-       whereas standard WAG-9 continuous rating is 6,000 HP (~4,500 kW).
-   - RDSO Emergency Braking Distance (EBD) & STOP Simulation Reports: EBD trial
-     tables for 58-wagon BOXN/BOXNHL/BCNHL dual-pipe air-brake rakes for real
-     brake_delay_s and effective deceleration rates.
-   - RDSO Rolling Resistance (Davis Equation) Circulars: Broad-gauge (1676 mm)
-     freight wagon drag coefficients (A, B, C).
-
-B. V2V Comms Latency & Safety Margins (Module4/kpi.py -> SafetyConfig)
-   Parameters: comm_latency_s, standstill_margin_m, train_length_m
-   Sources (Public):
-   - Kavach Specification (RDSO/SPN/196/2020, v4.0 - Annexure A3): SIL-4 UHF
-     radio timers (T_max = 1800 ms default, 100-3000 ms bounds; T_h = 300 ms
-     heartbeat; T_seq = 100 ms defer time). Grounds comm_latency_s = 1.0-1.8 s.
-   - IRCA Goods Tariff / Rake Composition Rules: Standard rake lengths
-     (train_length_m, ~650-720 m for 58-wagon BOXNHL + locomotive).
-   - IR General & Subsidiary Rules (G&SR) / Signal Engineering Manual: Signal
-     overlap and standstill buffer distances.
-
-C. Yard Handling, Loading Rates & Crew Dwells (Module4/params.py -> YardParams)
-   Parameters: slots, loading_rate_tph, unloading_rate_tph, min_crew_dwell_hrs
-   Sources (Public Proxies):
-   - Ministry of Railways Demurrage & Free-Time Circulars: Statutory free
-     loading/unloading hours by siding mechanization level (3-5 hrs mechanized
-     vs. 7-9 hrs manual goods sheds) to derive loading_rate_tph.
-   - Port / Siding Equipment Specs: Rated wagon-tippler and conveyor TPH
-     (e.g., Kamarajar/Ennore Port, Coal India Rapid Loading Systems).
-   - SFOORTI Portal & Indian Railways Statistical Year Books: Zone-level
-     average freight speeds and wagon turnaround times for macro validation.
-   Sources (Restricted / Internal IR):
-   - CRIS FOIS (Freight Operations Information System) / RMS (Rake Management
-     System) & COA (Control Office Application) for real placement, loading,
-     and crew-change timestamps.
-   - Access path: Official research/academic MoU with CRIS or Zonal Railway
-     (e.g., Southern Railway) for anonymized historical CSV exports, or RTI for
-     historical average terminal detention times on target goods sheds.
-
-
-3. Suggested Calibration Order
-------------------------------
-1. Update LocoParams and SafetyConfig using public RDSO/CLW sheets and Kavach
-   RDSO/SPN/196/2020.
-2. Bound YardParams using Ministry of Railways Free-Time circulars and port
-   siding specs.
-3. Replace [ASSUMED] tags in params.py and kpi.py with exact circular citations.
-4. Pursue CRIS/FOIS anonymized historical exports only if Zonal Railway / CRIS
-   data-sharing clearance is obtained.
+3. Deployment and submission
+----------------------------
+- Make run and audit storage durable with retention and access controls before
+  operational deployment. The live simulator keeps 16 runs in process memory.
+  The submission includes an archived evaluated replay.
+- Submit the prepared package to its intended recipient. No external upload or
+  email submission was performed in this workspace.

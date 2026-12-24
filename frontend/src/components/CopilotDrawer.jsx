@@ -11,14 +11,50 @@ import {
   XCircle,
 } from "lucide-react";
 
-const QUICK_PROMPTS = [
-  { label: "Coal Corridors (RAG)", text: "Which corridors ship Coal and what locomotive is cheapest per ton-km?" },
-  { label: "Safe Reroute (Gate 1→2)", text: "Reroute TRAIN_BCNHL_001 via CORRIDOR_BYPASS_B with wagons W1, W2" },
-  { label: "30s Headway Test (Reject)", text: "Check 30s headway stress on TRAIN_BOXNHL_002" },
-  { label: "Hallucination Guard", text: "Reroute TRAIN_FAKE_999 via CORRIDOR_BYPASS_B" },
-];
+function AuditRecord({ decision }) {
+  const [record, setRecord] = useState(null);
+  const [error, setError] = useState(false);
+  const load = async () => {
+    try {
+      const response = await fetch("/api/v1/copilot/audit", { cache: "no-store" });
+      if (!response.ok) throw new Error();
+      const entry = (await response.json()).find(row => row.audit_id === decision.audit_id);
+      if (!entry || entry.run_id !== decision.run_id ||
+          entry.evaluated_run_id !== decision.evaluated_run_id || entry.status !== decision.status) {
+        throw new Error();
+      }
+      setRecord(entry);
+      setError(false);
+    } catch {
+      setError(true);
+    }
+  };
+  return (
+    <div>
+      <button type="button" className="text-cyan-200 underline" onClick={load}>View audit record</button>
+      {error && <p role="alert">No matching record in the recent audit log.</p>}
+      {record && (
+        <div data-testid="audit-record" className="mt-1 break-words rounded bg-slate-950/70 p-2 text-slate-200">
+          <div>{record.audit_id} / {record.operator_id}</div>
+          <div>{record.timestamp}</div>
+          <div>{record.command_intent}</div>
+          <div>{record.status}</div>
+          <div>Source {record.run_id}</div>
+          <div>Evaluated {record.evaluated_run_id || "None"}</div>
+        </div>
+      )}
+    </div>
+  );
+}
 
-export default function CopilotDrawer({ nCargos, onPreviewSimulation }) {
+export default function CopilotDrawer({ runId, trains, onPreviewSimulation }) {
+  const firstTrain = trains[0]?.train_id;
+  const prompts = [
+    { label: "Coal Corridors", text: "Which corridors ship Coal and what locomotive is cheapest per ton-km?" },
+    { label: "Validate Dispatch", text: `Validate dispatch of ${firstTrain}` },
+    { label: "30s Headway Test", text: `Check 30s headway stress on ${firstTrain}` },
+    { label: "Hallucination Guard", text: "Validate dispatch of TRAIN_FAKE_999" },
+  ];
   const [messages, setMessages] = useState([
     {
       id: "welcome",
@@ -56,7 +92,7 @@ export default function CopilotDrawer({ nCargos, onPreviewSimulation }) {
 
   const sendPrompt = async (textOverride) => {
     const query = (textOverride ?? input).trim();
-    if (!query || sending) return;
+    if (!runId || !query || sending) return;
     if (!textOverride) setInput("");
 
     const userMsg = { id: `u-${Date.now()}`, role: "user", text: query };
@@ -71,11 +107,11 @@ export default function CopilotDrawer({ nCargos, onPreviewSimulation }) {
           query,
           operator_id: "OP_DISPATCH_01",
           use_llm: useLlm,
-          n_cargos: nCargos,
+          run_id: runId,
         }),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
       setMessages((prev) => [
         ...prev,
         {
@@ -97,7 +133,7 @@ export default function CopilotDrawer({ nCargos, onPreviewSimulation }) {
           role: "assistant",
           mode: "query",
           llm_backend: "error",
-          answer: `Module 5 Copilot unreachable on port 8005 (${err.message}).`,
+          answer: `Copilot request failed. ${err.message}`,
           retrieved_context: [],
         },
       ]);
@@ -108,26 +144,28 @@ export default function CopilotDrawer({ nCargos, onPreviewSimulation }) {
 
   const updateProposalField = (msgId, field, value) => {
     setMessages((prev) =>
-      prev.map((m) => (m.id === msgId ? { ...m, [field]: value } : m))
+      prev.map((m) => (m.id === msgId ? { ...m, [field]: value, gatekeeperResult: null, gatekeeperError: null } : m))
     );
   };
 
   const runTriageValidation = async (msg, confirmed) => {
-    if (!msg.parsed_intent) return;
+    if (!runId || msg.parsed_intent?.run_id !== runId) return;
     setValidatingId(msg.id);
+    setMessages((prev) => prev.map((m) => m.id === msg.id ? { ...m, gatekeeperResult: null, gatekeeperError: null } : m));
     try {
       const payload = {
+        run_id: msg.parsed_intent.run_id,
         operator_id: "OP_DISPATCH_01",
         command_intent: msg.rawQuery || msg.parsed_intent.summary,
-        target_train_id: (msg.editableTrain || msg.parsed_intent.target_train_id || "").trim(),
-        proposed_route_id: (msg.editableRoute || msg.parsed_intent.proposed_route_id || "").trim(),
+        target_train_id: msg.editableTrain.trim(),
+        proposed_route_id: msg.editableRoute.trim(),
         allocated_wagons: msg.parsed_intent.allocated_wagons || [],
         operator_confirmed_intent: confirmed,
         action_type: msg.parsed_intent.action_type === "query" ? "dispatch" : msg.parsed_intent.action_type,
         delay_hrs: msg.parsed_intent.delay_hrs || 0,
         breakdown_at_km: msg.parsed_intent.breakdown_at_km ?? null,
         force_headway_s: msg.parsed_intent.force_headway_s ?? null,
-        loco_type: msg.parsed_intent.loco_type || "WAG_9",
+        loco_type: msg.parsed_intent.loco_type,
       };
       const res = await fetch("/api/v1/triage-validation", {
         method: "POST",
@@ -194,11 +232,11 @@ export default function CopilotDrawer({ nCargos, onPreviewSimulation }) {
 
       {/* Quick prompt pills */}
       <div className="flex flex-wrap gap-1.5">
-        {QUICK_PROMPTS.map((qp) => (
+        {prompts.map((qp) => (
           <button
             key={qp.label}
             type="button"
-            disabled={sending}
+            disabled={sending || !runId}
             onClick={() => sendPrompt(qp.text)}
             className="rounded-md border border-slate-800 bg-slate-950/80 px-2 py-1 text-[10px] font-medium text-slate-300 transition hover:border-cyan-500/50 hover:text-cyan-300 disabled:opacity-50"
           >
@@ -286,6 +324,7 @@ export default function CopilotDrawer({ nCargos, onPreviewSimulation }) {
                       <input
                         id={`train-${m.id}`}
                         type="text"
+                        disabled={validatingId === m.id}
                         value={m.editableTrain}
                         onChange={(e) => updateProposalField(m.id, "editableTrain", e.target.value)}
                         className="mt-0.5 w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 font-mono text-[11px] text-slate-100"
@@ -298,6 +337,7 @@ export default function CopilotDrawer({ nCargos, onPreviewSimulation }) {
                       <input
                         id={`route-${m.id}`}
                         type="text"
+                        disabled={validatingId === m.id}
                         value={m.editableRoute}
                         onChange={(e) => updateProposalField(m.id, "editableRoute", e.target.value)}
                         className="mt-0.5 w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 font-mono text-[11px] text-slate-100"
@@ -307,9 +347,11 @@ export default function CopilotDrawer({ nCargos, onPreviewSimulation }) {
 
                   <div className="flex flex-wrap gap-1.5 text-[10px] text-slate-400">
                     <span>Action: <strong className="text-slate-200">{m.parsed_intent.action_type}</strong></span>
+                    <span>Run <code>{m.parsed_intent.run_id}</code> / {m.parsed_intent.loco_type}</span>
                     {m.parsed_intent.allocated_wagons?.length > 0 && (
                       <span>• Wagons: <strong className="text-slate-200">{m.parsed_intent.allocated_wagons.join(", ")}</strong></span>
                     )}
+                    {m.parsed_intent.delay_hrs > 0 && <span>Hold {m.parsed_intent.delay_hrs} h</span>}
                     {m.parsed_intent.force_headway_s && (
                       <span>• Headway: <strong className="text-red-300">{m.parsed_intent.force_headway_s}s</strong></span>
                     )}
@@ -321,10 +363,13 @@ export default function CopilotDrawer({ nCargos, onPreviewSimulation }) {
                     </div>
                   )}
 
+                  {runId && m.parsed_intent.run_id !== runId && (
+                    <p className="text-xs text-amber-300">The displayed run has changed. Submit the command again.</p>
+                  )}
                   <div className="flex gap-1.5">
                     <button
                       type="button"
-                      disabled={validatingId === m.id}
+                      disabled={!runId || m.parsed_intent.run_id !== runId || validatingId !== null}
                       onClick={() => runTriageValidation(m, true)}
                       className="flex flex-1 items-center justify-center gap-1 rounded-md bg-emerald-500 px-2.5 py-1.5 text-[11px] font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-50"
                     >
@@ -333,7 +378,7 @@ export default function CopilotDrawer({ nCargos, onPreviewSimulation }) {
                     </button>
                     <button
                       type="button"
-                      disabled={validatingId === m.id}
+                      disabled={!runId || m.parsed_intent.run_id !== runId || validatingId !== null}
                       onClick={() => runTriageValidation(m, false)}
                       title="Verify Gate 1 rejects unconfirmed execution (HTTP 422)"
                       className="rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-[10px] text-slate-300 hover:text-white"
@@ -379,13 +424,14 @@ export default function CopilotDrawer({ nCargos, onPreviewSimulation }) {
                           <div>ETA: {m.gatekeeperResult.kpis.new_eta ?? "-"}h</div>
                         </div>
                       )}
-                      {m.gatekeeperResult.sim_preview_params && (
+                      <AuditRecord key={m.gatekeeperResult.audit_id} decision={m.gatekeeperResult} />
+                      {m.gatekeeperResult.evaluated_run_id && (
                         <button
                           type="button"
-                          onClick={() => onPreviewSimulation(m.gatekeeperResult.sim_preview_params)}
+                          onClick={() => onPreviewSimulation(m.gatekeeperResult.evaluated_run_id)}
                           className="flex w-full items-center justify-center gap-1 rounded border border-cyan-500/50 bg-cyan-500/15 px-2 py-1 text-[10.5px] font-semibold text-cyan-300 hover:bg-cyan-500/25"
                         >
-                          <Eye className="h-3.5 w-3.5" /> Preview Result on Deck.gl Map
+                          <Eye className="h-3.5 w-3.5" /> Replay evaluated run {m.gatekeeperResult.evaluated_run_id}
                         </button>
                       )}
                     </div>
@@ -418,7 +464,7 @@ export default function CopilotDrawer({ nCargos, onPreviewSimulation }) {
         />
         <button
           type="submit"
-          disabled={sending || !input.trim()}
+          disabled={sending || !runId || !input.trim()}
           aria-label="Send to Copilot"
           className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500 text-slate-950 transition hover:bg-cyan-400 disabled:opacity-40"
         >

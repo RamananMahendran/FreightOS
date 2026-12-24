@@ -1,0 +1,104 @@
+[
+  {
+    "index": 0,
+    "title": "FreightOS | Live application walkthrough",
+    "start": 5.700127399992198,
+    "end": 17.048268399987137
+  },
+  {
+    "index": 1,
+    "title": "01 | Configure demand and locomotive",
+    "start": 17.049456900000223,
+    "end": 31.40733669999463
+  },
+  {
+    "index": 2,
+    "title": "02 | Run the digital twin",
+    "start": 31.408210299996426,
+    "end": 43.84492469999532
+  },
+  {
+    "index": 3,
+    "title": "03 | Inspect trains and control time",
+    "start": 43.84617299999809,
+    "end": 56.35913119999168
+  },
+  {
+    "index": 4,
+    "title": "04 | REST playback",
+    "start": 56.35988789999101,
+    "end": 69.16373219998786
+  },
+  {
+    "index": 5,
+    "title": "05 | Yard loading and dwell",
+    "start": 69.16427749999275,
+    "end": 81.58454829998664
+  },
+  {
+    "index": 6,
+    "title": "06 | Mid-line breakdown scenario",
+    "start": 81.58540659998835,
+    "end": 94.1637434999866
+  },
+  {
+    "index": 7,
+    "title": "07 | Headway stress and safety alerts",
+    "start": 94.16425999999046,
+    "end": 107.14764849998755
+  },
+  {
+    "index": 8,
+    "title": "08 | Compare moving-block mitigation",
+    "start": 107.14830319999601,
+    "end": 121.88377599998785
+  },
+  {
+    "index": 9,
+    "title": "09 | Restore a clean baseline",
+    "start": 121.88436159999401,
+    "end": 133.45079909999913
+  },
+  {
+    "index": 10,
+    "title": "10 | Ask a grounded network question",
+    "start": 133.4516513999988,
+    "end": 148.32186619999993
+  },
+  {
+    "index": 11,
+    "title": "11 | Reject an invented train",
+    "start": 148.32282449999184,
+    "end": 158.42105759998958
+  },
+  {
+    "index": 12,
+    "title": "12 | Gate 1: explicit confirmation",
+    "start": 158.42192599999544,
+    "end": 169.97043299999496
+  },
+  {
+    "index": 13,
+    "title": "13 | Gate 2: simulation and audit",
+    "start": 169.97096389999206,
+    "end": 183.52375399999437
+  },
+  {
+    "index": 14,
+    "title": "14 | Reject an unsafe proposal",
+    "start": 183.52468089999456,
+    "end": 196.83856969999033
+  },
+  {
+    "index": 15,
+    "title": "15 | Replay the evaluated run",
+    "start": 196.83930419999524,
+    "end": 210.516767299996
+  },
+  {
+    "index": 16,
+    "title": "FreightOS | Plan, simulate, verify, replay",
+    "start": 210.5176921999955,
+    "end": 224.86444149998715
+  }
+]

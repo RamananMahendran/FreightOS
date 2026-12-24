@@ -1,8 +1,9 @@
 """Module 4 schemas. Mirrors Module 3 dict shapes (spec 6.1) and the Gatekeeper contract (spec 6.7)."""
 from __future__ import annotations
 from enum import Enum
-from typing import Dict, List, Optional
+from typing import Dict, List, Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field
+from Module3.passenger.contracts import Movement, PassengerContext
 
 
 class _Base(BaseModel):
@@ -17,6 +18,8 @@ class Train(_Base):
     segment_id: str = "CORRIDOR_MAIN"
     ready_time_hrs: float
     max_capacity_tons: float
+    wagon_type: Optional[str] = None
+    wagon_count: Optional[int] = Field(default=None, gt=0)
     priority: float = 0.5
     yard_arrival_hrs: Optional[float] = None
 
@@ -31,7 +34,16 @@ class Cargo(_Base):
     commodity: Optional[str] = None
 
 
+class SpeedSection(_Base):
+    distance_km: float = Field(gt=0)
+    speed_limit_kmh: float = Field(gt=0)
+
+
 class Segment(_Base):
+    speed_sections: List[SpeedSection] = Field(default_factory=list)
+    distance_km: Optional[float] = Field(default=None, gt=0)
+    speed_limit_kmh: Optional[float] = Field(default=None, gt=0)
+    route_source: Optional[str] = None
     id: str
     traversing_time_hrs: float = Field(gt=0)
     safe_headway_hrs: float = Field(ge=0)
@@ -54,6 +66,11 @@ class Plan(_Base):
     remaining_capacity: Optional[Dict[str, float]] = None
     claimed_arrivals: Optional[Dict[str, float]] = None  # Module 3 `train_arrivals`
     convoys: List[Convoy] = []
+    passenger_context: Optional[PassengerContext] = None
+    resource_schedule: Dict[str, List[Movement]] = Field(default_factory=dict)
+    unscheduled_trains: Dict[str, str] = Field(default_factory=dict)
+    passenger_actual: List[Movement] = Field(default_factory=list)
+    schedule_snapshot: Optional[str] = None
 
 
 # ---------- Tier 1 output ----------
@@ -93,10 +110,15 @@ class Tier1Report(BaseModel):
 
 # ---------- Gatekeeper contract (spec 6.7) ----------
 class SimRequest(BaseModel):
+    run_id: str = Field(min_length=1)
     train_agent: str
     route_override: str
     wagons: List[str]
     max_sim_seconds: int = 20
+    loco_type: Optional[Literal["WAG_9", "WAG_12B", "WDG_4D"]] = None
+    delay_hrs: float = Field(default=0.0, ge=0, le=12)
+    breakdown_at_km: Optional[float] = Field(default=None, ge=1, le=300)
+    force_headway_s: Optional[float] = Field(default=None, ge=10, le=1800)
 
 
 class SimResult(BaseModel):
@@ -104,3 +126,12 @@ class SimResult(BaseModel):
     hazard_location: Optional[str] = None
     delay_reduction_percentage: float
     estimated_arrival_time: float
+
+
+class RunValidationResult(SimResult):
+    run_id: str = Field(min_length=1)
+    evaluated_run_id: str = Field(min_length=1)
+    tier1_passed: bool
+    verdict: Literal["ACCEPT", "DEGRADED", "REJECT"]
+    coverage_status: str = "not_assessed"
+    resource_conflicts: int = 0

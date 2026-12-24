@@ -10,7 +10,7 @@ Document Target: This file serves as an exhaustive, self-contained system contex
 | 2 | 3 October 2026 | Module 2 rebuilt around empirical evidence (Section 11). Records every decision, architectural change, reasoning step, correction and result produced during the Module 2 model-selection study, and repairs structural defects in this file. |
 | 3 | 14 October 2026 | Study 4 (commodity embeddings, calendar covariates, ensembles, cold start) re-run on the **full harness with real priors and real Prophet** (5 seeds x 8 corridors x 2 scenarios). Replaces the preliminary sandbox results, revises the embedding, ensemble and cold-start conclusions, and evaluates the decision gate (not passed). |
 | 4 | 14 November 2026 | Comprehensive codebase synchronization across Modules 1, 2, and 3. Updates Section 6 with the production `FreightHeuristicSolverImproved` (fitness caching, true top-k elitism, seeded RNG, min-utilization penalty, widened local search), adds the Exact MILP baseline solver (PuLP/CBC with 60s ceiling and GAMS export), V2V Virtual Coupling Planner, Module 1 FastAPI Rail Routing Gateway with locomotive powertrain pricing (WAG-9, WAG-12B, WDG-4D), KD-tree spatial snapping (`cKDTree`), and synchronizes the AGE graph name (`freight_network`). |
-| 5 | 14 November 2026 | Module 3 GA+OPT Solver Optimization & Empirical Superiority over GAMS/MILP baseline. Implements 8 algorithmic enhancements: Joint allocation mutation (`_mutate_allocation`), Order Crossover (OX1), Tournament Selection, Adaptive Mutation/Local Search Scaling, Or-Opt Block Moves, Population Restart, Constant-Penalty Memoization with Inlined Delta Evaluation, and Lightweight In-Memory Cloning. Achieves 0.00% optimality gap and solves 50-train instances in 0.75s (<0.8s across all fleet scales) vs. GAMS/MILP timeout bounds. |
+| 5 | 14 November 2026 | Historical GA revision. The original scalability comparison used different feasible sets. Its quality claims are withdrawn. |
 | 6 | 6 December 2026 | Full implementation and end-to-end integration of **Module 4 Geospatial Streaming & FastAPI Service** (`Module4/geo.py`, `Module4/telemetry.py`, `Module4/api.py`, `Module4/data/chennai_freight_network.json`), **Module 5 Graph-RAG Copilot & Two-Gate Systemic Triage Gatekeeper** (`Module5/` with local Ollama `phi3:latest` + `nomic-embed-text:latest` and deterministic grounded fallback), and **React + Vite + Tailwind + Deck.gl Digital Twin & Copilot Frontend** (`frontend/`). Synchronizes Sections 3, 4, 6.7–6.10, 7, 8, and 10.3 with verified implementations and test results (`84/84` Module 4 tests, `5/5` Module 5 tests). |
 
 **What changed in Revision 2 (index).**
@@ -55,7 +55,7 @@ Document Target: This file serves as an exhaustive, self-contained system contex
 | Joint Allocation Exploration | Added `_mutate_allocation()` to evolve wagon-to-train assignments dynamically alongside dispatch sequences. Closes the primary source of optimality gap vs. the MILP baseline. | 4 (Module 3), 6.1 |
 | Genetic Operators | Upgraded reproduction to Order Crossover (OX1), Tournament Selection ($k=4$), and dynamic stagnation-driven mutation scaling. | 6.1 |
 | Local Search Acceleration | Implemented Constant-Penalty Memoization and inlined delta evaluation for $O(1)$ allocation/capacity checks and fast schedule passes; added Or-Opt block relocations (sizes 2 & 3). | 6.1 |
-| Empirical Benchmarks | Proved 0.00% optimality gap vs. exact MILP lower bounds, with solve times remaining strictly under 0.8s across all fleet scales (5 to 50 trains), fulfilling the sub-5s real-time dispatch SLA. | 6.1, 7, 8 |
+| Empirical benchmarks | Matched Chennai protocol and independent validation. See plan.md for acceptance criteria. | 6.1 |
 
 **What changed in Revision 6 (index).**
 
@@ -408,7 +408,7 @@ Wagon Intelligence Engine (Improved Hybrid Elitist GA + OPT): Executes a high-pe
 7. **Order Crossover (OX1) & Tournament Selection:** Preserves relative sub-tours from both parents and maintains selection pressure ($k=4$).
 8. **Constant-Penalty Memoization & Inlined Delta Evaluation:** Exploits invariance of allocations during sequence local search, eliminating redundant allocation recalculations and dict allocations for a $2.6\times$ local search speedup.
 
-Exact MILP Baseline Solver (COIN-OR CBC & GAMS Formulation): Provides an exact branch-and-cut optimization baseline (`ExactMILPSolver` in `milp_solver.py`) using PuLP with the open-source COIN-OR CBC solver bounded by a 60-second execution ceiling. Formulates the complete mixed-integer linear program (Objective 5.1 & 5.2) with Big-M disjunctive headway and precedence constraints, and automatically exports standardized, executable GAMS model files (`Module3/data/freightos_baseline.gms`) to validate heuristic optimality gaps.
+The historical GAMS example omits timetable constraints. Use Module3/optimization/cbc.py for the matched reference.
 
 Virtual Coupling Planner (V2V Dynamic Platooning): Coordinates autonomous train platooning (`VirtualCouplingPlanner` in `virtual_coupling.py`) via Vehicle-to-Vehicle (V2V) communications logic. Scans timetables for trains departing from shared origin hubs within a 30-minute departure tolerance window (`departure_window_tolerance_hrs = 0.5`), dynamically compressing safety headway gaps from static 15-minute block signaling down to 3 minutes (`v2v_dynamic_headway_hrs = 0.05`). Identifies convoy leaders and followers, evaluates destination divergence, and schedules dynamic automated uncoupling maneuvers at intermediate railway junctions.
 
@@ -423,17 +423,17 @@ SimPy/Mesa Multi-Method Workspace: Combines Discrete-Event modeling via SimPy 4.
 
 Multi-Fidelity Triage Loop: A two-tier verification sandbox:
 - **Tier 1 (Sub-millisecond Analytic Triage, `tier1_checker.py`):** Recomputes Section 5 constraints in $<0.5\text{ ms}$, validating train sequence permutations, cargo allocations, wagon capacity bounds, safe static headways, and delivery due-date offsets. Instantly rejects infeasible dispatches without consuming simulation cycles.
-- **Tier 2 (Continuous Physics & Dynamic Digital Twin, `cosim.py`):** Simulates surviving dispatch plans with locomotive traction physics (WAG-9, WAG-12B, WDG-4D), Davis resistance curves, brake-pipe pneumatic latency ($\tau_r = 8.0\text{ s}$), and terminal yard crane congestion.
-- **Moving-Block Safety & V2V Platooning Controller (`moving_block.py`, `kpi.py`):** Enforces conservative moving-block separation (leader emergency braking vs. follower service braking after comms and brake build-up latency), proving that Module 3's 3-minute V2V convoy headways are physically safe.
+- **Tier 2 (Continuous Physics & Dynamic Digital Twin, `cosim.py`):** Simulates surviving dispatch plans with locomotive traction physics (WAG-9, WAG-12B, WDG-4D), rake-specific mass and Davis proxies, estimated pneumatic response (13.30 s for the reference rake), and terminal yard crane congestion.
+- **Moving-Block Safety & V2V Platooning Controller (`moving_block.py`, `kpi.py`):** Enforces conservative moving-block separation (leader emergency braking vs. follower service braking after comms and brake build-up latency), to evaluate 3-minute V2V convoy headways under the modeled conditions.
 - **Dynamic Scenario Perturbations (`scenarios.py`):** Injects mid-corridor train breakdowns, track closures, and yard arrival delays to stress-test timetable resilience.
 - **Gatekeeper Triage Contract (`SimResult`):** Emits structured safety metrics (`headway_safety_violations`, `hazard_location`, `delay_reduction_percentage`, `estimated_arrival_time`) directly consumed by Module 5's triage gatekeeper.
-- **Geospatial Telemetry & Streaming API (`geo.py`, `telemetry.py`, `api.py`):** Projects 1D simulation chainage onto `freight_network` `[lon, lat]` track polylines (live Apache AGE with bundled Chennai OSM fallback), samples `running`/`dwelling`/`waiting_siding`/`arrived` states and safety violation windows, and exposes REST replay (`POST /api/v1/sim/run`), Gatekeeper co-simulation (`POST /execute-co-sim`), and paced WebSocket streaming (`WS /ws/sim`). Verified with **84/84** passing Module 4 tests (`80` core physics/triage/safety + `4` geo/telemetry/API/WebSocket tests).
+- **Geospatial Telemetry & Streaming API (`geo.py`, `telemetry.py`, `api.py`):** Projects 1D simulation chainage onto `freight_network` `[lon, lat]` track polylines (live Apache AGE with bundled Chennai OSM fallback), samples `running`/`dwelling`/`waiting_siding`/`arrived` states and safety violation windows, and exposes REST replay (`POST /api/v1/sim/run`), Gatekeeper co-simulation (`POST /execute-co-sim`), and paced WebSocket streaming (`WS /ws/sim`). Verified with **106/106** passing Module 4 tests (`102` core physics/triage/safety/route + `4` geo/telemetry/API/WebSocket tests).
 
 Module 5: Intelligent Interface & Safe Copilot Layer (Fully Implemented & Verified)
 
 Graph-RAG Query Engine (`Module5/graph_rag.py`, `Module5/llm_client.py`): Connects local Ollama (`phi3:latest` for generation and `nomic-embed-text:latest` for semantic retrieval, with deterministic grounded fallback) to Apache AGE `freight_network` via strictly read-only openCypher queries (`is_readonly_cypher`), fused with the Chennai OSM snapshot, Module 2 cargo forecasts, and live Module 4 fleet telemetry.
 
-Systemic Triage Gatekeeper (`Module5/intent_parser.py`, `Module5/gatekeeper.py`, `Module5/api.py`): Intercepts conversational operator commands (e.g., `"Reroute TRAIN_BCNHL_001 via CORRIDOR_BYPASS_B with wagons W1, W2"`), validates parsed entities against the active fleet and corridor registry to block hallucinated IDs (`REJECTED_HALLUCINATION`), enforces explicit **Gate 1** human confirmation (`operator_confirmed_intent=True`, rejecting unconfirmed submissions with HTTP `422`), executes **Gate 2** physical verification against Module 4 (`POST /execute-co-sim` or `POST /api/v1/sim/run`), logs every decision to `Module5/audit_log.jsonl`, and returns target KPIs and map-preview parameters to the React + Deck.gl Copilot panel. Verified with **5/5** passing Module 5 unit/integration tests and live Vite → Module 5 → Ollama → Module 4 integration checks.
+Systemic Triage Gatekeeper (`Module5/intent_parser.py`, `Module5/gatekeeper.py`, `Module5/api.py`): Intercepts conversational operator commands (e.g., `"Reroute TRAIN_BCNHL_001 via CORRIDOR_BYPASS_B with wagons W1, W2"`), validates parsed entities against the active fleet and corridor registry to block hallucinated IDs (`REJECTED_HALLUCINATION`), enforces explicit **Gate 1** human confirmation (`operator_confirmed_intent=True`, rejecting unconfirmed submissions with HTTP `422`), executes **Gate 2** physical verification against Module 4 (`POST /execute-co-sim` against the displayed run ID), logs every decision to `Module5/audit_log.jsonl`, and returns target KPIs and map-preview parameters to the React + Deck.gl Copilot panel. Verified with **7/7** passing Module 5 unit/integration tests and live Vite → Module 5 → Ollama → Module 4 integration checks.
 
 5. Mathematical Formulations & Optimization Physics
 
@@ -604,7 +604,7 @@ $$T_{\text{total}} = T_{\text{transit}} + T_{\text{dwell}} = \sum_{e \in \text{p
 
 6.1 Hybrid Elitist GA + OPT Optimization Algorithm (Production Execution — Rev 5)
 
-Source of truth: `Module3/optimizer.py`. This implementation powers Module 3's real-time scheduling engine, replacing MILP solver bottlenecks with sub-second convergence (<0.8s for 50+ trains) and 0.00% optimality gap:
+Historical timing measurements do not establish relative quality or speed at comparable quality.
 
 ```python
 import copy
@@ -1015,7 +1015,7 @@ class FreightHeuristicSolverImproved:
 
 ### 6.1.1 Scalability Analysis & Beyond-50 Fleet Extrapolations
 
-Empirical testing on Indian Railways corridor demand instances establishes that the Revision 5 optimizer achieves sub-second dispatching across fleet sizes $N \in [5, 50]$:
+**Superseded measurements.** The historical table below used different utilization policies. Its gap column is invalid. The matched benchmark uses the same hard 60% floor or the same soft penalty for both solvers. See plan.md and output/module3_benchmark/benchmark_report.md.
 
 | Fleet Size ($N$) | Cargos ($M$) | Corridors | GA+OPT Time (s) | Exact MILP (CBC, 60s) | Speedup vs. MILP | GA Fitness | MILP Fitness | Optimality Gap (%) |
 |---|---|---|---|---|---|---|---|---|
@@ -1026,10 +1026,10 @@ Empirical testing on Indian Railways corridor demand instances establishes that 
 | **30** | 45 | 4 | 0.347s | 0.253s | 0.7x | 0.0208 | 0.0000 | 2.08% |
 | **50** | 75 | 4 | 0.751s | 0.720s | 1.0x | -0.0096 | 0.0000 | **0.00%** |
 
-#### Operational Sufficiency Evaluation
-* **Operational SLA Compliance:** The mandated system dispatch ceiling is **$t_{\text{solve}} < 5.0\text{ seconds}$**. At $N=50$, execution finishes in **0.751 seconds**, consuming only $15.0\%$ of the operational budget ($6.6\times$ safety margin).
-* **Section Control Real-Time Horizon:** In standard Indian Railways Divisional Operations (FOIS/COA), human controllers take 15–45 minutes for conflict resolution. Re-optimizing 50 rakes in $<0.8\text{s}$ provides near-instantaneous tactical turnaround.
-* **GAMS/MILP Infeasibility Failure Mode:** Exact MILP branch-and-cut requires rigid integer satisfaction ($\sum w_j x_{j,t} \ge \mu_t \lambda_t u_t$). When evaluated on fragmented, realistic cargo demand batches, GAMS is forced to discard trains completely (allocating 0 cargos), whereas the metaheuristic smoothly balances utilization penalties against delivered priority.
+#### Matched evaluation
+
+On four balanced, congested synthetic Chennai development cases (4, 10, 20 and 40 trains), M3 returned three higher service scores and one tie against CBC at the five-second budget with the hard 60% rule. CBC reached its time limit on all four cases. M3 took longer on the 40-train case. The 3x speed target requires held-out checkpoint evidence. See plan.md for measured scores and limitations.
+
 
 #### Scaling Strategies for Fleets $N \ge 100$
 For regional or national network deployments exceeding 50–100 trains, five technical levers have been specified:
@@ -1318,11 +1318,13 @@ class CommodityCovariateLSTM(nn.Module):
         return self.dec(z).squeeze(-1)                                 # (B, H)
 
 # ---- Model selection ----
-MODEL_CHOICES = ("lstm", "lightgbm", "pooled_emb", "ensemble")
-DEFAULT_MODEL = "lstm"  # switch after the Section 11.10 decision gate
+MODEL_CHOICES = ("lstm", "lightgbm", "pooled_cal", "pooled_emb", "ensemble")
+DEFAULT_MODEL = "ensemble"  # Ens: LGB + cal + q (user-promoted 24 Dec 2026; see Section 11.13)
+DEFAULT_SHIFT = "quantile"
 
-# inside forecast_corridors(), for model == "ensemble":
-#   out[key] = 0.5 * forecast_lightgbm(panel[key]) + 0.5 * pooled.forecast(panel[key])
+# inside forecast_corridors(), for model == "ensemble" (default: use_emb=False, shift="quantile"):
+#   pred = 0.5 * (forecast_lightgbm(p) + pooled.forecast(p))
+#   pred = pred + _compute_ensemble_quantile_shifts(p, pooled, seed, shift_window, shift_min_n)
 ```
 
 **Bug fixed in v3 (inference window).** In v2 the production forecast was taken from `dataset.X[-1]`, the last window whose 14 targets are still known. That window ends 14 days before the data does (verified: on a 400-day series v2's window covers days 356-385 while data ends at day 399), so the "next 14 days" emitted to Module 3 were a re-prediction of days already observed. v3 builds the input from `features[-L:]` (`latest_window`) for every model.
@@ -1441,7 +1443,7 @@ async def validate_copilot_command(payload: CopilotCommandPayload):
 
 6.8 Module 4 Reference Implementation: SimPy + Mesa Digital Twin & Multi-Fidelity Triage Sandbox
 
-Source of truth: `Module4/` package (`schemas.py`, `adapters.py`, `tier1_checker.py`, `physics.py`, `track.py`, `train_agent.py`, `yard.py`, `cosim.py`, `moving_block.py`, `kpi.py`, `scenarios.py`, `run_module4.py`, `geo.py`, `telemetry.py`, `api.py`). Fully implemented in Python 3.13 with SimPy 4.1.2, Mesa 3.5.2, and FastAPI; verified with **84/84** passing pytest unit, property, and integration tests.
+Source of truth: `Module4/` package (`schemas.py`, `adapters.py`, `tier1_checker.py`, `physics.py`, `track.py`, `train_agent.py`, `yard.py`, `cosim.py`, `moving_block.py`, `kpi.py`, `scenarios.py`, `run_module4.py`, `geo.py`, `telemetry.py`, `api.py`). Fully implemented in Python 3.13 with SimPy 4.1.2, Mesa 3.5.2, and FastAPI; verified with **106/106** passing pytest unit, property, and integration tests.
 
 ### 6.8.1 Multi-Fidelity Triage Architecture & Flow
 
@@ -1565,7 +1567,7 @@ Combines SimPy 4.1.2 discrete-event resource allocation with Mesa 3.5.2 autonomo
   $$\text{QUEUED\_YARD} \longrightarrow \text{LOADING} \longrightarrow \text{WAITING\_HEADWAY} \longrightarrow \text{TRANSIT} \longrightarrow \text{ARRIVED}$$
 - **Terminal Yard Handling (`yard.py`):** Origin and destination terminals model finite gantry crane berths (`slots = 2`) with handling throughput ($800\text{ tph}$) and sequential crew change dwelling ($30\text{ min}$), simulating realistic departure queues when multiple rakes demand simultaneous dispatch.
 
-### 6.8.5 Locomotive Traction Physics & Aerodynamic Resistance (`physics.py`)
+### 6.8.5 Locomotive Traction Physics & Wagon Running Resistance (`physics.py`)
 
 Module 4 moves beyond constant-velocity assumptions by integrating continuous locomotive traction curves and train resistance:
 
@@ -1575,43 +1577,77 @@ Where gross mass $M_{\text{gross}} = M_{\text{tare}} + M_{\text{cargo}}$, and lo
 
 $$F_{\text{tractive}}(v) = \min\left(F_{\text{max}}, \, \frac{P_{\text{rated}}}{v}\right)$$
 
-Train motion resists aerodynamic and mechanical drag via the standard empirical Davis resistance equation:
+#### Loaded BOXN running resistance
 
-$$R(v) = M_{\text{gross}} g \left(A + B v + C v^2\right)$$
+[RDSO haulage guide PUB0002 Rev. 0, section 3](https://rdso.indianrailways.gov.in/uploads/files/PUB0002%20Rev_0%20for%20Haulage%20Capacity%20of%20Electric%20Locomotives.pdf#page=2) and [RDSO WAG-9H specification, section 2.2.1](https://rdso.indianrailways.gov.in/uploads/files/Compressed%2B20250613%2BFinal%2BSpec%2BWAG9H-1%281%29.pdf#page=31) agree on the loaded BOXN Davis coefficients. For speed $V=3.6|v|$ in km/h, specific running resistance in kgf per metric tonne is
+
+$$r(V) = 0.6438797 + 0.01047218 V + 0.00007323 V^2$$
+
+$$R(v) = r(V) \frac{M_{\text{gross}}}{1000} g$$
+
+The simulator uses trailing mass in kg and $g=9.81$ to obtain newtons. At 80 km/h a 4,000 t rake experiences 76.53 kN of resistance. The former fixed coefficient gave 117.72 kN. In a 100 km rest-to-rest WAG-9 simulation with this speed limit and mass, travel time fell from 4,696.91 s to 4,661.51 s.
+
+- The reference covers level, straight track up to 120 km/h and excludes locomotive resistance. Higher speeds extrapolate the curve.
+- At rest the simulator checks available traction against 4 kgf/t including acceleration reserve. Once the check passes, acceleration uses the Davis curve. The stopping model already represents net deceleration, so it applies no additional drag.
+- Custom scenarios can supply an explicit dimensionless resistance override. The IDEAL calibration uses zero resistance.
+
+#### Wagon type and loading state
+
+The [Indian Railways CAMTECH restoration handbook, wagon table](https://indianrailways.gov.in/railwayboard/uploads/directorate/eff_res/camtech/mechanical/YearWise/Handbook%20on%20Restoration%20by%20140%20T%20BD%20Cranes.pdf#page=47) lists these design masses. The [Railway Board tare table](https://rb.indianrailways.gov.in/public/ourOrganization/public/pdf/Corrigendum_RMC_weighment_260719_856f97d6_1759291959261.pdf#page=3) confirms the tare values.
+
+| Type | Tare per wagon | Payload per wagon | Estimated formation for Module 3 template |
+|---|---:|---:|---|
+| BOXNHL | 20.60 t | 71.00 t | 2,800 t capacity, 40 wagons, 824 t tare |
+| BCNHL | 20.80 t | 70.80 t | 2,600 t capacity, 37 wagons, 769.6 t tare |
+
+Module 3 supplies `wagon_type`. Legacy plans can use `TRAIN_<type>_<number>`. An explicit `wagon_count` takes precedence. Otherwise the model rounds capacity divided by design payload up to a whole wagon. Allocated cargo changes gross mass without changing the formation. This estimate does not alter planning capacity or the assumed braking length.
+
+Class-specific Davis coefficients remain unverified. Both classes use the following proxies for running resistance.
+
+- Positive allocated tonnage selects the loaded BOXN curve above, including partial loads.
+- Zero allocated tonnage selects the empty BOXNS equation from [RDSO draft 60-BD-97, Rev. 1, Annexure B item 12](https://rdso.indianrailways.gov.in/uploads/files/Draft_Specific%20%282%29%20%282%29%20%281%29.pdf#page=12). Its coefficients are A = 1.333973, B = 0.021983 and C = 0.000242 in the same unit convention. This draft describes a different wagon design. Applying it to the covered BCNHL and open BOXNHL requires validation.
+- The 4 kgf/t starting check remains a shared assumption. Other or unspecified types retain the 30% capacity tare estimate and loaded BOXN curve. Telemetry reports the selected resistance model and gross trailing mass for each train.
+
+#### Traction and reference rake braking parameters
 
 | Parameter | Indian Railways WAG-9 (Electric) | Indian Railways WAG-12B (Heavy Twin) | Indian Railways WDG-4D (Diesel) |
 |---|---|---|---|
-| Continuous Power ($P_{\text{rated}}$) | $6,000\text{ kW}$ | $9,000\text{ kW}$ | $3,300\text{ kW}$ |
-| Starting Tractive Effort ($F_{\text{max}}$) | $460\text{ kN}$ | $700\text{ kN}$ | $540\text{ kN}$ |
-| Service Deceleration ($b_s$) | $0.35\text{ m/s}^2$ | $0.35\text{ m/s}^2$ | $0.30\text{ m/s}^2$ |
-| Emergency Deceleration ($b_e$) | $0.60\text{ m/s}^2$ | $0.60\text{ m/s}^2$ | $0.55\text{ m/s}^2$ |
-| Brake Pipe Delay ($\tau_r$) | $8.0\text{ seconds}$ | $8.0\text{ seconds}$ | $8.0\text{ seconds}$ |
+| Model power cap ($P_{\text{rated}}$) | $4,500\text{ kW}$ | $9,000\text{ kW}$ | $3,094.65\text{ kW}$ (input upper bound) |
+| Starting Tractive Effort ($F_{\text{max}}$) | $460\text{ kN}$ | $706\text{ kN}$ | $540\text{ kN}$ |
+| Full-service deceleration (proxy) | 0.30016 m/s^2 | 0.30016 m/s^2 | 0.30016 m/s^2 |
+| Emergency deceleration (fitted) | 0.30016 m/s^2 | 0.30016 m/s^2 | 0.30016 m/s^2 |
+| Effective response delay | 13.296 s | 13.296 s | 13.296 s |
+
+The ratings in `Module4/params.py` use the following reference conditions.
+
+- **WAG-9** uses the standard WAG9 column's minimum continuous power at rail and dry-rail starting effort. CLW describes the class in horsepower. [RDSO/2008/EL/SPEC/0071, draft revision 6, p. 17](https://rdso.indianrailways.gov.in/uploads/files/Final%20Draft4_%20Comments%20included_Rev-6%20of%20RDSO%20specification%20No%2071_03-10-23.pdf#page=17) and [CLW history](https://clw.indianrailways.gov.in/ministry/about-us)
+- **WAG-12B** uses the twin unit with a 22.5 tonne axle load. The 25 tonne configuration has a different starting effort. [RDSO Annual Report 2020-21, WAG12B table](https://rdso.indianrailways.gov.in/uploads/files/RDSO%20AR%20%20Final%20for%20print%20and%20Website.pdf#page=26)
+- **WDG-4D** uses the specified maximum tractive effort and 4,150 mechanical hp input to traction, converted at 745.699872 W/hp. Using this input as the power cap omits downstream losses and can overestimate power at rail. The engine rating is 4,500 hp under AAR conditions. [RDSO MP-MISC-312, main particulars](https://rdso.indianrailways.gov.in/works/uploads/File/WDG4D%204500%20HP%20%28MP-MISC-312%29%20JAN-2016%20.pdf#page=13)
+
+#### Reference rake braking
+
+- [South Central Railway air brake training](https://scr.indianrailways.gov.in/cris/uploads/files/1411309887473-QB%2051-75.pdf#page=9) gives a propagation speed of 260-280 m/s. At the midpoint of 270 m/s, the pressure signal takes 2.593 s to travel the assumed 700 m. The calibration uses this fixed formation even if the separation calculation uses a different clearance length.
+- [RDSO wagon maintenance manual, chapter 7, form 720-C](https://rdso.indianrailways.gov.in/uploads/CH-7.pdf#page=83) gives 18-30 s to reach 3.6 kg/cm^2 on a loaded wagon for both full service and emergency, with the same maximum pressure. Assuming evenly distributed braking and a linear build-up over 24 s, the equivalent delay is (2.593 + 24) / 2 = 13.296 s. This approximation replaces the gradual increase in force with a delay followed by constant deceleration.
+- [RDSO TRI-NETRA guidance](https://rdso.indianrailways.gov.in/works/uploads/File/Final-Tri-Netra%20Reasoned%20Document_with%20RDSO-Remarks-30-Nov-18.pdf#page=1) gives a level-track emergency stopping distance of 1,000 m for 58 air-braked wagons at 75 km/h. It does not specify load. Solving b = v^2 / (2 (1000 - v t)) with v in m/s and the above delay t gives 0.30016 m/s^2 after build-up. A breakdown uses that delay once. Planned stops assume advance application.
+- Equal cylinder targets motivate using the same developed rate for full service. This is a simulation proxy. Neither rate is independently verified for a loaded formation. [RDSO Kavach Annexure A2](https://rdso.indianrailways.gov.in/uploads/Annexure-A2-Specification%20of%20Kavach%20%28The%20Indian%20Railway%20ATP%29-%20Onboard%20KAVACH%20Configurable%20Parameters%20Amdt-2.pdf#page=16) calls for formation-specific trials. Operational use requires separate validation.
 
 ### 6.8.6 Moving-Block Safety & Conservative V2V Braking Controller (`moving_block.py`, `kpi.py`)
 
-To physically validate Module 3's 3-minute ($180\text{ s}$) Virtual Coupling headway, Module 4 implements a **conservative moving-block following rule**:
-1. **Worst-Case Leader Behavior:** The leader train is assumed to perform an unannounced full emergency stop ($b_l = b_e = 0.60\text{ m/s}^2$).
-2. **Guaranteed Follower Response:** The follower train may only rely on its guaranteed service brake ($b_f = b_s = 0.35\text{ m/s}^2$), after wireless V2V message latency ($\tau_c = 1.0\text{ s}$) and pneumatic brake-pipe propagation latency ($\tau_r = 8.0\text{ s}$).
+Module 4 checks a 180 s convoy headway under the following assumptions.
+
+1. The leader can brake immediately at 0.60 m/s^2 or its modeled emergency rate, whichever is stronger. This stress case preserves the previous separation allowance for a rapidly stopping leader.
+2. The follower uses the full-service estimate after 1 s of communications latency and 13.296 s of pneumatic response.
 3. **Required Instantaneous Gap ($s_{\text{req}}$):**
 
 $$s_{\text{req}}(t) = v_f(t) \cdot (\tau_c + \tau_r) + \frac{v_f(t)^2}{2 b_f} - \frac{v_l(t)^2}{2 b_l} + d_{\text{margin}}$$
 
 Where $d_{\text{margin}} = 50.0\text{ m}$ standstill safety buffer.
 
-#### Mathematical Proof of 3-Minute V2V Physical Safety
-At maximum line freight operating speed ($v = 80\text{ km/h} \approx 22.22\text{ m/s}$):
-- Distance traveled during reaction latency: $22.22 \times (1.0 + 8.0) = 199.98\text{ m}$
-- Follower service braking distance: $\frac{22.22^2}{2 \times 0.35} = 705.47\text{ m}$
-- Leader emergency braking distance: $\frac{22.22^2}{2 \times 0.60} = 411.53\text{ m}$
-- Minimum required physical gap:
-  $$s_{\text{req}} = 199.98 + 705.47 - 411.53 + 50.0 = 543.92\text{ m}$$
-- Adding full rake train length ($L_{\text{rake}} = 700\text{ m}$, 58 wagons): total required space is $1,243.92\text{ m}$.
-- Converting to steady-state time headway:
-  $$\Delta t_{\text{req}} = \frac{1,243.92\text{ m}}{22.22\text{ m/s}} \approx 55.98\text{ seconds}$$
+#### Steady-state example at 80 km/h
 
-**Empirical Conclusion:** Because the conservative physical headway bound is $\approx 56\text{ seconds}$, Module 3's V2V platoon headway of **$180\text{ seconds}$ (3 minutes)** provides a **$3.2\times$ safety margin**, physically proving that autonomous freight platooning is fail-safe under Indian Railways operational physics.
+The follower travels 317.70 m during the response interval and 822.61 m under braking. Subtracting 411.52 m for the leader's stop and adding the 50 m margin gives a required gap of 778.78 m using unrounded values. Including 700 m of train length yields a headway of 66.55 s. The 180 s convoy headway is about 2.7 times that value. This ratio applies only to the modeled scenario.
 
-### 6.8.7 Verification Test Suite Matrix (84/84 Tests Passing)
+### 6.8.7 Verification Test Suite Matrix (106/106 Tests Passing)
 
 Module 4 is guarded by an automated verification test suite spanning property-based hypothesis tests, calibration proofs, numerical physics bounds, spatial telemetry, and FastAPI/WebSocket integration:
 
@@ -1619,12 +1655,14 @@ Module 4 is guarded by an automated verification test suite spanning property-ba
 |---|---|---|---|
 | `test_calibration_module3.py` | 4 | Proves closed-form schedule equivalence ($|\Delta t| \le 10^{-6}\text{ hrs}$) between Module 3 and Module 4 ideal profile. | **4/4 PASSED** |
 | `test_cosim_calibration.py` | 11 | Validates SimPy lock headway enforcement, Mesa agent registration, determinism, and scale calibration across $N \in [1, 50]$. | **11/11 PASSED** |
-| `test_physics.py` | 8 | Verifies Davis resistance integration, tractive power curves, speed limits, and mid-corridor breakdown stall profiles. | **8/8 PASSED** |
-| `test_safety.py` | 27 | Property tests (Hypothesis) for moving-block collision prevention, opposing-track head-on detection, and KPI metrics. | **27/27 PASSED** |
+| `test_physics.py` | 17 | Checks loaded BOXN Davis forces, starting resistance, traction curves, braking distances and speed profiles. | **17/17 PASSED** |
+| `test_wagon_resistance.py` | 6 | Checks tare, loading state, proxy coefficients, force conversion, overrides and legacy formation selection. | **6/6 PASSED** |
+| `test_route_infrastructure.py` | 1 | Checks route consistency between CLI and dashboard. | **1/1 PASSED** |
+| `test_safety.py` | 33 | Property tests (Hypothesis) for moving-block collision prevention, opposing-track head-on detection, and KPI metrics. | **33/33 PASSED** |
 | `test_tier1.py` | 17 | Validates sub-millisecond Section 5 constraint triage, capacity violations, due-date offsets, and convoy flags. | **17/17 PASSED** |
 | `test_yard.py` | 13 | Validates SimPy yard crane slot contention, Poisson and deterministic loading dwells, and turnaround queues. | **13/13 PASSED** |
 | `test_api_telemetry.py` | 4 | Validates `FreightNetworkGeo` corridor interpolation, `dwelling`/`waiting_siding`/`running`/`arrived` + violation telemetry, REST replay, `30s` headway stress, `/execute-co-sim`, and `WS /ws/sim` stream controls. | **4/4 PASSED** |
-| **Total Test Suite** | **84** | **Complete Module 4 Functional, Physical, Safety & Streaming Coverage** | **84/84 PASSED (100%)** |
+| **Total Test Suite** | **106** | **Complete Module 4 Functional, Physical, Safety & Streaming Coverage** | **106/106 PASSED (100%)** |
 
 ### 6.8.8 End-to-End Operational Pipeline Driver (`Module4/run_module4.py`)
 
@@ -1642,7 +1680,7 @@ $ python Module4/run_module4.py
 [Step 3] Running Module 4 Tier 1 Analytical Triage...
   • Tier 1 Completed in: 0.12 ms | Mathematical Feasibility: PASSED.
 [Step 4] Running Module 4 Tier 2 Co-Simulation (SimPy + Mesa)...
-  • Locomotive Model: WAG-9 (4500 kW / 460 kN, Davis resistance)
+  • Locomotive Model: WAG-9 (4500 kW / 460 kN, rake-specific mass and Davis proxies)
   • Yard Simulation: Active (loading slots=2, rate=800 tph, crew dwell=30m)
 [Step 5] Assessing Dynamic Moving-Block Safety & Braking Curves...
   • Safety Verdict: ACCEPT | Hazard Events: 0 | Follower Intervention Delay: 0.00s
@@ -1676,7 +1714,7 @@ To project Module 4's 1D longitudinal simulation onto the real Chennai railway c
 
 6.9 Module 5 Reference Implementation: Graph-RAG Copilot & Two-Gate Systemic Triage Gatekeeper
 
-Source of truth: `Module5/` package (`schemas.py`, `llm_client.py`, `graph_rag.py`, `intent_parser.py`, `gatekeeper.py`, `api.py`, `test_module5.py`). Implemented in Python 3.13 with FastAPI and local Ollama (`phi3:latest` + `nomic-embed-text:latest`); verified with **5/5** passing unit/integration tests and live end-to-end Vite/Module 4 integration.
+Source of truth: `Module5/` package (`schemas.py`, `llm_client.py`, `graph_rag.py`, `intent_parser.py`, `gatekeeper.py`, `api.py`, `test_module5.py`). Implemented in Python 3.13 with FastAPI and local Ollama (`phi3:latest` + `nomic-embed-text:latest`); verified with **7/7** passing unit/integration tests and live end-to-end Vite/Module 4 integration.
 
 ```
 [ Operator Query / Command ]
@@ -1720,7 +1758,7 @@ Source of truth: `Module5/` package (`schemas.py`, `llm_client.py`, `graph_rag.p
 5. **Two-Gate Gatekeeper & FastAPI Service (`Module5/gatekeeper.py`, `Module5/api.py`, Port `8005`):**
    - `POST /api/v1/triage-validation`: Enforces **Gate 1** (`HTTP 422` when `operator_confirmed_intent=False`), blocks unknown train/route IDs with `REJECTED_HALLUCINATION` (preventing fallback to default trains), executes **Gate 2** over HTTP against Module 4 (`SIMULATOR_ENGINE_URL` = `http://127.0.0.1:8004/execute-co-sim`, or `POST /api/v1/sim/run` for perturbation previews, returning `HTTP 503` if Module 4 is unreachable), returns `sim_preview_params`, and persists `AuditEntry` records to `Module5/audit_log.jsonl`.
    - Additional endpoints: `GET /health`, `GET /api/v1/copilot/context`, `GET /api/v1/copilot/audit`, and `POST /api/v1/copilot/chat`.
-   - Verification (`Module5/test_module5.py`): **5/5 PASSED** (`test_readonly_cypher_guard`, `test_graph_rag_retrieval_and_shortest_path`, `test_intent_parser_extracts_and_blocks_hallucinations`, `test_gatekeeper_two_gate_contract_and_endpoints`, `test_gatekeeper_returns_503_when_module4_unreachable`).
+   - Verification (`Module5/test_module5.py`): **7/7 PASSED**, including source-run replay, a non-default dashboard run, missing-verdict rejection, grounding, and the two Gatekeeper checks.
 
 6.10 Frontend Digital Twin & Copilot Dashboard (`frontend/`)
 
@@ -1735,7 +1773,7 @@ Source of truth: `frontend/` (`package.json`, `vite.config.js`, `index.html`, `s
   6. `ScatterplotLayer` (`hazard-rings-layer`): pulsing red rings around active safety/headway violations.
   7. `ScatterplotLayer` (`train-heads-layer`): live train positions colored by state (`running` emerald, `dwelling` amber, `waiting_siding` gold, `arrived` slate, and crimson red on active violations).
 - **Dual Delivery & Interactive Controls (`App.jsx`, `ControlDrawer.jsx`, `PlaybackBar.jsx`):** Supports switching between **WS Stream** (live paced WebSocket frames from `/ws/sim` with StrictMode-safe mount disposal) and **REST Replay** (`POST /api/v1/sim/run` with `requestAnimationFrame` scrubbing), demand window (`30 / 60 / 112` cargos), locomotive selector (`WAG_9`, `WAG_12B`, `WDG_4D`), V2V Moving-Block mitigation toggle, Yard Loading toggle, `Inject Mid-Line Breakdown` (`75m` stall @ km 30), `30s Headway Stress`, speed controls (`30x–300x`), and click-to-jump hazard timeline ticks.
-- **Integrated Safe Copilot Tab (`CopilotDrawer.jsx`, `vite.config.js`):** Routes `/api/v1/copilot`, `/api/v1/triage-validation`, and `/m5-health` via Vite proxy to Module 5 (`127.0.0.1:8005`). Displays Ollama `phi3:latest` / grounded fallback status, Graph-RAG answers with read-only Cypher & retrieved fact citations, editable **Gate 1: Confirm Intent** cards (including a `Test Unconfirmed` HTTP `422` verification button), **Gate 2** verdicts (`APPROVED_FOR_DISPATCH`, `REJECTED_BY_SIMULATOR`, `REJECTED_HALLUCINATION`), and **Preview Result on Deck.gl Map**.
+- **Integrated Safe Copilot Tab (`CopilotDrawer.jsx`, `vite.config.js`):** Routes `/api/v1/copilot`, `/api/v1/triage-validation`, and `/m5-health` via Vite proxy to Module 5 (`127.0.0.1:8005`). Displays Ollama `phi3:latest` / grounded fallback status, Graph-RAG answers with read-only Cypher & retrieved fact citations, editable **Gate 1: Confirm Intent** cards (including a `Test Unconfirmed` HTTP `422` verification button), **Gate 2** verdicts (`APPROVED_FOR_DISPATCH`, `REJECTED_BY_SIMULATOR`, `REJECTED_HALLUCINATION`), and **View audit record** and **Replay evaluated run**.
 
 
 7. Key Systemic Decisions & Trade-Off Matrix
@@ -1745,7 +1783,7 @@ To defend architectural choices during engineering reviews or context evaluation
 | Design challenge | Chosen architecture | Alternative rejected | Justification |
 |---|---|---|---|
 | Railway graph modelling | PostgreSQL + Apache AGE (graph: `freight_network`, single store) | Dual-store Neo4j + Postgres with CDC; SQL recursive JOINs | Removes dual-database synchronisation and the "which store is authoritative" problem while keeping openCypher traversals; the implemented corridor selector and routing API both query `freight_network`. |
-| Dynamic timetabling optimisation | Hybrid Elitist GA + OPT solver (Rev 5, `FreightHeuristicSolverImproved`) | Exact MILP / GAMS as real-time dispatcher | Near-optimal dispatching in $<0.8$ s across all fleet sizes (5 to 50+ trains) with 0.00% optimality gap, versus an exponential scaling wall and 60s hard timeout in exact branch-and-cut solvers. |
+Historical timing measurements do not establish relative quality or speed at comparable quality.
 | Heuristic efficiency & elitism | Individual-level fitness caching & true top-k cloning | Uncached repeated fitness evaluations; mutation of elite members | Caching avoids 2-3x redundant evaluations per individual per generation; true elitism prevents stochastic population fitness regression. |
 | Exact optimization baseline | Exact MILP via PuLP / COIN-OR CBC with GAMS export | Proprietary commercial solvers (Gurobi/CPLEX); no baseline | Fully open-source, executable in CI/CD without commercial licenses; exports standardized GAMS (`freightos_baseline.gms`) for academic comparison. |
 | Track capacity utilization | Autonomous Virtual Coupling (V2V platooning) | Static fixed-block track signaling | V2V communication compresses safe headway from 15 min to 3 min for trains departing within 30 min of each other; coordinates dynamic uncoupling at junctions. |
@@ -1755,7 +1793,7 @@ To defend architectural choices during engineering reviews or context evaluation
 | Local LLM & Graph-RAG orchestration | Lightweight async `httpx` client over Ollama (`phi3:latest` + `nomic-embed-text:latest`) + hybrid AGE/OSM retrieval | Heavy LangChain/LlamaIndex wrapper; dual-store Neo4j CDC | Eliminates framework dependency bloat, runs offline on locally hosted Ollama models, enforces read-only Cypher, and provides deterministic grounded fallback when the LLM is unavailable. |
 | Digital Twin map & telemetry streaming | Standalone Module 4 FastAPI + WebSocket (`Module4/api.py`) + React/Deck.gl/MapLibre (`frontend/`) | Static Matplotlib plots; single REST-only or WS-only transport | Supports both instant `TripsLayer` scrubbing (`POST /api/v1/sim/run`) and live paced WebSocket playback (`WS /ws/sim`) mapped onto real Chennai `freight_network` geometry (`chennai_freight_network.json`). |
 | Un-instrumented legacy fleet telemetry | Pooled model (with an optional commodity embedding + UNK token), Cost-Matrix loss | Mandatory IoT sensors; per-corridor models only | A pooled model scored zero-shot matched corridor-fitted classical models under regime shifts and beat per-corridor LSTMs by about 16% (11.6.3). A withheld whole commodity beat Seasonal Naive in `baseline` (35/40) but not significantly in `hard`, and the embedding added nothing measurable to cold start (11.6.4). |
-| Simulation sandbox | Mesa 3.5.2 (agent-based) + SimPy 4.1.2 (discrete-event) two-tier sandbox (`Module4`) | AnyLogic; pure mathematical equations | Open-source, pure Python, testable in CI/CD. Multi-fidelity triage prunes candidates in $<0.5\text{ ms}$ (Tier 1) before simulating continuous locomotive dynamics and moving-block safety (Tier 2). Fully implemented & verified with **84/84** passing tests. |
+| Simulation sandbox | Mesa 3.5.2 (agent-based) + SimPy 4.1.2 (discrete-event) two-tier sandbox (`Module4`) | AnyLogic; pure mathematical equations | Open-source, pure Python, testable in CI/CD. Multi-fidelity triage prunes candidates in $<0.5\text{ ms}$ (Tier 1) before simulating continuous locomotive dynamics and moving-block safety (Tier 2). Fully implemented & verified with **106/106** passing tests. |
 | **Demand forecasting model** | **Pooled LSTM with calendar covariates (commodity embedding optional), equal-weight ensembled with LightGBM** (decision gate not passed) | Per-corridor single-layer LSTM (previous headline); Prophet alone; TFT; DeepAR-style | Per-corridor LSTMs lost to LightGBM in 38/40 hard-scenario blocks and tied persistence; pooling cut MAE about 20% and tied LightGBM (11.6.3). Ensembles beat LightGBM significantly in both scenarios and beat their neural members in `hard`; Prophet still wins `baseline`, where the generator is its own decomposition, and LightGBM + Prophet is a strong hedge for corridors with history (11.6.4). |
 | Asymmetric-cost handling | Cost-Matrix loss in the pooled network; optional **quantile** shift of LightGBM | Expectile shift; symmetric MSE; validation-recalibrated DeepAR quantiles | Accuracy dominates asymmetry; the quantile shift reduced LightGBM pinball loss 6.5-10% while the expectile shift was unstable on fat-tailed residuals (11.6.3). Validation recalibration did not transfer across blocks (11.6.5). |
 | Probabilistic output to Module 3 | Not adopted (point forecasts) | Gaussian-head "DeepAR-style" predictive distributions | In the hard scenario its mean-forecast row was 14th of 24 by nMAE (shifted rows 18th-23rd) and its nominal 80% intervals covered only 62-77% (11.6.5). |
@@ -1787,6 +1825,8 @@ FreightOS processes three primary dataset tiers:
 * **Forecast Export File:** `Module2/data/forecasted_cargos.json`.
 * **Generator Script:** `Module2/demand_pipeline_version3.py` (`--model {lstm,lightgbm,pooled_emb,ensemble}`).
 * **Operational Bridge:** `Module3/run_module3.py` ingests this JSON payload, computes operational due date offsets (`due_date_offset_hrs`), and dynamically provisions Indian Railways freight rakes (`BCNHL`, `BOXNHL`, `BTPN`).
+
+The generator and optimizer share `Module2/forecast_store.py::FORECAST_FILE`. A clean start generates version 3 cargo rows, writes the export, then has Module 3 read the published file before solving. `Module3/test_forecast_pipeline.py` compares the consumed cargo rows, dates and offsets to that fresh export and confirms a stale alternate file is ignored. This establishes file provenance for the tested run, while forecast accuracy remains subject to the synthetic-data limits in Section 11.
 
 ### 8.4 Module 3 Benchmark & Optimization Artifacts
 * **GAMS Mathematical Model File:** `Module3/data/freightos_baseline.gms` (Exported by `milp_solver.py`).
@@ -1856,13 +1896,13 @@ Integration weeks (31–33) are done together as a full team, regardless of the 
 | Optimization engine MVP (Module 3) | 7–12 | Working Elitist GA + OPT solver (`FreightHeuristicSolverImproved`, Section 6.1) with sub-second execution, Exact MILP baseline (`ExactMILPSolver`, Section 6.2), and Virtual Coupling Planner (`VirtualCouplingPlanner`, Section 6.3) | Fully Implemented & Verified |
 | Predictive analytics (Module 2) | 12–16 | Pooled commodity-embedding + calendar LSTM, LightGBM, and equal-weight ensemble trained on historical IR priors; Cost-Matrix loss; evaluation harness (Section 6.6) run across 40 blocks on real priors; cargo payload export | Fully Implemented & Verified |
 | End of semester 1 review & report | 16–18 | Data pipeline (Module 1) + optimization engine (Module 3) + demand forecaster (Module 2) demonstrated end-to-end via `Module3/run_module3.py`; interim report submission | Completed |
-| Simulation sandbox (Module 4) | 18–23 | SimPy/Mesa co-simulation validating Section 5 constraints, yard handling queues, locomotive dynamics (WAG-9, WAG-12B, WDG-4D), moving-block safety, 3-min V2V platoons, plus geospatial telemetry streaming & FastAPI/WebSocket API (`Module4/api.py`) | Fully Implemented & Verified (**84/84 Tests Passing**) |
-| RAG copilot & gatekeeper (Module 5) | 23–27 | Graph-RAG query engine (`phi3:latest` + `nomic-embed-text:latest` over AGE/OSM topology + Module 2/4 data), anti-hallucination filter, two-gate Gatekeeper (`POST /api/v1/triage-validation` per Section 6.7), and JSONL audit log (`Module5/api.py`) | Fully Implemented & Verified (**5/5 Tests Passing** + Live Ollama/M4 Verified) |
+| Simulation sandbox (Module 4) | 18–23 | SimPy/Mesa co-simulation validating Section 5 constraints, yard handling queues, locomotive dynamics (WAG-9, WAG-12B, WDG-4D), moving-block safety, 3-min V2V platoons, plus geospatial telemetry streaming & FastAPI/WebSocket API (`Module4/api.py`) | Fully Implemented & Verified (**106/106 Tests Passing**) |
+| RAG copilot & gatekeeper (Module 5) | 23–27 | Graph-RAG query engine (`phi3:latest` + `nomic-embed-text:latest` over AGE/OSM topology + Module 2/4 data), anti-hallucination filter, two-gate Gatekeeper (`POST /api/v1/triage-validation` per Section 6.7), and JSONL audit log (`Module5/api.py`) | Fully Implemented & Verified (**7/7 Tests Passing** + Live Ollama/M4 Verified) |
 | Frontend dashboard | 27–31 | React 18 + Vite 6 + Tailwind v4 + Deck.gl 9 + MapLibre GL 5 dashboard visualizing Chennai corridors, `TripsLayer` trails, stations/sidings, red safety violations, and `Safe Copilot` Gatekeeper controls (`frontend/`) | Fully Implemented & Verified (`vite build` + Chrome DevTools Dashboard Verified) |
-| Integration & system testing | 31–33 | Full pipeline wired together across Modules 1–5 (`8004`, `8005`, `5173`, Ollama `11434`): demand forecasting → GA+OPT → SimPy/Mesa streaming → Graph-RAG + Two-Gate Gatekeeper → Deck.gl map preview | **Verified End-to-End** (HTTP/WS Proxy & Pytest Suites Passing; Automated Chrome Pass on Copilot Tab Pending Remote Debugging) |
-| Documentation & viva prep | 33–35 | Final report, architecture defense against Section 7 trade-off matrix, demo rehearsal | Scheduled |
+| Integration & system testing | 31–33 | Full pipeline wired together across Modules 1–5 (`8004`, `8005`, `5173`, Ollama `11434`): demand forecasting → GA+OPT → SimPy/Mesa streaming → Graph-RAG + Two-Gate Gatekeeper → Deck.gl map preview | **Chrome acceptance passed** on 18 December 2026. [One non-default run, two decisions and exact replay](submission/Final-report.md) |
+| Documentation & viva prep | 33–35 | Final report, architecture defense against Section 7 trade-off matrix, demo rehearsal | Report and [defense](submission/Architecture-defense.md) prepared. [Browser rehearsal](submission/Rehearsal.md) passed. |
 
-Final report, architecture defense against Section 7s trade-off matrix, demo rehearsal
+[Recorded acceptance](submission/evidence/acceptance.json) covers source `e4acfea9d340`, approved evaluation `9d3a39255bb2` and rejected replay `0da2f47e83c7`. The browser used deterministic parsing and the offline Chennai snapshot. See the [final PDF](output/pdf/FreightOS-final-report.pdf).
 
 10.4 Risk Notes
 
@@ -2140,7 +2180,7 @@ The lesson is procedural: the sandbox run was a reasonable directional guide on 
 
 *Decision gate for switching `DEFAULT_MODEL` away from `lstm` (proposed in Revision 2, fixed before the full run).* On the full harness with the **real priors and real corridors**, 5 seeds, real Prophet, all of the following in both scenarios: (i) the chosen model is within the Nemenyi CD of the best on nMAE; (ii) it beats LightGBM on asymmetric cost with paired Wilcoxon $p<0.05$; (iii) leave-one-commodity-out beats Seasonal Naive with $p<0.05$ and is no worse than the plain pooled zero-shot model. Ship `pooled_emb` if it is best in both scenarios, otherwise `ensemble`.
 
-**Gate evaluation on the full run (Study 4): NOT PASSED by either candidate.** (Per-corridor networks were not part of the preset run; the legacy `lstm` is already shown dominated in Studies 2-3.)
+**Gate evaluation on the full run (Study 4): NOT PASSED by either candidate.** *(See also Section 11.13 for the 24 December 2026 Option B re-evaluation with `independent` corridor dynamics and quantile-shifted ensembles.)* (Per-corridor networks were not part of the preset run; the legacy `lstm` is already shown dominated in Studies 2-3.)
 
 | Criterion | `pooled_emb` | `ensemble` (LightGBM + pooled_emb) |
 |---|---|---|
@@ -2182,3 +2222,112 @@ Prioritised next steps:
 | Outputs | `results_long.csv`, `summary_by_scenario.csv`, `rank_tests.csv`, `deepar_probabilistic.csv`, `eval_summary.png`, `run_config.json` |
 | Production CLI | `python demand_pipeline_version3.py --model {lstm,lightgbm,pooled_emb,ensemble}` |
 
+
+
+### 11.12 Implementation decisions and submission acceptance (18 December 2026)
+
+This section records the completed work after the earlier roadmap entries. The repository code and the linked tests are the implementation record. Prior milestone counts describe their original dates. The final regression run passed 117 tests across Modules 3?5, including 106 Module 4 tests and seven Module 5 tests. The Vite production build completed.
+
+| Decision and change | Reason and verification |
+|---|---|
+| Bind Copilot validation to the displayed run ID | Module 5 stages a command against the displayed Module 4 context. Module 4 retains the exact plan, settings and scenario by run ID, evaluates a separate run and returns its ID. The non-default run test checks the same cargo list, train order, locomotive, settings and audit link. The browser blocks confirmation when the display changes. |
+| Give each corridor a unique identity and use Module 1 route geometry | Module 3 CLI and Module 4 dashboard build segments from the same route response, including distance and speed sections. The route consistency test compares segment lists and checks the resulting speed profile. A snapshot fallback supplies distances and an explicitly assumed speed when Module 1 is unavailable. |
+| Publish version 3 forecasts at one shared path | `Module2/forecast_store.py` defines the file. The generator exports there and the optimizer reads it. The clean-start test checks newly generated data reached the solver. |
+| Calibrate traction and loaded-rake braking | WAG-9 uses 4,500 kW at rail. WAG-12B uses 9,000 kW. WDG-4D uses a 4,150 mechanical hp traction input bound. The 58-wagon emergency reference, pneumatic transit and cylinder filling time produce the 13.296 s equivalent response and 0.30016 m/s? fitted developed rate in Section 6.8.5. Full service uses a provisional equal-rate proxy. Breakdown simulation applies response once. |
+| Replace the fixed resistance coefficient | Running traction uses the loaded BOXN Davis curve in Section 6.8.5. For BOXNHL and BCNHL the simulator uses verified per-wagon tare and payload, estimates wagon count from template capacity unless specified, and selects loaded BOXN or draft empty BOXNS proxy by allocated load. Telemetry identifies the chosen curve and gross mass. Six wagon tests and the physical tests check force conversion and formation behavior. |
+| Preserve conservative following and fix departure order | The safety envelope retains an immediate 0.60 m/s? leader stop stress assumption. Terminal braking uses the current step's distance. Segment locks consider the next train on the same corridor, even when the global sequence interleaves other corridors. The safety tests cover following, breakdowns and interleaved departures. |
+| Scope Copilot headway experiments to the selected corridor | Browser acceptance found a command affecting unrelated corridors. The scenario now records stressed segments. The simulator and safety monitor apply the proposed interval on those segments, with the target corridor's yard queue bypassed for the stress test. Other segment definitions and train summaries remain unchanged. The dashboard's separate network-wide control still tests the network. |
+| Make decisions and replay inspectable | The dashboard shows source and evaluated IDs, exposes the matching recent audit record, and retrieves the evaluated run by ID. It rejects a replay ID mismatch and disables a stale proposal. Module 4 compresses large responses for clients that request gzip. `FREIGHTOS_AUDIT_PATH` lets the browser test isolate its audit log. |
+
+#### Recorded browser acceptance
+
+Chrome 159 ran the production dashboard with 60 cargos, ten trains, five corridors, WAG-12B, moving block enabled and yard handling disabled. The source run was `e4acfea9d340`. The operator staged two commands for `TRAIN_BOXNHL_004`.
+
+| Command | Gate 1 and Gate 2 result | Audit and evaluated run |
+|---|---|---|
+| Hold for two hours | An unconfirmed submission returned HTTP 422 without an audit entry. After confirmation, Tier 1 and the simulator passed with zero safety violations. | `AUD-2E566495`, `9d3a39255bb2` |
+| Test a ten-second headway | Confirmation passed. Tier 1 and the simulator rejected one departure clearance violation at kilometre zero on the selected corridor. | `AUD-F1EDC919`, `0da2f47e83c7` |
+
+The browser replay requested `GET /api/v1/sim/runs/0da2f47e83c7`. Its complete response matched the stored evaluated payload, including 303 frames and the recorded hazard. The source payload and unrelated corridor trains were unchanged. The offline verifier checks the SHA-256 digest, audit identities and replay contents. Evidence is in [acceptance.json](submission/evidence/acceptance.json), [audit.jsonl](submission/evidence/audit.jsonl), the [offline replay](submission/Replay.html) and four screenshots. The [final report](submission/Final-report.md), [architecture defense](submission/Architecture-defense.md), [rehearsal](submission/Rehearsal.md), [PDF](output/pdf/FreightOS-final-report.pdf) and [submission archive](output/FreightOS-submission.zip) are prepared.
+
+#### Scope and open work
+
+The acceptance run used deterministic Copilot parsing and the offline Chennai OSM snapshot. It demonstrates the identity, confirmation, decision, audit and replay path for one recorded scenario. It does not establish field safety or forecast accuracy. The live run cache holds 16 results in memory, and the audit file lacks production access and retention controls. Operational calibration, real-demand backtesting and durable storage remain open in `yet_to_do.txt`. The package has not been uploaded or emailed externally.
+
+### 11.13 Study 5: Module 2 Hygiene, Independent-Dynamics Cold Start & Option B Gate (24 December 2026)
+
+#### Pipeline and harness changes
+- **`Module2/demand_pipeline_version3.py`:** Fixed legacy `lstm` leakage (`CorridorDemandDataset(..., train_end)` normalises on the training split only; `train_corridor_model()` enforces a 1-horizon purge and guards `best_state is not None` for `epochs == 0`). Replaced global RNG and `today()` with seeded local RNGs and `DEFAULT_ANCHOR_DATE = "2026-01-01"`. Set `train_pooled_forecaster(..., use_emb=False)` as default per D-04b and added `pooled_cal` to `MODEL_CHOICES` (`ensemble` defaults to calendar-only unless `--use-emb`). Added optional `shift="quantile"` (rolling 2/3-quantile residual shift, D-07) to `forecast_lightgbm()`.
+- **`Module2/module2_eval_harness.py` (v6):** Added the `independent` scenario (per-corridor trend drift, seasonal phase/amplitude, weekend multiplier, AR(1) persistence/volatility, heavy-tail toggle, shift rate/size, and disruption frequency/polarity). Added `Ensemble: LightGBM + LSTM pooled+cal`, 3-way Prophet ensembles, and rolling 2/3-quantile shifting on ensembles. Deduplicated `EMB_LOCO_NAME` when it coincides with `EMB_LOCC_NAME`.
+- **`Module2/tests/test_module2.py`:** Added 10 unit tests covering determinism, `latest_window()` freshness, train-only scaling/purge, `use_emb=False`, LightGBM quantile shift, atomic JSON export, `independent` heterogeneity, no-look-ahead shifting, and ensemble construction. With `Module3/test_forecast_pipeline.py`: **11/11 passed**.
+
+#### Pre-registered Option B run and caveats
+Command executed (exit 0, 3,843 s, `Module2/module2_option_b_out/`):
+
+```text
+python -u -W ignore::UserWarning Module2/module2_eval_harness.py
+  --scenarios baseline hard independent --n-seeds 5
+  --no-per-corridor-nn --pooled pooled --emb all --emb-ablate
+  --skip-prophet --plots --out-dir Module2/module2_option_b_out
+```
+
+- **Corridors:** 4 offline `FALLBACK_CORRIDORS` (1 corridor each for Container Service, Coal, Cement, Foodgrains; PostgreSQL/AGE unavailable), yielding $n=20$ blocks (5 seeds $\times$ 4 corridors) per scenario.
+- **Prophet:** Skipped (`--skip-prophet`) because `cmdstanpy` hit `OSError: [WinError 623]` inside the sandbox. Option B already excludes single-corridor-only models from criterion (i).
+- **Pre-registered Option B rules:** (i) candidate within Nemenyi CD (`2.687` for $k=9, n=20$) of best non-Prophet model on `mae` in `hard` and `independent` (`baseline` reported separately); (ii) beats `LightGBM (rolling refit)` on `asym_cost` with paired Wilcoxon $p<0.05$; (iii) cold-start (`LOCC`) evaluated separately on pooled neural models beats `Seasonal Naive (lag=7)` with $p<0.05$ and is no worse than plain zero-shot pooling.
+
+#### Key results (mean over 20 blocks/scenario)
+
+| Model | `baseline` nMAE / asym_cost | `hard` nMAE / asym_cost | `independent` nMAE / asym_cost |
+|---|---:|---:|---:|
+| `LightGBM (rolling refit)` | 0.0954 / 0.0478 | 0.1521 / 0.0932 | 0.2074 / 0.1694 |
+| `LSTM pooled+cal (no emb)` | 0.0944 / 0.0446 | 0.1693 / 0.1090 | 0.2592 / 0.2047 |
+| `LSTM pooled+emb+cal` | 0.0917 / 0.0454 | 0.1774 / 0.1182 | 0.2703 / 0.2138 |
+| `Ensemble: LightGBM + LSTM pooled+cal` | 0.0911 / 0.0447 | 0.1521 / 0.0924 | 0.2179 / 0.1634 |
+| `Ensemble: LightGBM + LSTM pooled+emb+cal` | 0.0905 / 0.0453 | 0.1555 / 0.0959 | 0.2239 / 0.1668 |
+| `Ensemble: LightGBM + LSTM pooled+cal +quantile shift` | 0.1034 / 0.0441 | **0.1477 / 0.0810** | **0.2023 / 0.1437** |
+| `Ensemble: LightGBM + LSTM pooled+emb+cal +quantile shift` | 0.1011 / 0.0435 | **0.1478 / 0.0806** | **0.2012 / 0.1452** |
+| `LSTM zero-shot (LOCC, plain)` | 0.1065 / 0.0509 | 0.1895 / 0.1236 | 0.2787 / 0.2265 |
+| `LSTM+emb+cal zero-shot (LOCC)` | 0.1006 / 0.0488 | 0.1830 / 0.1203 | 0.2934 / 0.2565 |
+| `Seasonal Naive (lag=7)` | 0.1253 / 0.0743 | 0.1673 / 0.1315 | 0.2275 / 0.2189 |
+
+#### Option B decision-gate evaluation: **NOT PASSED**
+
+| Criterion | Unshifted `Ens(LGB + pooled+cal)` | Shifted `Ens(LGB + pooled+cal +q)` | Shifted `Ens(LGB + pooled+emb+cal +q)` |
+|---|---|---|---|
+| (i) within CD (`2.687`) on `mae`, `hard` / `independent` | **Yes** (rank 2.90 / 3.50) | **Yes** (rank 5.15 / 4.25) | **Yes** (rank 5.30 / 4.30) |
+| (i) `baseline` (informational, non-Prophet) | Yes (rank 3.10) | No (rank 8.55; intentional upward bias) | No (rank 7.70; intentional upward bias) |
+| (ii) beats LightGBM `asym_cost` ($p<0.05$), `baseline` | **Yes** (19/20, $p=5.7\times10^{-6}$) | **Yes** (19/20, $p=1.0\times10^{-4}$) | **Yes** (18/20, $p=1.7\times10^{-4}$) |
+| (ii) beats LightGBM `asym_cost` ($p<0.05$), `hard` | No (13/20, $p=0.143$) | **Yes** (16/20, $p=0.0023$) | **Yes** (16/20, $p=0.0017$) |
+| (ii) beats LightGBM `asym_cost` ($p<0.05$), `independent` | No (14/20, $p=0.143$) | **Yes** (14/20, $p=0.0172$) | **Yes** (13/20, $p=0.0153$) |
+| (iii) `LOCC` beats `Seasonal Naive` (`nMAE`, $p<0.05$) | `baseline`: **Yes** (19/20, $p=5.7\times10^{-6}$); `hard`: **No** (13/20, $p=0.571$); `independent`: **No** (10/20, $p=0.701$) | *(same pooled check)* | *(same pooled check)* |
+
+**Decisions recorded:**
+1. **Overall Option B gate is NOT PASSED** because cold-start (`LOCC`) fails to beat Seasonal Naive under both `hard` and `independent` corridor dynamics (confirming Threat to Validity #2 in Section 11.9).
+2. **`DEFAULT_MODEL` update (24 December 2026):** Immediately following the Study 5 review, the project owner explicitly promoted **`DEFAULT_MODEL = "ensemble"`** with `use_emb=False` and ensemble-level **`DEFAULT_SHIFT = "quantile"`** (`Ensemble: LightGBM + LSTM pooled+cal +quantile shift`) in `Module2/demand_pipeline_version3.py`, adding `PooledForecaster.forecast_at_origins()` and `_compute_ensemble_quantile_shifts()` so production matches the Study 5 winner. The formal Option B gate verdict remains recorded as **NOT PASSED** due to cold-start criterion (iii); use `Seasonal Naive (lag=7)` as the operational fallback for zero-history corridors until 60–90 days of history accumulate.
+3. Remaining limitation: re-run on live 8-corridor topology with Prophet outside the sandbox if comparing 3-way Prophet ensembles; real corridor demand/pre-booking backtesting (`yet_to_do.txt` item 2.1) remains the binding evidence gap.
+
+### 11.14 Cold-Start Upgrade on Live Chennai AGE Corridors & Production Fallback (24 December 2026)
+
+Using the live PostgreSQL + Apache AGE `freight_network` graph (`11,817` stations, `72` named stations), `Module2/export_age_corridors.py` exported the top **12 gravity-ranked Chennai corridors** spanning 7 commodities (6 Coal, 2 Others, 5 singletons) to `Module2/cold_start_revin_out/age_corridors.json`.
+
+`Module2/cold_start_revin_benchmark.py` evaluated whole-commodity zero-shot cold start (`LOCC`, 2 seeds $\times$ 12 corridors = **24 blocks/scenario**, 15 epochs, `patience=4`, `batch_size=128`, synthetic series calibrated to IR macro priors):
+
+| Scenario | Model | `nMAE` | `asym_cost` | `npinball_q67` | Under-Rate |
+|---|---|---:|---:|---:|---:|
+| `baseline` | `Old LOCC (static norm, CostMatrix)` | **0.0976** | **0.0329** | **0.0459** | 0.434 |
+| `baseline` | `RevIN + SN-Res + Pinball + Hedge` | 0.1199 | 0.0534 | 0.0557 | 0.435 |
+| `baseline` | `Seasonal Naive (lag=7)` | 0.1215 | 0.0582 | 0.0617 | 0.530 |
+| `hard` | `Old LOCC (static norm, CostMatrix)` | **0.1577** | **0.0917** | 0.0749 | 0.418 |
+| `hard` | `RevIN + SN-Res + Pinball` | 0.1742 | 0.1083 | **0.0747** | **0.320** |
+| `hard` | `RevIN + SN-Res + Pinball + Hedge` | 0.1663 | 0.1131 | 0.0779 | 0.419 |
+| `hard` | `Seasonal Naive (lag=7)` | 0.1735 | 0.1357 | 0.0890 | 0.532 |
+| `independent` | `Old LOCC (static norm, CostMatrix)` | 0.2735 | 0.2188 | 0.1186 | 0.343 |
+| `independent` | `RevIN + SN-Res + Pinball` | 0.2444 | **0.2028** | **0.1059** | **0.315** |
+| `independent` | **`RevIN + SN-Res + Pinball + Hedge`** | **0.2313** | 0.2070 | 0.1073 | 0.390 |
+| `independent` | `Seasonal Naive (lag=7)` | 0.2353 | 0.2380 | 0.1177 | 0.490 |
+
+**Key findings & integration:**
+- Scaling from 4 fallback corridors to **12 real `freight_network` corridors** restored `Old LOCC` transfer on `hard` (`17/24` wins vs `Seasonal Naive`, $p=0.0138$), confirming 4 corridors starved transfer.
+- Under `independent` heterogeneous dynamics, `Old LOCC` broke down (`nMAE 0.2735`, worse than `Seasonal Naive`), while **`RevIN + SN-Res + Pinball + Hedge`** beat `Seasonal Naive` **`24/24` on `npinball_q67`** ($p=1.19\times10^{-7}$) in **all three scenarios** and on **`nMAE`** in `baseline` (`17/24, p=0.0011`), `hard` (`21/24, p=2.0\times10^{-5}`), and numerically in `independent` (`15/24, p=0.136`). Day-0 numeric priors added no measurable edge.
+- **Production wiring:** `Module2/demand_pipeline_version3.py` now includes `RevINResidualLSTM`, `RevINColdStartForecaster`, `train_revin_cold_start()`, and `"cold_start"` in `MODEL_CHOICES`. Inside `forecast_corridors()`, any corridor with fewer than `COLD_START_MIN_DAYS = 90` days automatically routes to the **RevIN + SN-Res + Pinball + Hedge** fallback (or `Seasonal Naive (lag=7)` if `< 30` days or no established corridors exist), leaving `DEFAULT_MODEL = "ensemble"` (`Ens: LGB + cal + q`) active for established corridors.
+- Artifact & chart: `Module2/cold_start_revin_out/cold_start_revin_comparison.png`.

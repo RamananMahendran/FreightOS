@@ -1,0 +1,1074 @@
+{
+  "services": [
+    {
+      "train_id": "40952",
+      "origin": "WJ",
+      "destination": "PALR",
+      "depart_hrs": 5.5,
+      "arrive_hrs": 5.666666666666667,
+      "weekdays": [
+        6
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/WJ/PALR",
+      "source_file": "wj_palr.html",
+      "source_sha256": "5e8664739a13d55f3dbae46a4a666a334adf35339e98738402587c304202f242",
+      "source_departure": "05:30",
+      "source_arrival": "05:40"
+    },
+    {
+      "train_id": "40902",
+      "origin": "WJ",
+      "destination": "PALR",
+      "depart_hrs": 5.55,
+      "arrive_hrs": 5.716666666666667,
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/WJ/PALR",
+      "source_file": "wj_palr.html",
+      "source_sha256": "5e8664739a13d55f3dbae46a4a666a334adf35339e98738402587c304202f242",
+      "source_departure": "05:33",
+      "source_arrival": "05:43"
+    },
+    {
+      "train_id": "40702",
+      "origin": "WJ",
+      "destination": "PALR",
+      "depart_hrs": 6.366666666666666,
+      "arrive_hrs": 6.533333333333333,
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/WJ/PALR",
+      "source_file": "wj_palr.html",
+      "source_sha256": "5e8664739a13d55f3dbae46a4a666a334adf35339e98738402587c304202f242",
+      "source_departure": "06:22",
+      "source_arrival": "06:32"
+    },
+    {
+      "train_id": "40752",
+      "origin": "WJ",
+      "destination": "PALR",
+      "depart_hrs": 6.416666666666667,
+      "arrive_hrs": 6.583333333333333,
+      "weekdays": [
+        6
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/WJ/PALR",
+      "source_file": "wj_palr.html",
+      "source_sha256": "5e8664739a13d55f3dbae46a4a666a334adf35339e98738402587c304202f242",
+      "source_departure": "06:25",
+      "source_arrival": "06:35"
+    },
+    {
+      "train_id": "44001",
+      "origin": "WJ",
+      "destination": "PALR",
+      "depart_hrs": 6.716666666666667,
+      "arrive_hrs": 6.883333333333333,
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/WJ/PALR",
+      "source_file": "wj_palr.html",
+      "source_sha256": "5e8664739a13d55f3dbae46a4a666a334adf35339e98738402587c304202f242",
+      "source_departure": "06:43",
+      "source_arrival": "06:53"
+    },
+    {
+      "train_id": "40852",
+      "origin": "WJ",
+      "destination": "PALR",
+      "depart_hrs": 7.466666666666667,
+      "arrive_hrs": 7.633333333333333,
+      "weekdays": [
+        6
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/WJ/PALR",
+      "source_file": "wj_palr.html",
+      "source_sha256": "5e8664739a13d55f3dbae46a4a666a334adf35339e98738402587c304202f242",
+      "source_departure": "07:28",
+      "source_arrival": "07:38"
+    },
+    {
+      "train_id": "40802",
+      "origin": "WJ",
+      "destination": "PALR",
+      "depart_hrs": 7.5,
+      "arrive_hrs": 7.666666666666667,
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/WJ/PALR",
+      "source_file": "wj_palr.html",
+      "source_sha256": "5e8664739a13d55f3dbae46a4a666a334adf35339e98738402587c304202f242",
+      "source_departure": "07:30",
+      "source_arrival": "07:40"
+    },
+    {
+      "train_id": "40904",
+      "origin": "WJ",
+      "destination": "PALR",
+      "depart_hrs": 8.5,
+      "arrive_hrs": 8.65,
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/WJ/PALR",
+      "source_file": "wj_palr.html",
+      "source_sha256": "5e8664739a13d55f3dbae46a4a666a334adf35339e98738402587c304202f242",
+      "source_departure": "08:30",
+      "source_arrival": "08:39"
+    },
+    {
+      "train_id": "40954",
+      "origin": "WJ",
+      "destination": "PALR",
+      "depart_hrs": 8.5,
+      "arrive_hrs": 8.666666666666666,
+      "weekdays": [
+        6
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/WJ/PALR",
+      "source_file": "wj_palr.html",
+      "source_sha256": "5e8664739a13d55f3dbae46a4a666a334adf35339e98738402587c304202f242",
+      "source_departure": "08:30",
+      "source_arrival": "08:40"
+    },
+    {
+      "train_id": "16111",
+      "origin": "WJ",
+      "destination": "PALR",
+      "depart_hrs": 8.7,
+      "arrive_hrs": 8.883333333333333,
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/WJ/PALR",
+      "source_file": "wj_palr.html",
+      "source_sha256": "5e8664739a13d55f3dbae46a4a666a334adf35339e98738402587c304202f242",
+      "source_departure": "08:42",
+      "source_arrival": "08:53"
+    },
+    {
+      "train_id": "40704",
+      "origin": "WJ",
+      "destination": "PALR",
+      "depart_hrs": 9.75,
+      "arrive_hrs": 9.916666666666666,
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/WJ/PALR",
+      "source_file": "wj_palr.html",
+      "source_sha256": "5e8664739a13d55f3dbae46a4a666a334adf35339e98738402587c304202f242",
+      "source_departure": "09:45",
+      "source_arrival": "09:55"
+    },
+    {
+      "train_id": "40754",
+      "origin": "WJ",
+      "destination": "PALR",
+      "depart_hrs": 9.75,
+      "arrive_hrs": 9.916666666666666,
+      "weekdays": [
+        6
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/WJ/PALR",
+      "source_file": "wj_palr.html",
+      "source_sha256": "5e8664739a13d55f3dbae46a4a666a334adf35339e98738402587c304202f242",
+      "source_departure": "09:45",
+      "source_arrival": "09:55"
+    },
+    {
+      "train_id": "40804",
+      "origin": "WJ",
+      "destination": "PALR",
+      "depart_hrs": 11.583333333333334,
+      "arrive_hrs": 11.75,
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/WJ/PALR",
+      "source_file": "wj_palr.html",
+      "source_sha256": "5e8664739a13d55f3dbae46a4a666a334adf35339e98738402587c304202f242",
+      "source_departure": "11:35",
+      "source_arrival": "11:45"
+    },
+    {
+      "train_id": "40854",
+      "origin": "WJ",
+      "destination": "PALR",
+      "depart_hrs": 11.583333333333334,
+      "arrive_hrs": 11.75,
+      "weekdays": [
+        6
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/WJ/PALR",
+      "source_file": "wj_palr.html",
+      "source_sha256": "5e8664739a13d55f3dbae46a4a666a334adf35339e98738402587c304202f242",
+      "source_departure": "11:35",
+      "source_arrival": "11:45"
+    },
+    {
+      "train_id": "40956",
+      "origin": "WJ",
+      "destination": "PALR",
+      "depart_hrs": 18.166666666666668,
+      "arrive_hrs": 18.333333333333332,
+      "weekdays": [
+        6
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/WJ/PALR",
+      "source_file": "wj_palr.html",
+      "source_sha256": "5e8664739a13d55f3dbae46a4a666a334adf35339e98738402587c304202f242",
+      "source_departure": "18:10",
+      "source_arrival": "18:20"
+    },
+    {
+      "train_id": "40906",
+      "origin": "WJ",
+      "destination": "PALR",
+      "depart_hrs": 18.266666666666666,
+      "arrive_hrs": 18.433333333333334,
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/WJ/PALR",
+      "source_file": "wj_palr.html",
+      "source_sha256": "5e8664739a13d55f3dbae46a4a666a334adf35339e98738402587c304202f242",
+      "source_departure": "18:16",
+      "source_arrival": "18:26"
+    },
+    {
+      "train_id": "44003",
+      "origin": "WJ",
+      "destination": "PALR",
+      "depart_hrs": 19.5,
+      "arrive_hrs": 19.666666666666668,
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/WJ/PALR",
+      "source_file": "wj_palr.html",
+      "source_sha256": "5e8664739a13d55f3dbae46a4a666a334adf35339e98738402587c304202f242",
+      "source_departure": "19:30",
+      "source_arrival": "19:40"
+    },
+    {
+      "train_id": "40806",
+      "origin": "WJ",
+      "destination": "PALR",
+      "depart_hrs": 20.666666666666668,
+      "arrive_hrs": 20.833333333333332,
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/WJ/PALR",
+      "source_file": "wj_palr.html",
+      "source_sha256": "5e8664739a13d55f3dbae46a4a666a334adf35339e98738402587c304202f242",
+      "source_departure": "20:40",
+      "source_arrival": "20:50"
+    },
+    {
+      "train_id": "40856",
+      "origin": "WJ",
+      "destination": "PALR",
+      "depart_hrs": 20.666666666666668,
+      "arrive_hrs": 20.833333333333332,
+      "weekdays": [
+        6
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/WJ/PALR",
+      "source_file": "wj_palr.html",
+      "source_sha256": "5e8664739a13d55f3dbae46a4a666a334adf35339e98738402587c304202f242",
+      "source_departure": "20:40",
+      "source_arrival": "20:50"
+    },
+    {
+      "train_id": "40701",
+      "origin": "PALR",
+      "destination": "WJ",
+      "depart_hrs": 7.566666666666666,
+      "arrive_hrs": 7.716666666666667,
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/PALR/WJ",
+      "source_file": "palr_wj.html",
+      "source_sha256": "b3c8f516d96b90d7f7a926536d8aaa702887dca0739557a26e0ea2c8b2a916ae",
+      "source_departure": "07:34",
+      "source_arrival": "07:43"
+    },
+    {
+      "train_id": "40751",
+      "origin": "PALR",
+      "destination": "WJ",
+      "depart_hrs": 7.616666666666667,
+      "arrive_hrs": 7.766666666666667,
+      "weekdays": [
+        6
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/PALR/WJ",
+      "source_file": "palr_wj.html",
+      "source_sha256": "b3c8f516d96b90d7f7a926536d8aaa702887dca0739557a26e0ea2c8b2a916ae",
+      "source_departure": "07:37",
+      "source_arrival": "07:46"
+    },
+    {
+      "train_id": "44002",
+      "origin": "PALR",
+      "destination": "WJ",
+      "depart_hrs": 8.866666666666667,
+      "arrive_hrs": 9.066666666666666,
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/PALR/WJ",
+      "source_file": "palr_wj.html",
+      "source_sha256": "b3c8f516d96b90d7f7a926536d8aaa702887dca0739557a26e0ea2c8b2a916ae",
+      "source_departure": "08:52",
+      "source_arrival": "09:04"
+    },
+    {
+      "train_id": "40801",
+      "origin": "PALR",
+      "destination": "WJ",
+      "depart_hrs": 9.616666666666667,
+      "arrive_hrs": 9.766666666666667,
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/PALR/WJ",
+      "source_file": "palr_wj.html",
+      "source_sha256": "b3c8f516d96b90d7f7a926536d8aaa702887dca0739557a26e0ea2c8b2a916ae",
+      "source_departure": "09:37",
+      "source_arrival": "09:46"
+    },
+    {
+      "train_id": "40851",
+      "origin": "PALR",
+      "destination": "WJ",
+      "depart_hrs": 9.7,
+      "arrive_hrs": 9.85,
+      "weekdays": [
+        6
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/PALR/WJ",
+      "source_file": "palr_wj.html",
+      "source_sha256": "b3c8f516d96b90d7f7a926536d8aaa702887dca0739557a26e0ea2c8b2a916ae",
+      "source_departure": "09:42",
+      "source_arrival": "09:51"
+    },
+    {
+      "train_id": "40901",
+      "origin": "PALR",
+      "destination": "WJ",
+      "depart_hrs": 15.283333333333333,
+      "arrive_hrs": 15.433333333333334,
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/PALR/WJ",
+      "source_file": "palr_wj.html",
+      "source_sha256": "b3c8f516d96b90d7f7a926536d8aaa702887dca0739557a26e0ea2c8b2a916ae",
+      "source_departure": "15:17",
+      "source_arrival": "15:26"
+    },
+    {
+      "train_id": "40951",
+      "origin": "PALR",
+      "destination": "WJ",
+      "depart_hrs": 15.283333333333333,
+      "arrive_hrs": 15.433333333333334,
+      "weekdays": [
+        6
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/PALR/WJ",
+      "source_file": "palr_wj.html",
+      "source_sha256": "b3c8f516d96b90d7f7a926536d8aaa702887dca0739557a26e0ea2c8b2a916ae",
+      "source_departure": "15:17",
+      "source_arrival": "15:26"
+    },
+    {
+      "train_id": "40803",
+      "origin": "PALR",
+      "destination": "WJ",
+      "depart_hrs": 17.283333333333335,
+      "arrive_hrs": 17.433333333333334,
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/PALR/WJ",
+      "source_file": "palr_wj.html",
+      "source_sha256": "b3c8f516d96b90d7f7a926536d8aaa702887dca0739557a26e0ea2c8b2a916ae",
+      "source_departure": "17:17",
+      "source_arrival": "17:26"
+    },
+    {
+      "train_id": "40853",
+      "origin": "PALR",
+      "destination": "WJ",
+      "depart_hrs": 17.283333333333335,
+      "arrive_hrs": 17.433333333333334,
+      "weekdays": [
+        6
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/PALR/WJ",
+      "source_file": "palr_wj.html",
+      "source_sha256": "b3c8f516d96b90d7f7a926536d8aaa702887dca0739557a26e0ea2c8b2a916ae",
+      "source_departure": "17:17",
+      "source_arrival": "17:26"
+    },
+    {
+      "train_id": "16112",
+      "origin": "PALR",
+      "destination": "WJ",
+      "depart_hrs": 18.3,
+      "arrive_hrs": 18.483333333333334,
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/PALR/WJ",
+      "source_file": "palr_wj.html",
+      "source_sha256": "b3c8f516d96b90d7f7a926536d8aaa702887dca0739557a26e0ea2c8b2a916ae",
+      "source_departure": "18:18",
+      "source_arrival": "18:29"
+    },
+    {
+      "train_id": "40903",
+      "origin": "PALR",
+      "destination": "WJ",
+      "depart_hrs": 19.833333333333332,
+      "arrive_hrs": 19.983333333333334,
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/PALR/WJ",
+      "source_file": "palr_wj.html",
+      "source_sha256": "b3c8f516d96b90d7f7a926536d8aaa702887dca0739557a26e0ea2c8b2a916ae",
+      "source_departure": "19:50",
+      "source_arrival": "19:59"
+    },
+    {
+      "train_id": "40953",
+      "origin": "PALR",
+      "destination": "WJ",
+      "depart_hrs": 20.2,
+      "arrive_hrs": 20.35,
+      "weekdays": [
+        6
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/PALR/WJ",
+      "source_file": "palr_wj.html",
+      "source_sha256": "b3c8f516d96b90d7f7a926536d8aaa702887dca0739557a26e0ea2c8b2a916ae",
+      "source_departure": "20:12",
+      "source_arrival": "20:21"
+    },
+    {
+      "train_id": "44004",
+      "origin": "PALR",
+      "destination": "WJ",
+      "depart_hrs": 20.833333333333332,
+      "arrive_hrs": 20.983333333333334,
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/PALR/WJ",
+      "source_file": "palr_wj.html",
+      "source_sha256": "b3c8f516d96b90d7f7a926536d8aaa702887dca0739557a26e0ea2c8b2a916ae",
+      "source_departure": "20:50",
+      "source_arrival": "20:59"
+    },
+    {
+      "train_id": "40905",
+      "origin": "PALR",
+      "destination": "WJ",
+      "depart_hrs": 21.116666666666667,
+      "arrive_hrs": 21.266666666666666,
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/PALR/WJ",
+      "source_file": "palr_wj.html",
+      "source_sha256": "b3c8f516d96b90d7f7a926536d8aaa702887dca0739557a26e0ea2c8b2a916ae",
+      "source_departure": "21:07",
+      "source_arrival": "21:16"
+    },
+    {
+      "train_id": "40955",
+      "origin": "PALR",
+      "destination": "WJ",
+      "depart_hrs": 21.116666666666667,
+      "arrive_hrs": 21.266666666666666,
+      "weekdays": [
+        6
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/PALR/WJ",
+      "source_file": "palr_wj.html",
+      "source_sha256": "b3c8f516d96b90d7f7a926536d8aaa702887dca0739557a26e0ea2c8b2a916ae",
+      "source_departure": "21:07",
+      "source_arrival": "21:16"
+    },
+    {
+      "train_id": "40703",
+      "origin": "PALR",
+      "destination": "WJ",
+      "depart_hrs": 21.616666666666667,
+      "arrive_hrs": 21.766666666666666,
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/PALR/WJ",
+      "source_file": "palr_wj.html",
+      "source_sha256": "b3c8f516d96b90d7f7a926536d8aaa702887dca0739557a26e0ea2c8b2a916ae",
+      "source_departure": "21:37",
+      "source_arrival": "21:46"
+    },
+    {
+      "train_id": "40753",
+      "origin": "PALR",
+      "destination": "WJ",
+      "depart_hrs": 21.616666666666667,
+      "arrive_hrs": 21.766666666666666,
+      "weekdays": [
+        6
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/PALR/WJ",
+      "source_file": "palr_wj.html",
+      "source_sha256": "b3c8f516d96b90d7f7a926536d8aaa702887dca0739557a26e0ea2c8b2a916ae",
+      "source_departure": "21:37",
+      "source_arrival": "21:46"
+    },
+    {
+      "train_id": "40805",
+      "origin": "PALR",
+      "destination": "WJ",
+      "depart_hrs": 22.116666666666667,
+      "arrive_hrs": 22.266666666666666,
+      "weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/PALR/WJ",
+      "source_file": "palr_wj.html",
+      "source_sha256": "b3c8f516d96b90d7f7a926536d8aaa702887dca0739557a26e0ea2c8b2a916ae",
+      "source_departure": "22:07",
+      "source_arrival": "22:16"
+    },
+    {
+      "train_id": "40855",
+      "origin": "PALR",
+      "destination": "WJ",
+      "depart_hrs": 22.2,
+      "arrive_hrs": 22.35,
+      "weekdays": [
+        6
+      ],
+      "timing_basis": "published_endpoint_times",
+      "source_url": "https://disha.rpunia.com/route/PALR/WJ",
+      "source_file": "palr_wj.html",
+      "source_sha256": "b3c8f516d96b90d7f7a926536d8aaa702887dca0739557a26e0ea2c8b2a916ae",
+      "source_departure": "22:12",
+      "source_arrival": "22:21"
+    }
+  ],
+  "nonstop_envelopes": [
+    {
+      "train_id": "16351",
+      "origin": "WJ",
+      "destination": "PALR",
+      "depart_hrs": 18.58333333333333,
+      "arrive_hrs": 19.5,
+      "weekdays": [
+        1,
+        5
+      ],
+      "origin_weekdays": [
+        0,
+        4
+      ],
+      "passage_day_offset": 1,
+      "timing_basis": "conservative_bracketing_stop_envelope",
+      "source_url": "https://erail.in/train-enquiry/16351",
+      "bounding_stops": [
+        "Kanchipuram",
+        "Chengalpattu Jn"
+      ],
+      "source_file": "train_16351.html",
+      "source_sha256": "eeb3ff091e6cf64e186cb39a366a8e288d53360b690c7e7733e0f387f683edea"
+    },
+    {
+      "train_id": "16352",
+      "origin": "PALR",
+      "destination": "WJ",
+      "depart_hrs": 18.5,
+      "arrive_hrs": 19.216666666666665,
+      "weekdays": [
+        3,
+        6
+      ],
+      "origin_weekdays": [
+        3,
+        6
+      ],
+      "passage_day_offset": 0,
+      "timing_basis": "conservative_bracketing_stop_envelope",
+      "source_url": "https://erail.in/train-enquiry/16352",
+      "bounding_stops": [
+        "Chengalpattu Jn",
+        "Kanchipuram"
+      ],
+      "source_file": "train_16352.html",
+      "source_sha256": "ca53e0c02f9a98ef1cb19421a75fbfeb2b62b8af0bb7f165486c13cae040b930"
+    },
+    {
+      "train_id": "16367",
+      "origin": "PALR",
+      "destination": "WJ",
+      "depart_hrs": 10.333333333333336,
+      "arrive_hrs": 10.966666666666669,
+      "weekdays": [
+        4
+      ],
+      "origin_weekdays": [
+        3
+      ],
+      "passage_day_offset": 1,
+      "timing_basis": "conservative_bracketing_stop_envelope",
+      "source_url": "https://erail.in/train-enquiry/16367",
+      "bounding_stops": [
+        "Chengalpattu Jn",
+        "Kanchipuram"
+      ],
+      "source_file": "train_16367.html",
+      "source_sha256": "7a2851ed54e4f25b968d53c87967844c57d09aa920cbb620a49d6dced06af42f"
+    },
+    {
+      "train_id": "16368",
+      "origin": "WJ",
+      "destination": "PALR",
+      "depart_hrs": 5.333333333333336,
+      "arrive_hrs": 6.5,
+      "weekdays": [
+        1
+      ],
+      "origin_weekdays": [
+        6
+      ],
+      "passage_day_offset": 2,
+      "timing_basis": "conservative_bracketing_stop_envelope",
+      "source_url": "https://erail.in/train-enquiry/16368",
+      "bounding_stops": [
+        "Kanchipuram",
+        "Chengalpattu Jn"
+      ],
+      "source_file": "train_16368.html",
+      "source_sha256": "b3eb4d4e178541b07eac1598ed7fbd282c18310883dc56db9916e3c6b0fa7323"
+    },
+    {
+      "train_id": "22101",
+      "origin": "WJ",
+      "destination": "PALR",
+      "depart_hrs": 10.083333333333336,
+      "arrive_hrs": 10.883333333333333,
+      "weekdays": [
+        3
+      ],
+      "origin_weekdays": [
+        2
+      ],
+      "passage_day_offset": 1,
+      "timing_basis": "conservative_bracketing_stop_envelope",
+      "source_url": "https://erail.in/train-enquiry/22101",
+      "bounding_stops": [
+        "Kanchipuram",
+        "Chengalpattu Jn"
+      ],
+      "source_file": "train_22101.html",
+      "source_sha256": "8b2addee63de57a080bcb5d19b7484b6ee862d22c1870ce67ce084ed3753cc50"
+    },
+    {
+      "train_id": "22102",
+      "origin": "PALR",
+      "destination": "WJ",
+      "depart_hrs": 22.666666666666668,
+      "arrive_hrs": 23.216666666666665,
+      "weekdays": [
+        4
+      ],
+      "origin_weekdays": [
+        4
+      ],
+      "passage_day_offset": 0,
+      "timing_basis": "conservative_bracketing_stop_envelope",
+      "source_url": "https://erail.in/train-enquiry/22102",
+      "bounding_stops": [
+        "Chengalpattu Jn",
+        "Kanchipuram"
+      ],
+      "source_file": "train_22102.html",
+      "source_sha256": "11a6cf4b6693bd638ca2604078be12e1962657284c864fd9545546abbdee6e4f"
+    }
+  ],
+  "endpoint_cross_checks": [
+    {
+      "train_id": "40952",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40902",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40702",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40752",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "44001",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40852",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40802",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40904",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40954",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "16111",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40704",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40754",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40804",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40854",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40956",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40906",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "44003",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40806",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40856",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40701",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40751",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "44002",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40801",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40851",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40901",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40951",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40803",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40853",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "16112",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40903",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40953",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "44004",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40905",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40955",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40703",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40753",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40805",
+      "endpoint_times_agree": true
+    },
+    {
+      "train_id": "40855",
+      "endpoint_times_agree": true
+    }
+  ],
+  "intermediate_station_inventory": [
+    "06902",
+    "16111",
+    "16112",
+    "16351",
+    "16352",
+    "16367",
+    "16368",
+    "22101",
+    "22102",
+    "40701",
+    "40702",
+    "40703",
+    "40704",
+    "40751",
+    "40752",
+    "40753",
+    "40754",
+    "40801",
+    "40802",
+    "40803",
+    "40804",
+    "40805",
+    "40806",
+    "40851",
+    "40852",
+    "40853",
+    "40854",
+    "40855",
+    "40856",
+    "40901",
+    "40902",
+    "40903",
+    "40904",
+    "40905",
+    "40906",
+    "40951",
+    "40952",
+    "40953",
+    "40954",
+    "40955",
+    "40956",
+    "44001",
+    "44002",
+    "44003",
+    "44004"
+  ],
+  "unresolved_inventory_services": [
+    "06902"
+  ],
+  "inventory_source": "https://railjournal.in/stations/PYV/",
+  "effective_date": null,
+  "source_status": "retrieved public secondary schedules; no certified same-edition service manifest",
+  "artificial_shift_seconds": 0
+}

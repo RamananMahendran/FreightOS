@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 from typing import List
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 import httpx
 
@@ -90,10 +90,13 @@ def get_audit_log() -> List[AuditEntry]:
 
 @app.post("/api/v1/copilot/chat", response_model=CopilotChatResponse)
 async def copilot_chat(req: CopilotChatRequest) -> CopilotChatResponse:
-    ctx = _rag_engine.load_context(n_cargos=req.n_cargos)
+    ctx = await _gatekeeper.run_context(req.run_id) if req.run_id else _rag_engine.load_context(n_cargos=req.n_cargos)
     parsed = await _intent_parser.parse(req.query, ctx, use_llm=req.use_llm)
 
     if parsed.is_action_command:
+        if req.run_id is None:
+            raise HTTPException(422, "Select a dashboard run before staging a command.")
+        parsed.run_id = req.run_id
         cypher, retrieved = _rag_engine.retrieve(req.query, ctx, top_k=4, use_embeddings=req.use_llm)
         if not parsed.grounding_valid:
             ans = (
@@ -118,7 +121,7 @@ async def copilot_chat(req: CopilotChatRequest) -> CopilotChatResponse:
 
     ans, backend, cypher, retrieved, _ = await _rag_engine.answer_query(
         query=req.query,
-        n_cargos=req.n_cargos,
+        ctx=ctx,
         use_llm=req.use_llm,
     )
     return CopilotChatResponse(

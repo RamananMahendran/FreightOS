@@ -1,0 +1,136 @@
+scenario,model_set,metric,model,mean_rank,friedman_p,nemenyi_cd,n_blocks,tied_with_best
+baseline,core,mae,LightGBM (rolling refit),1.0,2.0611536224385566e-09,0.7412538005060502,20,True
+baseline,core,mae,Seasonal Naive (lag=7),2.0,2.0611536224385566e-09,0.7412538005060502,20,False
+baseline,core,mae,Naive Persistence,3.0,2.0611536224385566e-09,0.7412538005060502,20,False
+baseline,core,asym_cost,LightGBM (rolling refit),1.0,5.329544830873161e-09,0.7412538005060502,20,True
+baseline,core,asym_cost,Seasonal Naive (lag=7),2.05,5.329544830873161e-09,0.7412538005060502,20,False
+baseline,core,asym_cost,Naive Persistence,2.95,5.329544830873161e-09,0.7412538005060502,20,False
+baseline,shift,asym_cost,LightGBM (rolling refit) +quantile shift,1.5,0.01499557682047766,0.7412538005060502,20,True
+baseline,shift,asym_cost,LightGBM (rolling refit) +expectile shift,2.1,0.01499557682047766,0.7412538005060502,20,True
+baseline,shift,asym_cost,LightGBM (rolling refit),2.4,0.01499557682047766,0.7412538005060502,20,False
+baseline,shift,pinball_q67,LightGBM (rolling refit) +quantile shift,1.2,2.76077257203717e-06,0.7412538005060502,20,True
+baseline,shift,pinball_q67,LightGBM (rolling refit) +expectile shift,2.0,2.76077257203717e-06,0.7412538005060502,20,False
+baseline,shift,pinball_q67,LightGBM (rolling refit),2.8,2.76077257203717e-06,0.7412538005060502,20,False
+baseline,transfer,mae,LightGBM (rolling refit),1.4,2.5045163723275764e-07,0.7412538005060502,20,True
+baseline,transfer,mae,LSTM pooled (all corridors),1.6,2.5045163723275764e-07,0.7412538005060502,20,True
+baseline,transfer,mae,Seasonal Naive (lag=7),3.0,2.5045163723275764e-07,0.7412538005060502,20,False
+baseline,transfer,asym_cost,LSTM pooled (all corridors),1.25,8.764248219443641e-08,0.7412538005060502,20,True
+baseline,transfer,asym_cost,LightGBM (rolling refit),1.75,8.764248219443641e-08,0.7412538005060502,20,True
+baseline,transfer,asym_cost,Seasonal Naive (lag=7),3.0,8.764248219443641e-08,0.7412538005060502,20,False
+baseline,ensemble,mae,LSTM pooled+emb+cal,2.7,1.7715786147117154e-17,2.6867695266456257,20,True
+baseline,ensemble,mae,Ensemble: LightGBM + LSTM pooled+emb+cal,2.9,1.7715786147117154e-17,2.6867695266456257,20,True
+baseline,ensemble,mae,Ensemble: LightGBM + LSTM pooled+cal,3.1,1.7715786147117154e-17,2.6867695266456257,20,True
+baseline,ensemble,mae,Ensemble: LightGBM + LSTM pooled,3.65,1.7715786147117154e-17,2.6867695266456257,20,True
+baseline,ensemble,mae,LSTM pooled+cal (no emb),4.8,1.7715786147117154e-17,2.6867695266456257,20,True
+baseline,ensemble,mae,LightGBM (rolling refit),5.7,1.7715786147117154e-17,2.6867695266456257,20,False
+baseline,ensemble,mae,LSTM pooled (all corridors),5.9,1.7715786147117154e-17,2.6867695266456257,20,False
+baseline,ensemble,mae,Ensemble: LightGBM + LSTM pooled+emb+cal +quantile shift,7.7,1.7715786147117154e-17,2.6867695266456257,20,False
+baseline,ensemble,mae,Ensemble: LightGBM + LSTM pooled+cal +quantile shift,8.55,1.7715786147117154e-17,2.6867695266456257,20,False
+baseline,ensemble,asym_cost,Ensemble: LightGBM + LSTM pooled+emb+cal +quantile shift,3.4,8.058334237459646e-06,2.6867695266456257,20,True
+baseline,ensemble,asym_cost,LSTM pooled+cal (no emb),4.15,8.058334237459646e-06,2.6867695266456257,20,True
+baseline,ensemble,asym_cost,Ensemble: LightGBM + LSTM pooled+cal,4.3,8.058334237459646e-06,2.6867695266456257,20,True
+baseline,ensemble,asym_cost,Ensemble: LightGBM + LSTM pooled+cal +quantile shift,4.35,8.058334237459646e-06,2.6867695266456257,20,True
+baseline,ensemble,asym_cost,Ensemble: LightGBM + LSTM pooled,4.65,8.058334237459646e-06,2.6867695266456257,20,True
+baseline,ensemble,asym_cost,LSTM pooled+emb+cal,4.85,8.058334237459646e-06,2.6867695266456257,20,True
+baseline,ensemble,asym_cost,Ensemble: LightGBM + LSTM pooled+emb+cal,5.6,8.058334237459646e-06,2.6867695266456257,20,True
+baseline,ensemble,asym_cost,LSTM pooled (all corridors),5.7,8.058334237459646e-06,2.6867695266456257,20,True
+baseline,ensemble,asym_cost,LightGBM (rolling refit),8.0,8.058334237459646e-06,2.6867695266456257,20,False
+baseline,emb_ablation,mae,LSTM pooled+emb+cal,1.4,2.8219970547567826e-09,1.0489791768593006,20,True
+baseline,emb_ablation,mae,LSTM pooled+cal (no emb),2.2,2.8219970547567826e-09,1.0489791768593006,20,True
+baseline,emb_ablation,mae,LSTM pooled (all corridors),2.4,2.8219970547567826e-09,1.0489791768593006,20,True
+baseline,emb_ablation,mae,LSTM pooled+emb (no cal),4.0,2.8219970547567826e-09,1.0489791768593006,20,False
+baseline,cold_start,mae,LSTM pooled+emb+cal,1.65,4.555367151095894e-09,1.3641362218033146,20,True
+baseline,cold_start,mae,LSTM+emb+cal zero-shot (leave-one-corridor-out),2.55,4.555367151095894e-09,1.3641362218033146,20,True
+baseline,cold_start,mae,LSTM+emb+cal zero-shot (leave-one-commodity-out),2.55,4.555367151095894e-09,1.3641362218033146,20,True
+baseline,cold_start,mae,LSTM zero-shot (leave-one-commodity-out),3.6,4.555367151095894e-09,1.3641362218033146,20,False
+baseline,cold_start,mae,Seasonal Naive (lag=7),4.65,4.555367151095894e-09,1.3641362218033146,20,False
+hard,core,mae,LightGBM (rolling refit),1.3,1.5151441121432397e-06,0.7412538005060502,20,True
+hard,core,mae,Seasonal Naive (lag=7),1.8,1.5151441121432397e-06,0.7412538005060502,20,True
+hard,core,mae,Naive Persistence,2.9,1.5151441121432397e-06,0.7412538005060502,20,False
+hard,core,asym_cost,LightGBM (rolling refit),1.25,1.3007297654067617e-05,0.7412538005060502,20,True
+hard,core,asym_cost,Seasonal Naive (lag=7),2.0,1.3007297654067617e-05,0.7412538005060502,20,False
+hard,core,asym_cost,Naive Persistence,2.75,1.3007297654067617e-05,0.7412538005060502,20,False
+hard,shift,asym_cost,LightGBM (rolling refit),1.85,0.5220457767610132,0.7412538005060502,20,True
+hard,shift,asym_cost,LightGBM (rolling refit) +quantile shift,1.95,0.5220457767610132,0.7412538005060502,20,True
+hard,shift,asym_cost,LightGBM (rolling refit) +expectile shift,2.2,0.5220457767610132,0.7412538005060502,20,True
+hard,shift,pinball_q67,LightGBM (rolling refit) +quantile shift,1.75,0.2865047968601901,0.7412538005060502,20,True
+hard,shift,pinball_q67,LightGBM (rolling refit),2.0,0.2865047968601901,0.7412538005060502,20,True
+hard,shift,pinball_q67,LightGBM (rolling refit) +expectile shift,2.25,0.2865047968601901,0.7412538005060502,20,True
+hard,transfer,mae,LightGBM (rolling refit),1.35,0.0006425923603555522,0.7412538005060502,20,True
+hard,transfer,mae,LSTM pooled (all corridors),2.1,0.0006425923603555522,0.7412538005060502,20,False
+hard,transfer,mae,Seasonal Naive (lag=7),2.55,0.0006425923603555522,0.7412538005060502,20,False
+hard,transfer,asym_cost,LightGBM (rolling refit),1.55,0.002879899158088218,0.7412538005060502,20,True
+hard,transfer,asym_cost,LSTM pooled (all corridors),1.85,0.002879899158088218,0.7412538005060502,20,True
+hard,transfer,asym_cost,Seasonal Naive (lag=7),2.6,0.002879899158088218,0.7412538005060502,20,False
+hard,ensemble,mae,Ensemble: LightGBM + LSTM pooled+cal,2.9,6.4953659249239666e-06,2.6867695266456257,20,True
+hard,ensemble,mae,Ensemble: LightGBM + LSTM pooled+emb+cal,3.6,6.4953659249239666e-06,2.6867695266456257,20,True
+hard,ensemble,mae,Ensemble: LightGBM + LSTM pooled,4.15,6.4953659249239666e-06,2.6867695266456257,20,True
+hard,ensemble,mae,LightGBM (rolling refit),4.85,6.4953659249239666e-06,2.6867695266456257,20,True
+hard,ensemble,mae,Ensemble: LightGBM + LSTM pooled+cal +quantile shift,5.15,6.4953659249239666e-06,2.6867695266456257,20,True
+hard,ensemble,mae,Ensemble: LightGBM + LSTM pooled+emb+cal +quantile shift,5.3,6.4953659249239666e-06,2.6867695266456257,20,True
+hard,ensemble,mae,LSTM pooled+cal (no emb),5.7,6.4953659249239666e-06,2.6867695266456257,20,False
+hard,ensemble,mae,LSTM pooled+emb+cal,5.95,6.4953659249239666e-06,2.6867695266456257,20,False
+hard,ensemble,mae,LSTM pooled (all corridors),7.4,6.4953659249239666e-06,2.6867695266456257,20,False
+hard,ensemble,asym_cost,Ensemble: LightGBM + LSTM pooled+cal,3.6,9.061518451544403e-05,2.6867695266456257,20,True
+hard,ensemble,asym_cost,Ensemble: LightGBM + LSTM pooled+emb+cal +quantile shift,3.65,9.061518451544403e-05,2.6867695266456257,20,True
+hard,ensemble,asym_cost,Ensemble: LightGBM + LSTM pooled+cal +quantile shift,4.05,9.061518451544403e-05,2.6867695266456257,20,True
+hard,ensemble,asym_cost,Ensemble: LightGBM + LSTM pooled+emb+cal,4.35,9.061518451544403e-05,2.6867695266456257,20,True
+hard,ensemble,asym_cost,Ensemble: LightGBM + LSTM pooled,4.7,9.061518451544403e-05,2.6867695266456257,20,True
+hard,ensemble,asym_cost,LSTM pooled+cal (no emb),5.55,9.061518451544403e-05,2.6867695266456257,20,True
+hard,ensemble,asym_cost,LightGBM (rolling refit),5.65,9.061518451544403e-05,2.6867695266456257,20,True
+hard,ensemble,asym_cost,LSTM pooled+emb+cal,6.45,9.061518451544403e-05,2.6867695266456257,20,False
+hard,ensemble,asym_cost,LSTM pooled (all corridors),7.0,9.061518451544403e-05,2.6867695266456257,20,False
+hard,emb_ablation,mae,LSTM pooled+cal (no emb),1.75,2.013276550253613e-06,1.0489791768593006,20,True
+hard,emb_ablation,mae,LSTM pooled+emb+cal,2.1,2.013276550253613e-06,1.0489791768593006,20,True
+hard,emb_ablation,mae,LSTM pooled (all corridors),2.35,2.013276550253613e-06,1.0489791768593006,20,True
+hard,emb_ablation,mae,LSTM pooled+emb (no cal),3.8,2.013276550253613e-06,1.0489791768593006,20,False
+hard,cold_start,mae,LSTM pooled+emb+cal,2.15,0.008687446153189402,1.3641362218033146,20,True
+hard,cold_start,mae,LSTM+emb+cal zero-shot (leave-one-corridor-out),2.8,0.008687446153189402,1.3641362218033146,20,True
+hard,cold_start,mae,LSTM+emb+cal zero-shot (leave-one-commodity-out),2.8,0.008687446153189402,1.3641362218033146,20,True
+hard,cold_start,mae,Seasonal Naive (lag=7),3.5,0.008687446153189402,1.3641362218033146,20,True
+hard,cold_start,mae,LSTM zero-shot (leave-one-commodity-out),3.75,0.008687446153189402,1.3641362218033146,20,False
+independent,core,mae,LightGBM (rolling refit),1.8,0.24659696394160502,0.7412538005060502,20,True
+independent,core,mae,Naive Persistence,1.9,0.24659696394160502,0.7412538005060502,20,True
+independent,core,mae,Seasonal Naive (lag=7),2.3,0.24659696394160502,0.7412538005060502,20,True
+independent,core,asym_cost,LightGBM (rolling refit),1.55,0.010567204383852532,0.7412538005060502,20,True
+independent,core,asym_cost,Naive Persistence,1.95,0.010567204383852532,0.7412538005060502,20,True
+independent,core,asym_cost,Seasonal Naive (lag=7),2.5,0.010567204383852532,0.7412538005060502,20,False
+independent,shift,asym_cost,LightGBM (rolling refit) +quantile shift,1.7,0.07427357821433325,0.7412538005060502,20,True
+independent,shift,asym_cost,LightGBM (rolling refit),1.9,0.07427357821433325,0.7412538005060502,20,True
+independent,shift,asym_cost,LightGBM (rolling refit) +expectile shift,2.4,0.07427357821433325,0.7412538005060502,20,True
+independent,shift,pinball_q67,LightGBM (rolling refit) +quantile shift,1.6,0.04076220397836611,0.7412538005060502,20,True
+independent,shift,pinball_q67,LightGBM (rolling refit),2.0,0.04076220397836611,0.7412538005060502,20,True
+independent,shift,pinball_q67,LightGBM (rolling refit) +expectile shift,2.4,0.04076220397836611,0.7412538005060502,20,False
+independent,transfer,mae,LightGBM (rolling refit),1.65,0.1164841577734963,0.7412538005060502,20,True
+independent,transfer,mae,LSTM pooled (all corridors),2.05,0.1164841577734963,0.7412538005060502,20,True
+independent,transfer,mae,Seasonal Naive (lag=7),2.3,0.1164841577734963,0.7412538005060502,20,True
+independent,transfer,asym_cost,LSTM pooled (all corridors),1.7,0.010567204383852532,0.7412538005060502,20,True
+independent,transfer,asym_cost,LightGBM (rolling refit),1.75,0.010567204383852532,0.7412538005060502,20,True
+independent,transfer,asym_cost,Seasonal Naive (lag=7),2.55,0.010567204383852532,0.7412538005060502,20,False
+independent,ensemble,mae,Ensemble: LightGBM + LSTM pooled+cal,3.5,1.3942001175295077e-05,2.6867695266456257,20,True
+independent,ensemble,mae,Ensemble: LightGBM + LSTM pooled+emb+cal,4.0,1.3942001175295077e-05,2.6867695266456257,20,True
+independent,ensemble,mae,Ensemble: LightGBM + LSTM pooled+cal +quantile shift,4.25,1.3942001175295077e-05,2.6867695266456257,20,True
+independent,ensemble,mae,Ensemble: LightGBM + LSTM pooled,4.3,1.3942001175295077e-05,2.6867695266456257,20,True
+independent,ensemble,mae,Ensemble: LightGBM + LSTM pooled+emb+cal +quantile shift,4.3,1.3942001175295077e-05,2.6867695266456257,20,True
+independent,ensemble,mae,LightGBM (rolling refit),4.6,1.3942001175295077e-05,2.6867695266456257,20,True
+independent,ensemble,mae,LSTM pooled+cal (no emb),6.3,1.3942001175295077e-05,2.6867695266456257,20,False
+independent,ensemble,mae,LSTM pooled (all corridors),6.75,1.3942001175295077e-05,2.6867695266456257,20,False
+independent,ensemble,mae,LSTM pooled+emb+cal,7.0,1.3942001175295077e-05,2.6867695266456257,20,False
+independent,ensemble,asym_cost,Ensemble: LightGBM + LSTM pooled+cal,3.8,0.0006290670308800076,2.6867695266456257,20,True
+independent,ensemble,asym_cost,Ensemble: LightGBM + LSTM pooled+emb+cal,3.9,0.0006290670308800076,2.6867695266456257,20,True
+independent,ensemble,asym_cost,Ensemble: LightGBM + LSTM pooled+cal +quantile shift,4.1,0.0006290670308800076,2.6867695266456257,20,True
+independent,ensemble,asym_cost,Ensemble: LightGBM + LSTM pooled,4.3,0.0006290670308800076,2.6867695266456257,20,True
+independent,ensemble,asym_cost,Ensemble: LightGBM + LSTM pooled+emb+cal +quantile shift,4.3,0.0006290670308800076,2.6867695266456257,20,True
+independent,ensemble,asym_cost,LightGBM (rolling refit),5.75,0.0006290670308800076,2.6867695266456257,20,True
+independent,ensemble,asym_cost,LSTM pooled (all corridors),5.95,0.0006290670308800076,2.6867695266456257,20,True
+independent,ensemble,asym_cost,LSTM pooled+emb+cal,6.2,0.0006290670308800076,2.6867695266456257,20,True
+independent,ensemble,asym_cost,LSTM pooled+cal (no emb),6.7,0.0006290670308800076,2.6867695266456257,20,False
+independent,emb_ablation,mae,LSTM pooled+cal (no emb),2.4,0.8825695291030032,1.0489791768593006,20,True
+independent,emb_ablation,mae,LSTM pooled+emb+cal,2.45,0.8825695291030032,1.0489791768593006,20,True
+independent,emb_ablation,mae,LSTM pooled+emb (no cal),2.45,0.8825695291030032,1.0489791768593006,20,True
+independent,emb_ablation,mae,LSTM pooled (all corridors),2.7,0.8825695291030032,1.0489791768593006,20,True
+independent,cold_start,mae,LSTM pooled+emb+cal,2.8,0.954534100514142,1.3641362218033146,20,True
+independent,cold_start,mae,LSTM zero-shot (leave-one-commodity-out),3.0,0.954534100514142,1.3641362218033146,20,True
+independent,cold_start,mae,LSTM+emb+cal zero-shot (leave-one-corridor-out),3.0,0.954534100514142,1.3641362218033146,20,True
+independent,cold_start,mae,LSTM+emb+cal zero-shot (leave-one-commodity-out),3.0,0.954534100514142,1.3641362218033146,20,True
+independent,cold_start,mae,Seasonal Naive (lag=7),3.2,0.954534100514142,1.3641362218033146,20,True

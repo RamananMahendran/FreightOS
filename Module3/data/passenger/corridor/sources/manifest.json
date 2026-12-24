@@ -1,0 +1,135 @@
+[
+  {
+    "filename": "train_16367.html",
+    "url": "https://erail.in/train-enquiry/16367",
+    "checked_at": "2026-12-24T14:50:20.586099+00:00",
+    "status": "existing_archived_snapshot",
+    "sha256": "7a2851ed54e4f25b968d53c87967844c57d09aa920cbb620a49d6dced06af42f",
+    "file_timestamp_utc": "2026-12-24T14:47:37.019966+00:00"
+  },
+  {
+    "filename": "train_16368.html",
+    "url": "https://erail.in/train-enquiry/16368",
+    "checked_at": "2026-12-24T14:50:20.586385+00:00",
+    "status": "existing_archived_snapshot",
+    "sha256": "b3eb4d4e178541b07eac1598ed7fbd282c18310883dc56db9916e3c6b0fa7323",
+    "file_timestamp_utc": "2026-12-24T14:47:38.252726+00:00"
+  },
+  {
+    "filename": "pyv_passing.html",
+    "url": "https://railjournal.in/stations/PYV/",
+    "checked_at": "2026-12-24T14:50:20.586569+00:00",
+    "status": "existing_archived_snapshot",
+    "sha256": "98dcad7ba5f9335f963de9f5735ddc5f459c39068daba69f919527f7fdba988c",
+    "file_timestamp_utc": "2026-12-24T14:47:42.219227+00:00"
+  },
+  {
+    "filename": "osm_ways.json",
+    "url": "https://api.openstreetmap.org/api/0.6/ways.json?ways=24161894,629931665,629931667,629931668",
+    "checked_at": "2026-12-24T14:50:20.587340+00:00",
+    "status": "existing_archived_snapshot",
+    "sha256": "8675fff6459304b186e6f42f4eda91c15b3db7c40e7093d2796566ba4b342b06",
+    "file_timestamp_utc": "2026-12-24T14:39:25.406929+00:00"
+  },
+  {
+    "filename": "train_16351.html",
+    "url": "https://erail.in/train-enquiry/16351",
+    "checked_at": "2026-12-24T14:50:20.588233+00:00",
+    "status": "existing_archived_snapshot",
+    "sha256": "eeb3ff091e6cf64e186cb39a366a8e288d53360b690c7e7733e0f387f683edea",
+    "file_timestamp_utc": "2026-12-24T14:39:27.729671+00:00"
+  },
+  {
+    "filename": "train_16352.html",
+    "url": "https://erail.in/train-enquiry/16352",
+    "checked_at": "2026-12-24T14:50:20.589272+00:00",
+    "status": "existing_archived_snapshot",
+    "sha256": "ca53e0c02f9a98ef1cb19421a75fbfeb2b62b8af0bb7f165486c13cae040b930",
+    "file_timestamp_utc": "2026-12-24T14:39:31.173355+00:00"
+  },
+  {
+    "filename": "train_22101.html",
+    "url": "https://erail.in/train-enquiry/22101",
+    "checked_at": "2026-12-24T14:50:20.589843+00:00",
+    "status": "existing_archived_snapshot",
+    "sha256": "8b2addee63de57a080bcb5d19b7484b6ee862d22c1870ce67ce084ed3753cc50",
+    "file_timestamp_utc": "2026-12-24T14:39:32.200101+00:00"
+  },
+  {
+    "filename": "train_22102.html",
+    "url": "https://erail.in/train-enquiry/22102",
+    "checked_at": "2026-12-24T14:50:20.590507+00:00",
+    "status": "existing_archived_snapshot",
+    "sha256": "11a6cf4b6693bd638ca2604078be12e1962657284c864fd9545546abbdee6e4f",
+    "file_timestamp_utc": "2026-12-24T14:39:33.274890+00:00"
+  },
+  {
+    "filename": "wj_station.html",
+    "url": "https://etrain.in/station/wj",
+    "checked_at": "2026-12-24T14:50:20.591014+00:00",
+    "status": "existing_archived_snapshot",
+    "sha256": "d49c6725018ea10b5ee33f9c0bd582c2065f3b3812e6fa759cc27576e1654b93",
+    "file_timestamp_utc": "2026-12-24T14:38:46.652024+00:00"
+  },
+  {
+    "filename": "palr_station.html",
+    "url": "https://etrain.in/station/palr",
+    "checked_at": "2026-12-24T14:50:20.591502+00:00",
+    "status": "existing_archived_snapshot",
+    "sha256": "12009f506d44383d53df63aedaabc246eca804adcd13cf6ce270969f9dec98f0",
+    "file_timestamp_utc": "2026-12-24T14:38:48.809368+00:00"
+  },
+  {
+    "filename": "single_line.html",
+    "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2262619&lang=1&reg=1",
+    "checked_at": "2026-12-24T14:50:20.592058+00:00",
+    "status": "existing_archived_snapshot",
+    "sha256": "d7ba70cafa8a7f791b2088acdc3814ad137b7a72a1ebefa813c8a068ee143bc7",
+    "file_timestamp_utc": "2026-12-24T14:38:49.799645+00:00"
+  },
+  {
+    "filename": "passing_services.html",
+    "url": "https://www.travelkhana.com/travelkhana/utilities/station-trains/wj-walajabad",
+    "checked_at": "2026-12-24T14:50:20.592638+00:00",
+    "status": "existing_archived_snapshot",
+    "sha256": "1183dce7d15d9993531df94c7125b00c7255abf8943c05ecadce23c99c62d436",
+    "file_timestamp_utc": "2026-12-24T14:38:51.297378+00:00"
+  },
+  {
+    "filename": "osm_tracks.json",
+    "url": "https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%3Bway%28id%3A24161894%2C629931665%2C629931667%2C629931668%29%3Bout%20meta%20geom%3B",
+    "checked_at": "2026-12-24T14:50:20.593248+00:00",
+    "status": "unavailable",
+    "error": "HTTPError: HTTP Error 406: Not Acceptable"
+  },
+  {
+    "filename": "wj_palr.html",
+    "url": "https://disha.rpunia.com/route/WJ/PALR",
+    "checked_at": "2026-12-24T14:50:21.285809+00:00",
+    "status": "existing_archived_snapshot",
+    "sha256": "5e8664739a13d55f3dbae46a4a666a334adf35339e98738402587c304202f242",
+    "file_timestamp_utc": "2026-12-24T14:37:40.170525+00:00"
+  },
+  {
+    "filename": "palr_wj.html",
+    "url": "https://disha.rpunia.com/route/PALR/WJ",
+    "checked_at": "2026-12-24T14:50:21.286275+00:00",
+    "status": "existing_archived_snapshot",
+    "sha256": "b3c8f516d96b90d7f7a926536d8aaa702887dca0739557a26e0ea2c8b2a916ae",
+    "file_timestamp_utc": "2026-12-24T14:37:40.940689+00:00"
+  },
+  {
+    "filename": "official_cgl_tmlp.pdf",
+    "url": "https://sr.indianrailways.gov.in/uploads/files/1309840803773-CGL-TMLP.pdf",
+    "checked_at": "2026-12-24T14:50:21.286580+00:00",
+    "status": "unavailable",
+    "error": "HTTPError: HTTP Error 404: "
+  },
+  {
+    "filename": "official_cgl_tmlp_alt.pdf",
+    "url": "https://sr.indianrailways.gov.in/cris/uploads/files/1309840803773-CGL-TMLP.pdf",
+    "checked_at": "2026-12-24T14:50:21.879919+00:00",
+    "status": "unavailable",
+    "error": "HTTPError: HTTP Error 404: "
+  }
+]

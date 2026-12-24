@@ -21,19 +21,19 @@ import numpy as np
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 MODULE1_DIR = ROOT_DIR / "Module1"
-MODULE2_DIR = ROOT_DIR / "Module2"
 MODULE4_DIR = ROOT_DIR / "Module4"
 
 for _p in (str(ROOT_DIR), str(MODULE1_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+from Module2 import forecast_store
+from Module4.params import LOCOS, RAKE_RESPONSE_S
 from Module4.geo import FreightNetworkGeo, get_network_geo
 from .llm_client import OllamaClient
 from .schemas import RetrievedFact
 
 MODULE4_URL = os.getenv("MODULE4_BASE_URL", "http://127.0.0.1:8004")
-FORECAST_PATH = MODULE2_DIR / "data" / "forecasted_cargos.json"
 
 _MUTATING_CYPHER_RE = re.compile(
     r"\b(CREATE|MERGE|DELETE|DETACH|SET|REMOVE|DROP|ALTER|INSERT|UPDATE)\b",
@@ -132,8 +132,12 @@ class GraphRAGEngine:
         if not refresh and n_cargos in self._ctx_cache:
             return self._ctx_cache[n_cargos]
 
+        ctx = self.context_from_snapshot(self._fetch_sim_snapshot(n_cargos=n_cargos))
+        self._ctx_cache[n_cargos] = ctx
+        return ctx
+
+    def context_from_snapshot(self, sim: dict) -> OperationalContext:
         geo = get_network_geo()
-        sim = self._fetch_sim_snapshot(n_cargos=n_cargos)
 
         trains = {t["train_id"]: t for t in sim.get("trains", [])}
         corridors = {c["segment_id"]: c for c in sim.get("corridors", [])}
@@ -142,19 +146,21 @@ class GraphRAGEngine:
 
         # Aggregate Module 2 commodity & OD priors
         commodities: Dict[str, dict] = {}
-        if FORECAST_PATH.exists():
-            raw_cargos = json.loads(FORECAST_PATH.read_text(encoding="utf-8"))
-            for c in raw_cargos:
-                comm = c.get("commodity", "Unknown")
-                entry = commodities.setdefault(
-                    comm, {"commodity": comm, "shipments": 0, "total_tons": 0.0, "corridors": set()}
-                )
-                entry["shipments"] += 1
-                entry["total_tons"] += float(c.get("weight", 0.0))
-                entry["corridors"].add(f"{c.get('origin')} -> {c.get('destination')}")
-            for entry in commodities.values():
-                entry["corridors"] = sorted(entry["corridors"])
-                entry["total_tons"] = round(entry["total_tons"], 1)
+        raw_cargos = sim.get("cargos")
+        if raw_cargos is None:
+            path = forecast_store.FORECAST_FILE
+            raw_cargos = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+        for c in raw_cargos:
+            comm = c.get("commodity", "Unknown")
+            entry = commodities.setdefault(
+                comm, {"commodity": comm, "shipments": 0, "total_tons": 0.0, "corridors": set()}
+            )
+            entry["shipments"] += 1
+            entry["total_tons"] += float(c.get("weight", 0.0))
+            entry["corridors"].add(f"{c.get('origin')} -> {c.get('destination')}")
+        for entry in commodities.values():
+            entry["corridors"] = sorted(entry["corridors"])
+            entry["total_tons"] = round(entry["total_tons"], 1)
 
         facts = self._build_facts(geo, trains, corridors, stations_by_id, commodities, sim)
         ctx = OperationalContext(
@@ -169,7 +175,6 @@ class GraphRAGEngine:
             verdict=sim.get("verdict", "ACCEPT"),
             facts=facts,
         )
-        self._ctx_cache[n_cargos] = ctx
         return ctx
 
     def _build_facts(
@@ -267,9 +272,9 @@ class GraphRAGEngine:
                 score=0.0,
                 title="Locomotive Traction & Energy Tariffs",
                 content=(
-                    "FreightOS rolling stock models: WAG-9 (electric heavy freight, 4500 kW / 460 kN, "
-                    "0.12 INR/ton-km), WAG-12B (twin-section heavy haul electric, 9000 kW / 706 kN, "
-                    "0.09 INR/ton-km), WDG-4D (diesel freight, 3300 kW / 400 kN, 0.18 INR/ton-km). "
+                    f"FreightOS rolling stock models: WAG-9 (electric heavy freight, {LOCOS['WAG_9'].traction_summary}, "
+                    f"0.12 INR/ton-km), WAG-12B (22.5 t axle load, {LOCOS['WAG_12B'].traction_summary}, "
+                    f"0.09 INR/ton-km), WDG-4D (diesel freight, {LOCOS['WDG_4D'].traction_summary}, 0.18 INR/ton-km). "
                     "Base dispatch fee 5000 INR, crew overhead 1500 INR/hr, intermediate dwell 3 min/hop."
                 ),
             ),
@@ -281,7 +286,7 @@ class GraphRAGEngine:
                 content=(
                     "Static block headway is 15 minutes (0.25 hrs). V2V Virtual Coupling compresses headway "
                     "to 3 minutes (0.05 hrs) for convoys departing within 30 minutes. Conservative braking "
-                    "enforces follower service braking (after 1.0s V2V latency + 8.0s brake build-up) behind "
+                    f"models follower service braking after 1.0s V2V latency + {RAKE_RESPONSE_S:.2f}s estimated brake response behind "
                     "a leader emergency deceleration plus 50 m standstill margin."
                 ),
             ),
@@ -411,9 +416,10 @@ class GraphRAGEngine:
         query: str,
         n_cargos: int = 30,
         use_llm: bool = True,
+        ctx: Optional[OperationalContext] = None,
     ) -> Tuple[str, str, Optional[str], List[RetrievedFact], OperationalContext]:
         """Answers a natural-language question strictly grounded in retrieved Graph-RAG facts."""
-        ctx = self.load_context(n_cargos=n_cargos)
+        ctx = ctx or self.load_context(n_cargos=n_cargos)
         cypher, retrieved = self.retrieve(query, ctx, top_k=6, use_embeddings=use_llm)
 
         if use_llm:

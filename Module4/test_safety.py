@@ -4,7 +4,7 @@ from Module4.cosim import simulate_plan
 from Module4.kpi import (SafetyConfig, required_gap_m, steady_state_min_headway_s, evaluate_safety,
                          delay_reduction_pct, weighted_tardiness)
 from Module4.moving_block import assess
-from Module4.params import LOCOS
+from Module4.params import LOCOS, IDEAL, PIPE_SPEED_MPS, CYLINDER_FILL_S, RAKE_LENGTH_M
 from Module4.physics import build_profile, with_breakdown
 from Module4.scenarios import Breakdown, Delay, LineClosure, Scenario
 from Module4.schemas import Plan
@@ -27,6 +27,29 @@ def verdict(plan, h_s, loco="WAG_9", **kw):
     return assess(r, plan, SafetyConfig(v2v_headway_hrs=h_s / 3600))
 
 # ---------------- physics: breakdown profile ----------------
+def test_reference_rake_response():
+    assert RAKE_LENGTH_M / PIPE_SPEED_MPS == pytest.approx(2.59259259)
+    assert CYLINDER_FILL_S == 24
+    assert IDEAL.brake_delay_s == 0
+
+
+@pytest.mark.parametrize("name", ["WAG_9", "WAG_12B", "WDG_4D"])
+def test_reference_rake_stops_from_75_kmh(name):
+    loco = LOCOS[name]
+    assert loco.brake_delay_s == pytest.approx(13.2962963)
+    assert loco.service_decel_mps2 == pytest.approx(0.3001600854)
+    assert loco.emergency_decel_mps2 == pytest.approx(0.3001600854)
+    v = 75 / 3.6
+    free = build_profile(100_000, v, 4e6, loco)
+    assert free.phases[-1].s0 == pytest.approx(100_000 - 722.993827, abs=0.01)
+    command = free.time_at_position(40_000)
+    stopped = with_breakdown(free, command, 60, 4e6, loco, v)
+    brake = next(p for p in stopped.phases if p.kind == "brake")
+    assert brake.t0 - command == pytest.approx(13.2962963)
+    stall = next(p for p in stopped.phases if p.kind == "stall")
+    assert stall.s0 == pytest.approx(41_000, abs=0.01)
+
+
 def test_breakdown_profile_conserves_distance_and_stalls():
     L, v = 100_000, 80 / 3.6
     free = build_profile(L, v, 4e6, WAG9)
@@ -55,12 +78,12 @@ def test_conservative_leader_rule_needs_more_gap():
     serv = required_gap_m(v, v, WAG9, WAG9, SafetyConfig(leader_decel="service"))
     assert emer > serv
     # hand calculation, spec of the rule
-    expect = v * (1.0 + 8.0) + v**2 / (2 * 0.35) - v**2 / (2 * 0.60) + 50.0
+    expect = v * (1.0 + 13.2962963) + v**2 / (2 * 0.3001600854) - v**2 / (2 * 0.60) + 50.0
     assert emer == pytest.approx(expect)
 
 def test_steady_state_min_headway_is_about_a_minute():
     h = steady_state_min_headway_s(80 / 3.6, WAG9, WAG9)
-    assert 50 < h < 65
+    assert h == pytest.approx(66.54506)
 
 # ---------------- V2V verdicts ----------------
 def test_three_minute_v2v_is_accepted_for_loaded_trains():
@@ -78,6 +101,17 @@ def test_v2v_headway_applied_by_simpy_lock():
     off = simulate_plan(p, loco="IDEAL")
     assert on.trains["T1"].depart_hrs == pytest.approx(0.05, abs=1e-4)
     assert off.trains["T1"].depart_hrs == pytest.approx(0.25, abs=1e-4)
+
+@pytest.mark.parametrize("member, expected_minutes", [("T1", 15), ("T2", 3)])
+def test_interleaved_departures_use_next_train_on_same_segment(member, expected_minutes):
+    plan = convoy_plan(n=3)
+    plan.trains[1].segment_id = "OTHER"
+    plan.segments.append(plan.segments[0].model_copy(update={"id": "OTHER"}))
+    plan.convoys[0].follower_trains = [member]
+    run = simulate_plan(plan, loco="WAG_9", v2v_headway_hrs=0.05)
+    assert run.trains["T2"].depart_hrs * 60 == pytest.approx(expected_minutes)
+    assert not evaluate_safety(run, plan).events
+
 
 def test_static_fifteen_minute_headway_accepted():
     p = convoy_plan(convoy=False)

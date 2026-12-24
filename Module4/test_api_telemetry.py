@@ -139,9 +139,10 @@ def test_fastapi_endpoints_and_websocket_stream():
     r_gk = client.post(
         "/execute-co-sim",
         json={
+            "run_id": run_id,
             "train_agent": data["trains"][0]["train_id"],
             "route_override": data["trains"][0]["segment_id"],
-            "wagons": ["W1", "W2"],
+            "wagons": [],
             "max_sim_seconds": 20,
         },
     )

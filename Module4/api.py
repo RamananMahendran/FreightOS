@@ -15,6 +15,8 @@ from __future__ import annotations
 import asyncio
 from collections import OrderedDict
 import contextlib
+from dataclasses import dataclass, replace
+from threading import Lock
 from pathlib import Path
 import sys
 import time
@@ -23,6 +25,7 @@ import uuid
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel, Field
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -43,13 +46,13 @@ from Module3.run_module3 import (
 from Module3.virtual_coupling import VirtualCouplingPlanner
 
 from .adapters import plan_from_solver_result
-from .cosim import simulate_plan
+from .cosim import SimRun, simulate_plan
 from .geo import get_network_geo
-from .kpi import SafetyConfig, delay_reduction_pct, evaluate_safety
+from .kpi import SafetyConfig, SafetyEvent, delay_reduction_pct, evaluate_safety
 from .moving_block import assess
 from .params import YardParams
 from .scenarios import Breakdown, Delay, LineClosure, Scenario
-from .schemas import Plan, SimRequest, SimResult
+from .schemas import Cargo, Plan, Segment, SimRequest, RunValidationResult
 from .telemetry import build_simulation_payload
 from .tier1_checker import Tier1Config, check_plan
 
@@ -57,13 +60,21 @@ HRS = 3600.0
 MAX_CACHED_RUNS = 16
 
 
-class SimControlRequest(BaseModel):
-    n_cargos: int = Field(default=30, ge=5, le=200)
+class SimulationSettings(BaseModel):
     loco_type: Literal["WAG_9", "WAG_12B", "WDG_4D"] = "WAG_9"
     simulate_yard: bool = True
     mitigated: bool = True
     v2v_headway_s: float = Field(default=180.0, ge=10.0, le=1800.0)
     force_headway_s: Optional[float] = Field(default=None, ge=10.0, le=1800.0)
+    dt_sample_s: float = Field(default=30.0, ge=5.0, le=300.0)
+
+
+class SimControlRequest(SimulationSettings):
+    passenger_aware: bool = False
+    passenger_seed: int = Field(default=7, ge=0, le=100000)
+    use_stgnn: bool = True
+    observation_cutoff_hrs: float = Field(default=0.0, ge=0, lt=24)
+    n_cargos: int = Field(default=30, ge=5, le=200)
     inject_breakdown: bool = False
     breakdown_train_id: Optional[str] = None
     breakdown_at_km: float = Field(default=30.0, ge=1.0, le=300.0)
@@ -72,44 +83,47 @@ class SimControlRequest(BaseModel):
     delay_hrs: float = Field(default=0.0, ge=0.0, le=6.0)
     reroute_train_id: Optional[str] = None
     reroute_segment_id: Optional[str] = None
-    dt_sample_s: float = Field(default=30.0, ge=5.0, le=300.0)
 
 
-class CustomPlanRequest(BaseModel):
+class CustomPlanRequest(SimulationSettings):
     plan: Plan
-    loco_type: Literal["WAG_9", "WAG_12B", "WDG_4D"] = "WAG_9"
-    simulate_yard: bool = True
-    mitigated: bool = True
-    v2v_headway_s: float = Field(default=180.0, ge=10.0, le=1800.0)
-    dt_sample_s: float = Field(default=30.0, ge=5.0, le=300.0)
+
+
+@dataclass(frozen=True)
+class StoredRun:
+    plan: Plan
+    settings: SimulationSettings
+    scenario: Scenario
+    metadata: dict
+    result: SimRun
+    payload: dict
 
 
 _PLAN_CACHE: Dict[int, Tuple[Plan, float, int]] = {}
-_RUN_STORE: "OrderedDict[str, dict]" = OrderedDict()
+_RUN_STORE: OrderedDict[str, StoredRun] = OrderedDict()
+_store_lock = Lock()
 
 
-def _store_run(run_id: str, payload: dict) -> None:
-    _RUN_STORE[run_id] = payload
-    _RUN_STORE.move_to_end(run_id)
-    while len(_RUN_STORE) > MAX_CACHED_RUNS:
-        _RUN_STORE.popitem(last=False)
+def _lookup_run(run_id: str) -> StoredRun:
+    with _store_lock:
+        run = _RUN_STORE.get(run_id)
+    if run is None:
+        raise HTTPException(404, "Simulation run expired or unavailable. Run the dashboard simulation again.")
+    return run
 
 
 def _get_or_build_plan(n_cargos: int) -> Tuple[Plan, float, int]:
     """Builds and caches Module 2 -> Module 3 GA+OPT Plan for `n_cargos`."""
-    if n_cargos in _PLAN_CACHE:
-        return _PLAN_CACHE[n_cargos]
-
     raw_cargos = fetch_actual_cargos_from_module2()
     active_cargos = raw_cargos[:n_cargos]
     trains = provision_fleet_for_corridors(active_cargos)
-    # Disambiguate Module 3's `origin[:8]` segment_id when OSM_NODE_* IDs collide
-    for t in trains:
-        if t.get("segment_id") == "CORRIDOR_OSM_NODE_OSM_NODE":
-            o_short = t["origin"].replace("OSM_NODE_", "")[-6:]
-            d_short = t["destination"].replace("OSM_NODE_", "")[-6:]
-            t["segment_id"] = f"CORRIDOR_{o_short}_{d_short}"
     segments = build_track_infrastructure(trains)
+    cached = _PLAN_CACHE.get(n_cargos)
+    if cached:
+        previous = cached[0]
+        if (previous.segments == [Segment.model_validate(s) for s in segments]
+                and previous.cargos == [Cargo.model_validate(c) for c in active_cargos]):
+            return cached
 
     t0 = time.perf_counter()
     solver = FreightHeuristicSolverImproved(
@@ -137,19 +151,17 @@ def _get_or_build_plan(n_cargos: int) -> Tuple[Plan, float, int]:
     return plan, opt_s, len(convoys)
 
 
-def _simulate_to_payload(
+def _simulate(
     plan: Plan,
-    loco_type: str,
-    simulate_yard: bool,
-    mitigated: bool,
-    v2v_headway_s: float,
-    dt_sample_s: float,
-    scenario: Optional[Scenario] = None,
-    force_headway_s: Optional[float] = None,
-    extra_meta: Optional[dict] = None,
-) -> Tuple[str, dict]:
+    settings: SimulationSettings,
+    scenario: Scenario,
+    metadata: dict,
+    stress_train: Optional[str] = None,
+    apply_headway_stress: bool = True,
+) -> StoredRun:
+    force_headway_s = settings.force_headway_s
     effective_plan = plan
-    if force_headway_s is not None:
+    if force_headway_s is not None and apply_headway_stress:
         hw_hrs = force_headway_s / HRS
         # Align a same-corridor follower's ready_time to its leader when stressing headway
         # so the SimPy segment lock is actually tested at `force_headway_s`.
@@ -158,9 +170,15 @@ def _simulate_to_payload(
             tr_obj = next(t for t in effective_plan.trains if t.id == tid)
             by_seg.setdefault(tr_obj.segment_id, []).append(tid)
         align_ready: Dict[str, float] = {}
-        for seg_trains in by_seg.values():
+        # Dashboard stress is network-wide. A Copilot proposal targets one corridor.
+        affected = set()
+        for segment_id, seg_trains in by_seg.items():
+            if stress_train and stress_train not in seg_trains:
+                continue
+            affected.add(segment_id)
             if len(seg_trains) >= 2:
-                leader_id, follower_id = seg_trains[0], seg_trains[1]
+                follower_index = max(1, seg_trains.index(stress_train)) if stress_train in seg_trains else 1
+                leader_id, follower_id = seg_trains[follower_index - 1:follower_index + 1]
                 leader_ready = next(t.ready_time_hrs for t in effective_plan.trains if t.id == leader_id)
                 align_ready[follower_id] = leader_ready
         updated_trains = [
@@ -174,28 +192,32 @@ def _simulate_to_payload(
             else tr
             for tr in effective_plan.trains
         ]
+        scenario = replace(scenario, stressed_segments=tuple(sorted(set(scenario.stressed_segments) | affected)))
         effective_plan = effective_plan.model_copy(
             update={
                 "trains": updated_trains,
-                "segments": [seg.model_copy(update={"safe_headway_hrs": hw_hrs}) for seg in effective_plan.segments],
+                "segments": [
+                    seg.model_copy(update={"safe_headway_hrs": hw_hrs}) if seg.id in affected else seg
+                    for seg in effective_plan.segments
+                ],
             }
         )
 
     tier1 = check_plan(effective_plan, Tier1Config())
-    yard_params = YardParams() if (simulate_yard and force_headway_s is None) else YardParams.instant()
-    hw_v2v_hrs = (force_headway_s if force_headway_s is not None else v2v_headway_s) / HRS
+    yard_params = YardParams() if settings.simulate_yard else YardParams.instant()
+    hw_v2v_hrs = settings.v2v_headway_s / HRS
 
     t0 = time.perf_counter()
     sim_run = simulate_plan(
         plan=effective_plan,
-        loco=loco_type,
+        loco=settings.loco_type,
         yard=yard_params,
         v2v_headway_hrs=hw_v2v_hrs,
         scenario=scenario,
     )
-    safety_cfg = SafetyConfig(v2v_headway_hrs=hw_v2v_hrs)
+    safety_cfg = SafetyConfig(v2v_headway_hrs=hw_v2v_hrs, stressed_segments=scenario.stressed_segments)
 
-    if mitigated:
+    if settings.mitigated and effective_plan.passenger_context is None:
         result_assessment = assess(sim_run, effective_plan, cfg=safety_cfg)
         out_run = result_assessment.mitigated
         events = result_assessment.events
@@ -209,13 +231,25 @@ def _simulate_to_payload(
         delays = {}
 
     sim_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+    from .resource_validation import verify_run
+    resource_report = verify_run(effective_plan, sim_run)
+    if resource_report is not None:
+        events = list(events)
+        for conflict in resource_report["conflicts"]:
+            events.append(SafetyEvent(conflict["kind"], conflict["resource_id"], tuple(conflict["trains"]),
+                                      conflict["time_hrs"], 0.0, 0.0, 0.0))
+        if resource_report["conflicts"] or resource_report["submitted_errors"] or not tier1.passed:
+            verdict = "REJECT"
+        elif verdict == "ACCEPT" and (resource_report["coverage_status"] != "complete_model" or resource_report["schedule_deviations"]):
+            verdict = "DEGRADED"
     meta = {
-        "loco_type": loco_type,
-        "simulate_yard": simulate_yard,
+        "loco_type": settings.loco_type,
+        "simulate_yard": settings.simulate_yard,
+        "stressed_segments": list(scenario.stressed_segments),
         "tier1_passed": tier1.passed,
         "tier1_elapsed_ms": round(tier1.elapsed_ms, 2),
         "tier2_elapsed_ms": sim_ms,
-        **(extra_meta or {}),
+        **metadata,
     }
 
     payload = build_simulation_payload(
@@ -223,29 +257,60 @@ def _simulate_to_payload(
         plan=effective_plan,
         safety_events=events,
         verdict=verdict,
-        mitigated=mitigated,
+        mitigated=settings.mitigated and effective_plan.passenger_context is None,
         intervention_delay_s=delays,
-        dt_sample_s=dt_sample_s,
+        dt_sample_s=settings.dt_sample_s,
         metadata=meta,
     )
+    if resource_report is not None:
+        from .passenger_telemetry import add_passenger_payload
+        add_passenger_payload(payload, effective_plan, resource_report)
     run_id = uuid.uuid4().hex[:12]
     payload["run_id"] = run_id
-    _store_run(run_id, payload)
-    return run_id, payload
+    run = StoredRun(effective_plan, settings, scenario, metadata, out_run, payload)
+    with _store_lock:
+        _RUN_STORE[run_id] = run
+        if len(_RUN_STORE) > MAX_CACHED_RUNS:
+            _RUN_STORE.popitem(last=False)
+    return run
+
+
+def _reroute(plan: Plan, train_id: str, segment_id: str) -> Plan:
+    train = next((t for t in plan.trains if t.id == train_id), None)
+    if train is None:
+        raise HTTPException(422, f"Train {train_id} is absent from the displayed run.")
+    if segment_id not in {s.id for s in plan.segments}:
+        raise HTTPException(422, f"Unknown corridor {segment_id} in the displayed run.")
+    if train.segment_id == segment_id:
+        return plan
+    if plan.passenger_context is not None:
+        raise HTTPException(422, "Passenger-aware v1 uses fixed routes; regenerate the schedule for a different resource path.")
+    compatible = any(
+        t.segment_id == segment_id and (t.origin, t.destination) == (train.origin, train.destination)
+        for t in plan.trains
+    )
+    if not compatible:
+        raise HTTPException(422, "The proposed corridor does not serve the train's origin and destination.")
+    trains = [t.model_copy(update={"segment_id": segment_id}) if t.id == train_id else t for t in plan.trains]
+    return plan.model_copy(update={"trains": trains})
 
 
 def run_control_request(req: SimControlRequest) -> Tuple[str, dict]:
-    plan, opt_s, convoys_count = _get_or_build_plan(req.n_cargos)
+    if req.passenger_aware:
+        from Module3.passenger.pipeline import solve_passenger
+        cargos = fetch_actual_cargos_from_module2()[:req.n_cargos]
+        trains = provision_fleet_for_corridors(cargos)
+        segments = build_track_infrastructure(trains)
+        started = time.perf_counter()
+        result = solve_passenger(trains, cargos, segments, seed=req.passenger_seed, use_model=req.use_stgnn,
+                                 cutoff=req.observation_cutoff_hrs, loco_type=req.loco_type)
+        plan = plan_from_solver_result(result, trains, cargos, segments)
+        opt_s, convoys_count = time.perf_counter()-started, 0
+    else:
+        plan, opt_s, convoys_count = _get_or_build_plan(req.n_cargos)
 
     if req.reroute_train_id and req.reroute_segment_id:
-        trains_up = [
-            tr.model_copy(update={"segment_id": req.reroute_segment_id}) if tr.id == req.reroute_train_id else tr
-            for tr in plan.trains
-        ]
-        segs_up = list(plan.segments)
-        if segs_up and not any(s.id == req.reroute_segment_id for s in segs_up):
-            segs_up.append(segs_up[0].model_copy(update={"id": req.reroute_segment_id}))
-        plan = plan.model_copy(update={"trains": trains_up, "segments": segs_up})
+        plan = _reroute(plan, req.reroute_train_id, req.reroute_segment_id)
 
     breakdowns: Tuple[Breakdown, ...] = ()
     if req.inject_breakdown and plan.train_sequence:
@@ -274,23 +339,14 @@ def run_control_request(req: SimControlRequest) -> Tuple[str, dict]:
         if any(t.id == req.inject_delay_train_id for t in plan.trains):
             delays = (Delay(train_id=req.inject_delay_train_id, hours=req.delay_hrs),)
 
-    scenario = Scenario(name="ui_control", delays=delays, breakdowns=breakdowns) if (delays or breakdowns) else None
-    return _simulate_to_payload(
-        plan=plan,
-        loco_type=req.loco_type,
-        simulate_yard=req.simulate_yard,
-        mitigated=req.mitigated,
-        v2v_headway_s=req.v2v_headway_s,
-        dt_sample_s=req.dt_sample_s,
-        scenario=scenario,
-        force_headway_s=req.force_headway_s,
-        extra_meta={
-            "n_cargos": req.n_cargos,
-            "convoys_formed": convoys_count,
-            "optimizer_duration_s": opt_s,
-            "inject_breakdown": req.inject_breakdown,
-        },
-    )
+    scenario = Scenario(name="ui_control", delays=delays, breakdowns=breakdowns)
+    run = _simulate(plan, req, scenario, {
+        "n_cargos": req.n_cargos,
+        "convoys_formed": convoys_count,
+        "optimizer_duration_s": opt_s,
+        "inject_breakdown": req.inject_breakdown,
+    })
+    return run.payload["run_id"], run.payload
 
 
 app = FastAPI(
@@ -299,6 +355,8 @@ app = FastAPI(
     version="1.0.0",
 )
 
+# Compress bulk replay frames for clients advertising gzip.
+app.add_middleware(GZipMiddleware, minimum_size=4096, compresslevel=4)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -339,56 +397,68 @@ def run_simulation(req: SimControlRequest) -> dict:
 
 @app.post("/api/v1/sim/plan")
 def run_custom_plan(req: CustomPlanRequest) -> dict:
-    _, payload = _simulate_to_payload(
-        plan=req.plan,
-        loco_type=req.loco_type,
-        simulate_yard=req.simulate_yard,
-        mitigated=req.mitigated,
-        v2v_headway_s=req.v2v_headway_s,
-        dt_sample_s=req.dt_sample_s,
-        extra_meta={"convoys_formed": len(req.plan.convoys)},
-    )
-    return payload
+    return _simulate(req.plan, req, Scenario(), {"convoys_formed": len(req.plan.convoys)}).payload
 
 
 @app.get("/api/v1/sim/runs/{run_id}")
 def get_run(run_id: str) -> dict:
-    if run_id not in _RUN_STORE:
-        raise HTTPException(status_code=404, detail=f"Simulation run '{run_id}' not found.")
-    return _RUN_STORE[run_id]
+    return _lookup_run(run_id).payload
 
 
-@app.post("/execute-co-sim", response_model=SimResult)
-def execute_co_sim(req: SimRequest) -> SimResult:
-    """Gatekeeper HTTP endpoint matching FreightOS Master Spec Section 6.7 / yet_to_do.txt #1."""
-    plan, _, _ = _get_or_build_plan(30)
-    # Apply route_override onto target train if present; otherwise evaluate full active plan
-    trains_updated = []
-    found = False
-    for tr in plan.trains:
-        if tr.id == req.train_agent:
-            found = True
-            trains_updated.append(tr.model_copy(update={"segment_id": req.route_override or tr.segment_id}))
-        else:
-            trains_updated.append(tr)
+@app.get("/api/v1/sim/runs/{run_id}/context")
+def get_run_context(run_id: str) -> dict:
+    run = _lookup_run(run_id)
+    keys = ("run_id", "network_source", "verdict", "trains", "corridors", "stations", "safety_events")
+    passenger = run.payload.get("passenger")
+    return {**{key: run.payload[key] for key in keys}, "cargos": [c.model_dump() for c in run.plan.cargos],
+            "passenger": ({key: passenger[key] for key in ("coverage_status", "gaps", "forecast_status", "conflicts", "unscheduled_trains")}
+                          if passenger is not None else None)}
 
-    segments_updated = list(plan.segments)
-    if req.route_override and not any(s.id == req.route_override for s in segments_updated):
-        segments_updated.append(segments_updated[0].model_copy(update={"id": req.route_override}))
 
-    eval_plan = plan.model_copy(update={"trains": trains_updated, "segments": segments_updated})
-    baseline_run = simulate_plan(plan, loco="WAG_9", yard=YardParams())
-    proposed_run = simulate_plan(eval_plan, loco="WAG_9", yard=YardParams(), v2v_headway_hrs=0.05)
-    assessment = assess(proposed_run, eval_plan)
+@app.post("/execute-co-sim", response_model=RunValidationResult)
+def execute_co_sim(req: SimRequest) -> RunValidationResult:
+    source = _lookup_run(req.run_id)
+    plan = _reroute(source.plan, req.train_agent, req.route_override)
+    train_id = req.train_agent
+    if req.wagons:
+        raise HTTPException(422, "This plan models cargo allocations and has no individual wagon IDs.")
+    if req.loco_type and req.loco_type != source.settings.loco_type:
+        raise HTTPException(422, "Select the proposed locomotive in the dashboard and run the simulation again.")
 
-    target_id = req.train_agent if found else eval_plan.train_sequence[0]
-    eta = assessment.mitigated.arrivals_hrs.get(target_id, 0.0)
-    delay_red = delay_reduction_pct(baseline_run, assessment.mitigated, eval_plan, train_id=target_id if found else None)
-    return SimResult(
-        headway_safety_violations=assessment.violation_count,
-        hazard_location=assessment.hazard_location,
-        delay_reduction_percentage=round(delay_red, 2),
-        estimated_arrival_time=round(eta, 2),
+    scenario = source.scenario
+    if req.delay_hrs:
+        # The simulator accepts one total delay per train.
+        prior = sum(d.hours for d in scenario.delays if d.train_id == train_id)
+        others = tuple(d for d in scenario.delays if d.train_id != train_id)
+        scenario = replace(scenario, delays=others + (Delay(train_id, prior + req.delay_hrs),))
+    if req.breakdown_at_km is not None:
+        if any(b.train_id == train_id for b in scenario.breakdowns):
+            raise HTTPException(422, "The run already has a breakdown on this train.")
+        scenario = replace(scenario, breakdowns=scenario.breakdowns + (Breakdown(train_id, req.breakdown_at_km, 1.25),))
+
+    settings = source.settings
+    if req.force_headway_s is not None:
+        if sum(t.segment_id == req.route_override for t in plan.trains) < 2:
+            raise HTTPException(422, "A headway check requires a second train on the proposed corridor.")
+        settings = settings.model_copy(update={"force_headway_s": req.force_headway_s})
+    evaluated = _simulate(plan, settings, scenario, {
+        **source.metadata, "source_run_id": req.run_id, "inject_breakdown": bool(scenario.breakdowns),
+    }, stress_train=train_id, apply_headway_stress=req.force_headway_s is not None)
+    payload = evaluated.payload
+    events = payload["safety_events"]
+    if train_id not in evaluated.result.arrivals_hrs:
+        raise HTTPException(422, "The selected freight train is unscheduled; its cargo is deferred.")
+    return RunValidationResult(
+        run_id=req.run_id,
+        evaluated_run_id=payload["run_id"],
+        tier1_passed=payload["summary"]["tier1_passed"],
+        verdict=payload["verdict"],
+        headway_safety_violations=len(events),
+        hazard_location=events[0]["location"] if events else None,
+        estimated_arrival_time=evaluated.result.arrivals_hrs[train_id],
+        delay_reduction_percentage=delay_reduction_pct(source.result, evaluated.result, plan, train_id),
+        coverage_status=payload.get("passenger", {}).get("coverage_status", "not_assessed"),
+        resource_conflicts=len(payload.get("passenger", {}).get("conflicts", [])),
     )
 
 
@@ -409,14 +479,19 @@ def _init_message(payload: dict) -> dict:
         "trains": payload["trains"],
         "trips": payload["trips"],
         "safety_events": payload["safety_events"],
+        "passenger": payload.get("passenger"),
     }
 
 
 async def _stream_session(websocket: WebSocket, initial_run_id: Optional[str] = None) -> None:
     await websocket.accept()
 
-    if initial_run_id and initial_run_id in _RUN_STORE:
-        payload = _RUN_STORE[initial_run_id]
+    if initial_run_id:
+        try:
+            payload = _lookup_run(initial_run_id).payload
+        except HTTPException:
+            await websocket.close(code=1008, reason="Simulation run unavailable")
+            return
     else:
         _, payload = run_control_request(SimControlRequest())
 

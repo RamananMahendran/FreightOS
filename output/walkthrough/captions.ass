@@ -1,0 +1,64 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1600
+PlayResY: 1120
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Caption,Segoe UI,27,&H00FFFFFF,&H000000FF,&H000B1007,&H000B1007,0,0,0,0,100,100,0,0,1,0,0,2,65,65,25,1
+Style: Chapter,Segoe UI,22,&H00D1DF52,&H000000FF,&H001E1107,&H001E1107,-1,0,0,0,100,100,0,0,3,8,0,8,410,410,28,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.30,0:00:03.79,Caption,,0,0,0,,Welcome to FreightOS, a freight rail digital twin.
+Dialogue: 0,0:00:04.14,0:00:09.79,Caption,,0,0,0,,This walkthrough uses the running application, with real simulation results and Copilot decisions.
+Dialogue: 0,0:00:11.65,0:00:15.98,Caption,,0,0,0,,The planner uses the project's existing demand export and Chennai rail network.
+Dialogue: 0,0:00:16.33,0:00:24.17,Caption,,0,0,0,,Choose sixty cargos, the heavy-haul locomotive, and moving-block protection. We'll disable yard handling\Nfor the baseline.
+Dialogue: 0,0:00:26.01,0:00:29.92,Caption,,0,0,0,,Run Digital Twin optimizes the plan and simulates train movements.
+Dialogue: 0,0:00:30.27,0:00:36.59,Caption,,0,0,0,,The header identifies this run and its safety verdict. WebSocket telemetry updates the trains on the\Nmap.
+Dialogue: 0,0:00:38.45,0:00:43.38,Caption,,0,0,0,,Select a train to focus the map and inspect its speed, position, and operating state.
+Dialogue: 0,0:00:43.73,0:00:49.12,Caption,,0,0,0,,Pause, change playback speed, or scrub the timeline to inspect a specific moment.
+Dialogue: 0,0:00:50.96,0:00:55.12,Caption,,0,0,0,,REST Replay provides client-side playback of a simulation response.
+Dialogue: 0,0:00:55.47,0:01:00.49,Caption,,0,0,0,,Restart the timeline and accelerate playback to review the route as trains move through the network.
+Dialogue: 0,0:01:03.76,0:01:08.00,Caption,,0,0,0,,Enable yard handling to include loading, slot queues, and crew dwell.
+Dialogue: 0,0:01:08.35,0:01:14.36,Caption,,0,0,0,,Running again creates a new scenario. The timeline and fleet states reflect the added yard activity.
+Dialogue: 0,0:01:16.19,0:01:20.23,Caption,,0,0,0,,Next, inject a mid-line breakdown with yard handling disabled.
+Dialogue: 0,0:01:20.58,0:01:27.18,Caption,,0,0,0,,The breakdown is configured at thirty kilometres for seventy-five minutes. We seek to the recorded\Ndwelling state.
+Dialogue: 0,0:01:28.76,0:01:32.84,Caption,,0,0,0,,Now test a thirty-second headway with moving-block mitigation disabled.
+Dialogue: 0,0:01:33.19,0:01:39.92,Caption,,0,0,0,,The safety panel exposes the resulting violations. Clicking an alert jumps directly to the event and its\Nlocation.
+Dialogue: 0,0:01:41.75,0:01:45.61,Caption,,0,0,0,,Enable moving-block mitigation and rerun the same stress scenario.
+Dialogue: 0,0:01:45.96,0:01:54.67,Caption,,0,0,0,,Compare the verdict, safety alerts, and intervention delay. Protection is evaluated by the simulator,\Nnot assumed to guarantee approval.
+Dialogue: 0,0:01:56.48,0:02:00.82,Caption,,0,0,0,,Clear the stress controls and run a fresh baseline before using the Copilot.
+Dialogue: 0,0:02:01.17,0:02:06.23,Caption,,0,0,0,,Each proposed change will be grounded against this displayed run and its actual train allocation.
+Dialogue: 0,0:02:08.05,0:02:12.71,Caption,,0,0,0,,The Safe Copilot can answer network questions using retrieved project facts.
+Dialogue: 0,0:02:13.06,0:02:21.09,Caption,,0,0,0,,For this repeatable demo, we use the grounded fallback with the language model disabled. Open the\Nretrieved sources to inspect its evidence.
+Dialogue: 0,0:02:22.92,0:02:26.41,Caption,,0,0,0,,The hallucination guard tests a train that does not exist.
+Dialogue: 0,0:02:26.76,0:02:31.20,Caption,,0,0,0,,The proposal is flagged because its target cannot be grounded in the displayed run.
+Dialogue: 0,0:02:33.02,0:02:35.96,Caption,,0,0,0,,Now request a two-hour hold for a real train.
+Dialogue: 0,0:02:36.31,0:02:42.74,Caption,,0,0,0,,Review the train, corridor, and run identifier. Testing without confirmation is blocked by Gate One.
+Dialogue: 0,0:02:44.57,0:02:48.59,Caption,,0,0,0,,Confirm the proposal to run Gate Two, the physical simulation.
+Dialogue: 0,0:02:48.94,0:02:56.29,Caption,,0,0,0,,This hold is approved. Its audit record links the original run, evaluated run, operator, and decision.
+Dialogue: 0,0:02:58.12,0:03:02.52,Caption,,0,0,0,,For the same train, request a ten-second headway and confirm the test.
+Dialogue: 0,0:03:02.87,0:03:09.61,Caption,,0,0,0,,The simulator rejects the proposal and records the safety violation. The original baseline remains on\Nscreen.
+Dialogue: 0,0:03:11.44,0:03:15.38,Caption,,0,0,0,,Open Replay evaluated run, then select the clearance alert.
+Dialogue: 0,0:03:15.73,0:03:23.28,Caption,,0,0,0,,The dashboard loads the exact evaluated scenario and jumps to the failure. The run identifier matches\Nthe decision's audit record.
+Dialogue: 0,0:03:25.12,0:03:32.35,Caption,,0,0,0,,FreightOS combines configurable planning, train telemetry, disruption testing, grounded proposals, and\Ntraceable decisions.
+Dialogue: 0,0:03:32.70,0:03:37.63,Caption,,0,0,0,,This is a simulation demonstration; no command is sent to a live railway system.
+Dialogue: 1,0:00:00.00,0:00:11.35,Chapter,,0,0,0,,FreightOS | Live application walkthrough
+Dialogue: 1,0:00:11.35,0:00:25.71,Chapter,,0,0,0,,01 | Configure demand and locomotive
+Dialogue: 1,0:00:25.71,0:00:38.14,Chapter,,0,0,0,,02 | Run the digital twin
+Dialogue: 1,0:00:38.15,0:00:50.66,Chapter,,0,0,0,,03 | Inspect trains and control time
+Dialogue: 1,0:00:50.66,0:01:03.46,Chapter,,0,0,0,,04 | REST playback
+Dialogue: 1,0:01:03.46,0:01:15.88,Chapter,,0,0,0,,05 | Yard loading and dwell
+Dialogue: 1,0:01:15.89,0:01:28.46,Chapter,,0,0,0,,06 | Mid-line breakdown scenario
+Dialogue: 1,0:01:28.46,0:01:41.45,Chapter,,0,0,0,,07 | Headway stress and safety alerts
+Dialogue: 1,0:01:41.45,0:01:56.18,Chapter,,0,0,0,,08 | Compare moving-block mitigation
+Dialogue: 1,0:01:56.18,0:02:07.75,Chapter,,0,0,0,,09 | Restore a clean baseline
+Dialogue: 1,0:02:07.75,0:02:22.62,Chapter,,0,0,0,,10 | Ask a grounded network question
+Dialogue: 1,0:02:22.62,0:02:32.72,Chapter,,0,0,0,,11 | Reject an invented train
+Dialogue: 1,0:02:32.72,0:02:44.27,Chapter,,0,0,0,,12 | Gate 1: explicit confirmation
+Dialogue: 1,0:02:44.27,0:02:57.82,Chapter,,0,0,0,,13 | Gate 2: simulation and audit
+Dialogue: 1,0:02:57.82,0:03:11.14,Chapter,,0,0,0,,14 | Reject an unsafe proposal
+Dialogue: 1,0:03:11.14,0:03:24.82,Chapter,,0,0,0,,15 | Replay the evaluated run
+Dialogue: 1,0:03:24.82,0:03:39.16,Chapter,,0,0,0,,FreightOS | Plan, simulate, verify, replay

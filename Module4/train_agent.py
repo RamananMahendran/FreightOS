@@ -23,7 +23,7 @@ class TrainAgent(mesa.Agent):
                  load_tons: float = 0.0, unload_tons: float = 0.0,
                  yard=None, yard_arrival_s: float = 0.0,
                  headway_hold_s: Optional[float] = None,
-                 closures=None):
+                 closures=None, scheduled_depart_s=None):
         super().__init__(model)
         self.priority, self.load_tons, self.unload_tons = priority, load_tons, unload_tons
         self.yard, self.yard_arrival_s = yard, yard_arrival_s
@@ -33,6 +33,7 @@ class TrainAgent(mesa.Agent):
         self.segment, self.profile = segment, profile
         self.headway_hold_s = headway_hold_s
         self.closures = list(closures or [])
+        self.scheduled_depart_s = scheduled_depart_s
         self.status = Status.WAITING
         self.depart_s: Optional[float] = None
         self.arrive_s: Optional[float] = None
@@ -53,6 +54,8 @@ class TrainAgent(mesa.Agent):
         else:
             yield env.timeout(self.ready_s)
         self.status = Status.QUEUED
+        if self.scheduled_depart_s is not None and env.now < self.scheduled_depart_s:
+            yield env.timeout(self.scheduled_depart_s-env.now)
         if predecessor_departed is not None:
             yield predecessor_departed
         for c in self.closures:

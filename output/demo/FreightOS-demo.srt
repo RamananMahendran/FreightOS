@@ -1,0 +1,47 @@
+1
+00:00:00,000 --> 00:00:04,893
+FreightOS connects freight planning with a digital twin and a safety-checked Copilot.
+
+2
+00:00:05,443 --> 00:00:09,167
+Route data and demand forecasts feed the optimizer.
+
+3
+00:00:09,167 --> 00:00:14,961
+The digital twin tests the plan, while the Copilot grounds and checks proposed changes.
+
+4
+00:00:15,511 --> 00:00:20,689
+This recorded demo uses sixty cargos, ten trains, and five corridors.
+
+5
+00:00:20,689 --> 00:00:25,053
+The baseline simulation passes with zero safety violations.
+
+6
+00:00:25,603 --> 00:00:29,027
+First, request a two-hour train hold.
+
+7
+00:00:29,027 --> 00:00:34,271
+After operator confirmation, the simulator approves it and saves an audit record.
+
+8
+00:00:34,821 --> 00:00:38,874
+Next, test a ten-second headway for the same train.
+
+9
+00:00:38,874 --> 00:00:43,213
+The simulator rejects it because the departure point is still occupied.
+
+10
+00:00:43,763 --> 00:00:48,407
+Replay opens the exact evaluated run and locates the clearance failure.
+
+11
+00:00:48,407 --> 00:00:53,365
+The original plan stays unchanged, and both decisions remain auditable.
+
+12
+00:00:53,915 --> 00:00:59,624
+FreightOS brings planning, simulation, and explainable decision checks into one workflow.

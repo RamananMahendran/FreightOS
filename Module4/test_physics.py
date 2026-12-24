@@ -1,9 +1,50 @@
+from dataclasses import replace
+
 import pytest
 from hypothesis import given, settings, strategies as st
 from Module4.params import IDEAL, LOCOS
-from Module4.physics import braking_distance_m, accel_mps2, build_profile
+from Module4.physics import braking_distance_m, accel_mps2, build_profile, running_resistance_n
 
 WAG9 = LOCOS["WAG_9"]
+
+
+@pytest.mark.parametrize("name, power_w, force_n", [
+    ("WAG_9", 4_500_000, 460_000),
+    ("WAG_12B", 9_000_000, 706_000),
+    ("WDG_4D", 3_094_654.47, 540_000),
+])
+def test_traction_ratings_and_force_curve(name, power_w, force_n):
+    loco = LOCOS[name]
+    assert loco.power_w == pytest.approx(power_w, abs=0.01)
+    assert loco.tractive_effort_n == force_n
+    mass = 4_000_000
+    assert accel_mps2(0, mass, loco) * mass == pytest.approx(force_n - 25265.839428)
+    assert accel_mps2(20, mass, loco) * mass == pytest.approx(power_w / 20 - 69749.1384552)
+
+
+@pytest.mark.parametrize("kmh, kgf_per_t", [
+    (0, 0.6438797), (40, 1.1799349), (80, 1.9503261), (100, 2.4233977),
+])
+def test_loaded_boxn_davis_force(kmh, kgf_per_t):
+    for mass_t in (1000, 4000):
+        force = running_resistance_n(kmh / 3.6, mass_t * 1000, WAG9)
+        assert force == pytest.approx(kgf_per_t * mass_t * 9.81, rel=1e-9)
+
+
+def test_starting_reserve_only_applies_at_rest():
+    required_n = 4 * 4000 * 9.81
+    weak = replace(WAG9, tractive_effort_n=required_n - 1)
+    assert accel_mps2(0, 4e6, weak) == 0
+    assert accel_mps2(1, 4e6, weak) > 0
+    assert accel_mps2(0, 4e6, replace(weak, tractive_effort_n=required_n)) > 0
+
+
+def test_custom_and_ideal_resistance_overrides():
+    custom = replace(WAG9, rolling_resistance=0.002)
+    for speed in (0, 20):
+        assert running_resistance_n(speed, 4e6, IDEAL) == 0
+        assert running_resistance_n(speed, 4e6, custom) == pytest.approx(78480)
+
 
 def test_braking_distance_formula():
     assert braking_distance_m(20, 0.5) == pytest.approx(400.0)

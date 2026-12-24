@@ -15,7 +15,7 @@ from dataclasses import dataclass, replace
 from typing import Dict, List
 import numpy as np
 from .cosim import SimRun, TrainRun
-from .kpi import SafetyConfig, SafetyEvent, SafetyReport, _decel, evaluate_safety
+from .kpi import SafetyConfig, SafetyEvent, SafetyReport, _decel, _leader_decel, evaluate_safety
 from .physics import Phase, SpeedProfile, accel_mps2
 from .schemas import Plan
 
@@ -32,7 +32,7 @@ def _controlled_trajectory(rb: TrainRun, ra: TrainRun, loco_b, loco_a, cfg: Safe
     on_line = tg < arr_a
 
     b, b_em = _decel(loco_b, cfg.follower_decel), loco_b.emergency_decel_mps2
-    b_l = _decel(loco_a, cfg.leader_decel)
+    b_l = _leader_decel(loco_a, cfg)
     tau_r = cfg.comm_latency_s + loco_b.brake_delay_s
     mass = rb.mass_t * 1000.0
 
@@ -40,6 +40,7 @@ def _controlled_trajectory(rb: TrainRun, ra: TrainRun, loco_b, loco_a, cfg: Safe
     x = v = 0.0
     events: List[SafetyEvent] = []
     in_margin = in_coll = False
+    reference = rb.profile.phases[0]
     k = 0
     while L - x > 0.5 and k * dt < max_hours * HRS:
         t_abs = dep_b + k * dt
@@ -48,8 +49,18 @@ def _controlled_trajectory(rb: TrainRun, ra: TrainRun, loco_b, loco_a, cfg: Safe
         if lead:
             avail = xl[k] - cfg.train_length_m - x - cfg.standstill_margin_m + vl[k] ** 2 / (2 * b_l)
             v_safe = 0.0 if avail <= 0 else -b * tau_r + np.sqrt((b * tau_r) ** 2 + 2 * b * avail)
-        v_target = min(v_lim, np.sqrt(2 * b * max(L - x, 0.0)))
+        # Solve (v + w) dt / 2 + w**2 / (2 b) = remaining distance
+        # for next speed w. Using the current position brakes one step late.
+        half_step = b * dt / 2
+        remaining = max(L - x - v * dt / 2, 0.0)
+        v_target = min(v_lim, np.sqrt(half_step**2 + 2 * b * remaining) - half_step)
         a = accel_mps2(v, mass, loco_b)
+        if reference.kind == "track":
+            ahead = x + v * dt + 0.5 * max(a, 0.0) * dt**2
+            # Respect the free trajectory's braking envelope at the next chainage.
+            # The terminal stop is already handled by v_target.
+            if ahead < L:
+                v_target = min(v_target, np.interp(ahead, reference._xs, reference._vs))
         v_new = min(v + max(a, 0.0) * dt, v_target, v_safe)
         v_new = max(v_new, v - b_em * dt, 0.0)
         if lead:

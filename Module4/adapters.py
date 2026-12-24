@@ -10,9 +10,11 @@ DEFAULT_SPEED_LIMIT_KMH = 80.0
 
 def segment_geometry(seg: Segment) -> Tuple[float, float]:
     """Returns (length_m, v_limit_mps) for a segment.
-    Uses traversing_time_hrs * speed_limit to derive physical track length.
+    Legacy plans without route geometry derive length from transit time.
     """
-    v_mps = DEFAULT_SPEED_LIMIT_KMH / 3.6
+    v_mps = (seg.speed_limit_kmh or DEFAULT_SPEED_LIMIT_KMH) / 3.6
+    if seg.distance_km is not None:
+        return seg.distance_km * 1000.0, v_mps
     length_m = v_mps * (seg.traversing_time_hrs * 3600.0)
     return length_m, v_mps
 
@@ -40,6 +42,11 @@ def plan_from_solver_result(
         remaining_capacity=dict(sol["remaining_capacity"]),
         claimed_arrivals=dict(solver_result.get("train_arrivals") or {}) or None,
         convoys=convoys or [],
+        passenger_context=solver_result.get("passenger_context"),
+        resource_schedule=solver_result.get("resource_schedule", {}),
+        unscheduled_trains=solver_result.get("unscheduled_trains", {}),
+        passenger_actual=solver_result.get("passenger_actual", []),
+        schedule_snapshot=solver_result.get("schedule_snapshot"),
     )
 
 

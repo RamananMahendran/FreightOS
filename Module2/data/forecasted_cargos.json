@@ -1,1010 +1,1010 @@
 [
   {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732620_Coal_20261020",
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732620_Coal_20260102",
     "origin": "OSM_NODE_261716087",
     "destination": "OSM_NODE_5311732620",
     "commodity": "Coal",
-    "weight": 13.94,
+    "weight": 15.25,
     "priority": 0.8,
-    "due_date": "2026-10-20"
+    "due_date": "2026-01-02"
   },
   {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732620_Coal_20261021",
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732620_Coal_20260103",
     "origin": "OSM_NODE_261716087",
     "destination": "OSM_NODE_5311732620",
     "commodity": "Coal",
-    "weight": 14.33,
+    "weight": 12.65,
     "priority": 0.8,
-    "due_date": "2026-10-21"
+    "due_date": "2026-01-03"
   },
   {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732620_Coal_20261022",
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732620_Coal_20260104",
     "origin": "OSM_NODE_261716087",
     "destination": "OSM_NODE_5311732620",
     "commodity": "Coal",
-    "weight": 14.18,
+    "weight": 12.2,
     "priority": 0.8,
-    "due_date": "2026-10-22"
+    "due_date": "2026-01-04"
   },
   {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732620_Coal_20261023",
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732620_Coal_20260105",
     "origin": "OSM_NODE_261716087",
     "destination": "OSM_NODE_5311732620",
     "commodity": "Coal",
-    "weight": 14.3,
+    "weight": 15.45,
     "priority": 0.8,
-    "due_date": "2026-10-23"
+    "due_date": "2026-01-05"
   },
   {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732620_Coal_20261024",
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732620_Coal_20260106",
     "origin": "OSM_NODE_261716087",
     "destination": "OSM_NODE_5311732620",
     "commodity": "Coal",
-    "weight": 10.8,
+    "weight": 16.0,
     "priority": 0.8,
-    "due_date": "2026-10-24"
+    "due_date": "2026-01-06"
   },
   {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732620_Coal_20261025",
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732620_Coal_20260107",
     "origin": "OSM_NODE_261716087",
     "destination": "OSM_NODE_5311732620",
     "commodity": "Coal",
-    "weight": 10.66,
+    "weight": 15.56,
     "priority": 0.8,
-    "due_date": "2026-10-25"
+    "due_date": "2026-01-07"
   },
   {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732620_Coal_20261026",
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732620_Coal_20260108",
     "origin": "OSM_NODE_261716087",
     "destination": "OSM_NODE_5311732620",
     "commodity": "Coal",
-    "weight": 14.05,
+    "weight": 15.69,
     "priority": 0.8,
-    "due_date": "2026-10-26"
+    "due_date": "2026-01-08"
   },
   {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732620_Coal_20261027",
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732620_Coal_20260109",
     "origin": "OSM_NODE_261716087",
     "destination": "OSM_NODE_5311732620",
     "commodity": "Coal",
-    "weight": 14.08,
+    "weight": 15.06,
     "priority": 0.8,
-    "due_date": "2026-10-27"
+    "due_date": "2026-01-09"
   },
   {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732620_Coal_20261028",
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732620_Coal_20260110",
     "origin": "OSM_NODE_261716087",
     "destination": "OSM_NODE_5311732620",
     "commodity": "Coal",
-    "weight": 14.09,
+    "weight": 13.29,
     "priority": 0.8,
-    "due_date": "2026-10-28"
+    "due_date": "2026-01-10"
   },
   {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732620_Coal_20261029",
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732620_Coal_20260111",
     "origin": "OSM_NODE_261716087",
     "destination": "OSM_NODE_5311732620",
     "commodity": "Coal",
-    "weight": 14.42,
+    "weight": 12.96,
     "priority": 0.8,
-    "due_date": "2026-10-29"
+    "due_date": "2026-01-11"
   },
   {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732620_Coal_20261030",
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732620_Coal_20260112",
     "origin": "OSM_NODE_261716087",
     "destination": "OSM_NODE_5311732620",
     "commodity": "Coal",
-    "weight": 14.24,
+    "weight": 15.13,
     "priority": 0.8,
-    "due_date": "2026-10-30"
+    "due_date": "2026-01-12"
   },
   {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732620_Coal_20261031",
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732620_Coal_20260113",
     "origin": "OSM_NODE_261716087",
     "destination": "OSM_NODE_5311732620",
     "commodity": "Coal",
-    "weight": 11.17,
+    "weight": 15.94,
     "priority": 0.8,
-    "due_date": "2026-10-31"
+    "due_date": "2026-01-13"
   },
   {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732620_Coal_20261101",
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732620_Coal_20260114",
     "origin": "OSM_NODE_261716087",
     "destination": "OSM_NODE_5311732620",
     "commodity": "Coal",
-    "weight": 10.91,
+    "weight": 16.06,
     "priority": 0.8,
-    "due_date": "2026-11-01"
+    "due_date": "2026-01-14"
   },
   {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732620_Coal_20261102",
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732620_Coal_20260115",
     "origin": "OSM_NODE_261716087",
     "destination": "OSM_NODE_5311732620",
     "commodity": "Coal",
-    "weight": 14.3,
+    "weight": 15.56,
     "priority": 0.8,
-    "due_date": "2026-11-02"
+    "due_date": "2026-01-15"
   },
   {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732624_Others_20261020",
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732624_Others_20260102",
     "origin": "OSM_NODE_261716087",
     "destination": "OSM_NODE_5311732624",
     "commodity": "Others",
-    "weight": 1.52,
+    "weight": 1.86,
     "priority": 0.5,
-    "due_date": "2026-10-20"
+    "due_date": "2026-01-02"
   },
   {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732624_Others_20261021",
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732624_Others_20260103",
     "origin": "OSM_NODE_261716087",
     "destination": "OSM_NODE_5311732624",
     "commodity": "Others",
-    "weight": 1.48,
+    "weight": 1.41,
     "priority": 0.5,
-    "due_date": "2026-10-21"
+    "due_date": "2026-01-03"
   },
   {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732624_Others_20261022",
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732624_Others_20260104",
     "origin": "OSM_NODE_261716087",
     "destination": "OSM_NODE_5311732624",
     "commodity": "Others",
-    "weight": 1.49,
-    "priority": 0.5,
-    "due_date": "2026-10-22"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732624_Others_20261023",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5311732624",
-    "commodity": "Others",
-    "weight": 1.5,
-    "priority": 0.5,
-    "due_date": "2026-10-23"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732624_Others_20261024",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5311732624",
-    "commodity": "Others",
-    "weight": 1.14,
-    "priority": 0.5,
-    "due_date": "2026-10-24"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732624_Others_20261025",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5311732624",
-    "commodity": "Others",
-    "weight": 1.14,
-    "priority": 0.5,
-    "due_date": "2026-10-25"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732624_Others_20261026",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5311732624",
-    "commodity": "Others",
-    "weight": 1.59,
-    "priority": 0.5,
-    "due_date": "2026-10-26"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732624_Others_20261027",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5311732624",
-    "commodity": "Others",
-    "weight": 1.55,
-    "priority": 0.5,
-    "due_date": "2026-10-27"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732624_Others_20261028",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5311732624",
-    "commodity": "Others",
-    "weight": 1.53,
-    "priority": 0.5,
-    "due_date": "2026-10-28"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732624_Others_20261029",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5311732624",
-    "commodity": "Others",
-    "weight": 1.52,
-    "priority": 0.5,
-    "due_date": "2026-10-29"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732624_Others_20261030",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5311732624",
-    "commodity": "Others",
-    "weight": 1.53,
-    "priority": 0.5,
-    "due_date": "2026-10-30"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732624_Others_20261031",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5311732624",
-    "commodity": "Others",
-    "weight": 1.2,
-    "priority": 0.5,
-    "due_date": "2026-10-31"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732624_Others_20261101",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5311732624",
-    "commodity": "Others",
-    "weight": 1.18,
-    "priority": 0.5,
-    "due_date": "2026-11-01"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732624_Others_20261102",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5311732624",
-    "commodity": "Others",
-    "weight": 1.57,
-    "priority": 0.5,
-    "due_date": "2026-11-02"
-  },
-  {
-    "id": "OSM_NODE_2605993507_OSM_NODE_261716087_Coal_20261020",
-    "origin": "OSM_NODE_2605993507",
-    "destination": "OSM_NODE_261716087",
-    "commodity": "Coal",
-    "weight": 13.68,
-    "priority": 0.8,
-    "due_date": "2026-10-20"
-  },
-  {
-    "id": "OSM_NODE_2605993507_OSM_NODE_261716087_Coal_20261021",
-    "origin": "OSM_NODE_2605993507",
-    "destination": "OSM_NODE_261716087",
-    "commodity": "Coal",
-    "weight": 13.72,
-    "priority": 0.8,
-    "due_date": "2026-10-21"
-  },
-  {
-    "id": "OSM_NODE_2605993507_OSM_NODE_261716087_Coal_20261022",
-    "origin": "OSM_NODE_2605993507",
-    "destination": "OSM_NODE_261716087",
-    "commodity": "Coal",
-    "weight": 13.58,
-    "priority": 0.8,
-    "due_date": "2026-10-22"
-  },
-  {
-    "id": "OSM_NODE_2605993507_OSM_NODE_261716087_Coal_20261023",
-    "origin": "OSM_NODE_2605993507",
-    "destination": "OSM_NODE_261716087",
-    "commodity": "Coal",
-    "weight": 13.99,
-    "priority": 0.8,
-    "due_date": "2026-10-23"
-  },
-  {
-    "id": "OSM_NODE_2605993507_OSM_NODE_261716087_Coal_20261024",
-    "origin": "OSM_NODE_2605993507",
-    "destination": "OSM_NODE_261716087",
-    "commodity": "Coal",
-    "weight": 10.25,
-    "priority": 0.8,
-    "due_date": "2026-10-24"
-  },
-  {
-    "id": "OSM_NODE_2605993507_OSM_NODE_261716087_Coal_20261025",
-    "origin": "OSM_NODE_2605993507",
-    "destination": "OSM_NODE_261716087",
-    "commodity": "Coal",
-    "weight": 10.49,
-    "priority": 0.8,
-    "due_date": "2026-10-25"
-  },
-  {
-    "id": "OSM_NODE_2605993507_OSM_NODE_261716087_Coal_20261026",
-    "origin": "OSM_NODE_2605993507",
-    "destination": "OSM_NODE_261716087",
-    "commodity": "Coal",
-    "weight": 13.68,
-    "priority": 0.8,
-    "due_date": "2026-10-26"
-  },
-  {
-    "id": "OSM_NODE_2605993507_OSM_NODE_261716087_Coal_20261027",
-    "origin": "OSM_NODE_2605993507",
-    "destination": "OSM_NODE_261716087",
-    "commodity": "Coal",
-    "weight": 14.21,
-    "priority": 0.8,
-    "due_date": "2026-10-27"
-  },
-  {
-    "id": "OSM_NODE_2605993507_OSM_NODE_261716087_Coal_20261028",
-    "origin": "OSM_NODE_2605993507",
-    "destination": "OSM_NODE_261716087",
-    "commodity": "Coal",
-    "weight": 13.85,
-    "priority": 0.8,
-    "due_date": "2026-10-28"
-  },
-  {
-    "id": "OSM_NODE_2605993507_OSM_NODE_261716087_Coal_20261029",
-    "origin": "OSM_NODE_2605993507",
-    "destination": "OSM_NODE_261716087",
-    "commodity": "Coal",
-    "weight": 13.7,
-    "priority": 0.8,
-    "due_date": "2026-10-29"
-  },
-  {
-    "id": "OSM_NODE_2605993507_OSM_NODE_261716087_Coal_20261030",
-    "origin": "OSM_NODE_2605993507",
-    "destination": "OSM_NODE_261716087",
-    "commodity": "Coal",
-    "weight": 13.97,
-    "priority": 0.8,
-    "due_date": "2026-10-30"
-  },
-  {
-    "id": "OSM_NODE_2605993507_OSM_NODE_261716087_Coal_20261031",
-    "origin": "OSM_NODE_2605993507",
-    "destination": "OSM_NODE_261716087",
-    "commodity": "Coal",
-    "weight": 10.3,
-    "priority": 0.8,
-    "due_date": "2026-10-31"
-  },
-  {
-    "id": "OSM_NODE_2605993507_OSM_NODE_261716087_Coal_20261101",
-    "origin": "OSM_NODE_2605993507",
-    "destination": "OSM_NODE_261716087",
-    "commodity": "Coal",
-    "weight": 10.31,
-    "priority": 0.8,
-    "due_date": "2026-11-01"
-  },
-  {
-    "id": "OSM_NODE_2605993507_OSM_NODE_261716087_Coal_20261102",
-    "origin": "OSM_NODE_2605993507",
-    "destination": "OSM_NODE_261716087",
-    "commodity": "Coal",
-    "weight": 14.0,
-    "priority": 0.8,
-    "due_date": "2026-11-02"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732623_Coal_20261020",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5311732623",
-    "commodity": "Coal",
-    "weight": 13.8,
-    "priority": 0.8,
-    "due_date": "2026-10-20"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732623_Coal_20261021",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5311732623",
-    "commodity": "Coal",
-    "weight": 13.81,
-    "priority": 0.8,
-    "due_date": "2026-10-21"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732623_Coal_20261022",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5311732623",
-    "commodity": "Coal",
-    "weight": 13.8,
-    "priority": 0.8,
-    "due_date": "2026-10-22"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732623_Coal_20261023",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5311732623",
-    "commodity": "Coal",
-    "weight": 13.67,
-    "priority": 0.8,
-    "due_date": "2026-10-23"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732623_Coal_20261024",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5311732623",
-    "commodity": "Coal",
-    "weight": 10.34,
-    "priority": 0.8,
-    "due_date": "2026-10-24"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732623_Coal_20261025",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5311732623",
-    "commodity": "Coal",
-    "weight": 10.58,
-    "priority": 0.8,
-    "due_date": "2026-10-25"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732623_Coal_20261026",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5311732623",
-    "commodity": "Coal",
-    "weight": 13.63,
-    "priority": 0.8,
-    "due_date": "2026-10-26"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732623_Coal_20261027",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5311732623",
-    "commodity": "Coal",
-    "weight": 13.7,
-    "priority": 0.8,
-    "due_date": "2026-10-27"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732623_Coal_20261028",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5311732623",
-    "commodity": "Coal",
-    "weight": 13.74,
-    "priority": 0.8,
-    "due_date": "2026-10-28"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732623_Coal_20261029",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5311732623",
-    "commodity": "Coal",
-    "weight": 13.61,
-    "priority": 0.8,
-    "due_date": "2026-10-29"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732623_Coal_20261030",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5311732623",
-    "commodity": "Coal",
-    "weight": 13.85,
-    "priority": 0.8,
-    "due_date": "2026-10-30"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732623_Coal_20261031",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5311732623",
-    "commodity": "Coal",
-    "weight": 11.02,
-    "priority": 0.8,
-    "due_date": "2026-10-31"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732623_Coal_20261101",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5311732623",
-    "commodity": "Coal",
-    "weight": 10.61,
-    "priority": 0.8,
-    "due_date": "2026-11-01"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5311732623_Coal_20261102",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5311732623",
-    "commodity": "Coal",
-    "weight": 13.78,
-    "priority": 0.8,
-    "due_date": "2026-11-02"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5274094702_Fertilizers_20261020",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5274094702",
-    "commodity": "Fertilizers",
-    "weight": 1.45,
-    "priority": 0.5,
-    "due_date": "2026-10-20"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5274094702_Fertilizers_20261021",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5274094702",
-    "commodity": "Fertilizers",
-    "weight": 1.44,
-    "priority": 0.5,
-    "due_date": "2026-10-21"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5274094702_Fertilizers_20261022",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5274094702",
-    "commodity": "Fertilizers",
-    "weight": 1.46,
-    "priority": 0.5,
-    "due_date": "2026-10-22"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5274094702_Fertilizers_20261023",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5274094702",
-    "commodity": "Fertilizers",
-    "weight": 1.47,
-    "priority": 0.5,
-    "due_date": "2026-10-23"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5274094702_Fertilizers_20261024",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5274094702",
-    "commodity": "Fertilizers",
-    "weight": 1.15,
-    "priority": 0.5,
-    "due_date": "2026-10-24"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5274094702_Fertilizers_20261025",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5274094702",
-    "commodity": "Fertilizers",
-    "weight": 1.15,
-    "priority": 0.5,
-    "due_date": "2026-10-25"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5274094702_Fertilizers_20261026",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5274094702",
-    "commodity": "Fertilizers",
-    "weight": 1.44,
-    "priority": 0.5,
-    "due_date": "2026-10-26"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5274094702_Fertilizers_20261027",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5274094702",
-    "commodity": "Fertilizers",
-    "weight": 1.46,
-    "priority": 0.5,
-    "due_date": "2026-10-27"
-  },
-  {
-    "id": "OSM_NODE_261716087_OSM_NODE_5274094702_Fertilizers_20261028",
-    "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5274094702",
-    "commodity": "Fertilizers",
     "weight": 1.43,
     "priority": 0.5,
-    "due_date": "2026-10-28"
+    "due_date": "2026-01-04"
   },
   {
-    "id": "OSM_NODE_261716087_OSM_NODE_5274094702_Fertilizers_20261029",
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732624_Others_20260105",
     "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5274094702",
-    "commodity": "Fertilizers",
-    "weight": 1.45,
+    "destination": "OSM_NODE_5311732624",
+    "commodity": "Others",
+    "weight": 1.88,
     "priority": 0.5,
-    "due_date": "2026-10-29"
+    "due_date": "2026-01-05"
   },
   {
-    "id": "OSM_NODE_261716087_OSM_NODE_5274094702_Fertilizers_20261030",
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732624_Others_20260106",
     "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5274094702",
-    "commodity": "Fertilizers",
-    "weight": 1.5,
+    "destination": "OSM_NODE_5311732624",
+    "commodity": "Others",
+    "weight": 1.91,
     "priority": 0.5,
-    "due_date": "2026-10-30"
+    "due_date": "2026-01-06"
   },
   {
-    "id": "OSM_NODE_261716087_OSM_NODE_5274094702_Fertilizers_20261031",
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732624_Others_20260107",
     "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5274094702",
-    "commodity": "Fertilizers",
-    "weight": 1.13,
+    "destination": "OSM_NODE_5311732624",
+    "commodity": "Others",
+    "weight": 1.87,
     "priority": 0.5,
-    "due_date": "2026-10-31"
+    "due_date": "2026-01-07"
   },
   {
-    "id": "OSM_NODE_261716087_OSM_NODE_5274094702_Fertilizers_20261101",
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732624_Others_20260108",
     "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5274094702",
-    "commodity": "Fertilizers",
-    "weight": 1.13,
+    "destination": "OSM_NODE_5311732624",
+    "commodity": "Others",
+    "weight": 1.85,
     "priority": 0.5,
-    "due_date": "2026-11-01"
+    "due_date": "2026-01-08"
   },
   {
-    "id": "OSM_NODE_261716087_OSM_NODE_5274094702_Fertilizers_20261102",
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732624_Others_20260109",
     "origin": "OSM_NODE_261716087",
-    "destination": "OSM_NODE_5274094702",
-    "commodity": "Fertilizers",
+    "destination": "OSM_NODE_5311732624",
+    "commodity": "Others",
+    "weight": 1.91,
+    "priority": 0.5,
+    "due_date": "2026-01-09"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732624_Others_20260110",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5311732624",
+    "commodity": "Others",
     "weight": 1.44,
     "priority": 0.5,
-    "due_date": "2026-11-02"
+    "due_date": "2026-01-10"
   },
   {
-    "id": "OSM_NODE_2048191334_OSM_NODE_5311732624_Container Service_20261020",
-    "origin": "OSM_NODE_2048191334",
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732624_Others_20260111",
+    "origin": "OSM_NODE_261716087",
     "destination": "OSM_NODE_5311732624",
-    "commodity": "Container Service",
+    "commodity": "Others",
+    "weight": 1.5,
+    "priority": 0.5,
+    "due_date": "2026-01-11"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732624_Others_20260112",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5311732624",
+    "commodity": "Others",
+    "weight": 1.9,
+    "priority": 0.5,
+    "due_date": "2026-01-12"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732624_Others_20260113",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5311732624",
+    "commodity": "Others",
+    "weight": 1.82,
+    "priority": 0.5,
+    "due_date": "2026-01-13"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732624_Others_20260114",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5311732624",
+    "commodity": "Others",
+    "weight": 1.88,
+    "priority": 0.5,
+    "due_date": "2026-01-14"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732624_Others_20260115",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5311732624",
+    "commodity": "Others",
+    "weight": 1.89,
+    "priority": 0.5,
+    "due_date": "2026-01-15"
+  },
+  {
+    "id": "OSM_NODE_2605993507_OSM_NODE_261716087_Coal_20260102",
+    "origin": "OSM_NODE_2605993507",
+    "destination": "OSM_NODE_261716087",
+    "commodity": "Coal",
+    "weight": 15.6,
+    "priority": 0.8,
+    "due_date": "2026-01-02"
+  },
+  {
+    "id": "OSM_NODE_2605993507_OSM_NODE_261716087_Coal_20260103",
+    "origin": "OSM_NODE_2605993507",
+    "destination": "OSM_NODE_261716087",
+    "commodity": "Coal",
+    "weight": 11.88,
+    "priority": 0.8,
+    "due_date": "2026-01-03"
+  },
+  {
+    "id": "OSM_NODE_2605993507_OSM_NODE_261716087_Coal_20260104",
+    "origin": "OSM_NODE_2605993507",
+    "destination": "OSM_NODE_261716087",
+    "commodity": "Coal",
+    "weight": 11.27,
+    "priority": 0.8,
+    "due_date": "2026-01-04"
+  },
+  {
+    "id": "OSM_NODE_2605993507_OSM_NODE_261716087_Coal_20260105",
+    "origin": "OSM_NODE_2605993507",
+    "destination": "OSM_NODE_261716087",
+    "commodity": "Coal",
+    "weight": 15.11,
+    "priority": 0.8,
+    "due_date": "2026-01-05"
+  },
+  {
+    "id": "OSM_NODE_2605993507_OSM_NODE_261716087_Coal_20260106",
+    "origin": "OSM_NODE_2605993507",
+    "destination": "OSM_NODE_261716087",
+    "commodity": "Coal",
+    "weight": 15.57,
+    "priority": 0.8,
+    "due_date": "2026-01-06"
+  },
+  {
+    "id": "OSM_NODE_2605993507_OSM_NODE_261716087_Coal_20260107",
+    "origin": "OSM_NODE_2605993507",
+    "destination": "OSM_NODE_261716087",
+    "commodity": "Coal",
+    "weight": 15.59,
+    "priority": 0.8,
+    "due_date": "2026-01-07"
+  },
+  {
+    "id": "OSM_NODE_2605993507_OSM_NODE_261716087_Coal_20260108",
+    "origin": "OSM_NODE_2605993507",
+    "destination": "OSM_NODE_261716087",
+    "commodity": "Coal",
+    "weight": 16.15,
+    "priority": 0.8,
+    "due_date": "2026-01-08"
+  },
+  {
+    "id": "OSM_NODE_2605993507_OSM_NODE_261716087_Coal_20260109",
+    "origin": "OSM_NODE_2605993507",
+    "destination": "OSM_NODE_261716087",
+    "commodity": "Coal",
+    "weight": 15.2,
+    "priority": 0.8,
+    "due_date": "2026-01-09"
+  },
+  {
+    "id": "OSM_NODE_2605993507_OSM_NODE_261716087_Coal_20260110",
+    "origin": "OSM_NODE_2605993507",
+    "destination": "OSM_NODE_261716087",
+    "commodity": "Coal",
+    "weight": 12.57,
+    "priority": 0.8,
+    "due_date": "2026-01-10"
+  },
+  {
+    "id": "OSM_NODE_2605993507_OSM_NODE_261716087_Coal_20260111",
+    "origin": "OSM_NODE_2605993507",
+    "destination": "OSM_NODE_261716087",
+    "commodity": "Coal",
+    "weight": 12.74,
+    "priority": 0.8,
+    "due_date": "2026-01-11"
+  },
+  {
+    "id": "OSM_NODE_2605993507_OSM_NODE_261716087_Coal_20260112",
+    "origin": "OSM_NODE_2605993507",
+    "destination": "OSM_NODE_261716087",
+    "commodity": "Coal",
+    "weight": 16.03,
+    "priority": 0.8,
+    "due_date": "2026-01-12"
+  },
+  {
+    "id": "OSM_NODE_2605993507_OSM_NODE_261716087_Coal_20260113",
+    "origin": "OSM_NODE_2605993507",
+    "destination": "OSM_NODE_261716087",
+    "commodity": "Coal",
+    "weight": 16.19,
+    "priority": 0.8,
+    "due_date": "2026-01-13"
+  },
+  {
+    "id": "OSM_NODE_2605993507_OSM_NODE_261716087_Coal_20260114",
+    "origin": "OSM_NODE_2605993507",
+    "destination": "OSM_NODE_261716087",
+    "commodity": "Coal",
+    "weight": 15.39,
+    "priority": 0.8,
+    "due_date": "2026-01-14"
+  },
+  {
+    "id": "OSM_NODE_2605993507_OSM_NODE_261716087_Coal_20260115",
+    "origin": "OSM_NODE_2605993507",
+    "destination": "OSM_NODE_261716087",
+    "commodity": "Coal",
+    "weight": 15.56,
+    "priority": 0.8,
+    "due_date": "2026-01-15"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732623_Coal_20260102",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5311732623",
+    "commodity": "Coal",
+    "weight": 15.42,
+    "priority": 0.8,
+    "due_date": "2026-01-02"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732623_Coal_20260103",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5311732623",
+    "commodity": "Coal",
+    "weight": 12.14,
+    "priority": 0.8,
+    "due_date": "2026-01-03"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732623_Coal_20260104",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5311732623",
+    "commodity": "Coal",
+    "weight": 11.81,
+    "priority": 0.8,
+    "due_date": "2026-01-04"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732623_Coal_20260105",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5311732623",
+    "commodity": "Coal",
+    "weight": 14.96,
+    "priority": 0.8,
+    "due_date": "2026-01-05"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732623_Coal_20260106",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5311732623",
+    "commodity": "Coal",
+    "weight": 16.3,
+    "priority": 0.8,
+    "due_date": "2026-01-06"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732623_Coal_20260107",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5311732623",
+    "commodity": "Coal",
+    "weight": 15.81,
+    "priority": 0.8,
+    "due_date": "2026-01-07"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732623_Coal_20260108",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5311732623",
+    "commodity": "Coal",
+    "weight": 15.7,
+    "priority": 0.8,
+    "due_date": "2026-01-08"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732623_Coal_20260109",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5311732623",
+    "commodity": "Coal",
+    "weight": 15.61,
+    "priority": 0.8,
+    "due_date": "2026-01-09"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732623_Coal_20260110",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5311732623",
+    "commodity": "Coal",
+    "weight": 11.82,
+    "priority": 0.8,
+    "due_date": "2026-01-10"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732623_Coal_20260111",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5311732623",
+    "commodity": "Coal",
+    "weight": 12.1,
+    "priority": 0.8,
+    "due_date": "2026-01-11"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732623_Coal_20260112",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5311732623",
+    "commodity": "Coal",
+    "weight": 15.36,
+    "priority": 0.8,
+    "due_date": "2026-01-12"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732623_Coal_20260113",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5311732623",
+    "commodity": "Coal",
+    "weight": 15.59,
+    "priority": 0.8,
+    "due_date": "2026-01-13"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732623_Coal_20260114",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5311732623",
+    "commodity": "Coal",
+    "weight": 15.66,
+    "priority": 0.8,
+    "due_date": "2026-01-14"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5311732623_Coal_20260115",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5311732623",
+    "commodity": "Coal",
+    "weight": 15.03,
+    "priority": 0.8,
+    "due_date": "2026-01-15"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5274094702_Fertilizers_20260102",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5274094702",
+    "commodity": "Fertilizers",
+    "weight": 1.28,
+    "priority": 0.5,
+    "due_date": "2026-01-02"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5274094702_Fertilizers_20260103",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5274094702",
+    "commodity": "Fertilizers",
+    "weight": 1.05,
+    "priority": 0.5,
+    "due_date": "2026-01-03"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5274094702_Fertilizers_20260104",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5274094702",
+    "commodity": "Fertilizers",
+    "weight": 1.11,
+    "priority": 0.5,
+    "due_date": "2026-01-04"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5274094702_Fertilizers_20260105",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5274094702",
+    "commodity": "Fertilizers",
+    "weight": 1.33,
+    "priority": 0.5,
+    "due_date": "2026-01-05"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5274094702_Fertilizers_20260106",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5274094702",
+    "commodity": "Fertilizers",
+    "weight": 1.29,
+    "priority": 0.5,
+    "due_date": "2026-01-06"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5274094702_Fertilizers_20260107",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5274094702",
+    "commodity": "Fertilizers",
+    "weight": 1.32,
+    "priority": 0.5,
+    "due_date": "2026-01-07"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5274094702_Fertilizers_20260108",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5274094702",
+    "commodity": "Fertilizers",
+    "weight": 1.34,
+    "priority": 0.5,
+    "due_date": "2026-01-08"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5274094702_Fertilizers_20260109",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5274094702",
+    "commodity": "Fertilizers",
+    "weight": 1.29,
+    "priority": 0.5,
+    "due_date": "2026-01-09"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5274094702_Fertilizers_20260110",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5274094702",
+    "commodity": "Fertilizers",
+    "weight": 1.11,
+    "priority": 0.5,
+    "due_date": "2026-01-10"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5274094702_Fertilizers_20260111",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5274094702",
+    "commodity": "Fertilizers",
+    "weight": 0.99,
+    "priority": 0.5,
+    "due_date": "2026-01-11"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5274094702_Fertilizers_20260112",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5274094702",
+    "commodity": "Fertilizers",
+    "weight": 1.28,
+    "priority": 0.5,
+    "due_date": "2026-01-12"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5274094702_Fertilizers_20260113",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5274094702",
+    "commodity": "Fertilizers",
+    "weight": 1.35,
+    "priority": 0.5,
+    "due_date": "2026-01-13"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5274094702_Fertilizers_20260114",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5274094702",
+    "commodity": "Fertilizers",
+    "weight": 1.34,
+    "priority": 0.5,
+    "due_date": "2026-01-14"
+  },
+  {
+    "id": "OSM_NODE_261716087_OSM_NODE_5274094702_Fertilizers_20260115",
+    "origin": "OSM_NODE_261716087",
+    "destination": "OSM_NODE_5274094702",
+    "commodity": "Fertilizers",
     "weight": 1.4,
     "priority": 0.5,
-    "due_date": "2026-10-20"
+    "due_date": "2026-01-15"
   },
   {
-    "id": "OSM_NODE_2048191334_OSM_NODE_5311732624_Container Service_20261021",
+    "id": "OSM_NODE_2048191334_OSM_NODE_5311732624_Container Service_20260102",
     "origin": "OSM_NODE_2048191334",
     "destination": "OSM_NODE_5311732624",
     "commodity": "Container Service",
     "weight": 1.42,
     "priority": 0.5,
-    "due_date": "2026-10-21"
+    "due_date": "2026-01-02"
   },
   {
-    "id": "OSM_NODE_2048191334_OSM_NODE_5311732624_Container Service_20261022",
+    "id": "OSM_NODE_2048191334_OSM_NODE_5311732624_Container Service_20260103",
     "origin": "OSM_NODE_2048191334",
     "destination": "OSM_NODE_5311732624",
     "commodity": "Container Service",
-    "weight": 1.38,
+    "weight": 1.14,
     "priority": 0.5,
-    "due_date": "2026-10-22"
+    "due_date": "2026-01-03"
   },
   {
-    "id": "OSM_NODE_2048191334_OSM_NODE_5311732624_Container Service_20261023",
-    "origin": "OSM_NODE_2048191334",
-    "destination": "OSM_NODE_5311732624",
-    "commodity": "Container Service",
-    "weight": 1.36,
-    "priority": 0.5,
-    "due_date": "2026-10-23"
-  },
-  {
-    "id": "OSM_NODE_2048191334_OSM_NODE_5311732624_Container Service_20261024",
+    "id": "OSM_NODE_2048191334_OSM_NODE_5311732624_Container Service_20260104",
     "origin": "OSM_NODE_2048191334",
     "destination": "OSM_NODE_5311732624",
     "commodity": "Container Service",
     "weight": 1.09,
     "priority": 0.5,
-    "due_date": "2026-10-24"
+    "due_date": "2026-01-04"
   },
   {
-    "id": "OSM_NODE_2048191334_OSM_NODE_5311732624_Container Service_20261025",
-    "origin": "OSM_NODE_2048191334",
-    "destination": "OSM_NODE_5311732624",
-    "commodity": "Container Service",
-    "weight": 1.05,
-    "priority": 0.5,
-    "due_date": "2026-10-25"
-  },
-  {
-    "id": "OSM_NODE_2048191334_OSM_NODE_5311732624_Container Service_20261026",
-    "origin": "OSM_NODE_2048191334",
-    "destination": "OSM_NODE_5311732624",
-    "commodity": "Container Service",
-    "weight": 1.38,
-    "priority": 0.5,
-    "due_date": "2026-10-26"
-  },
-  {
-    "id": "OSM_NODE_2048191334_OSM_NODE_5311732624_Container Service_20261027",
-    "origin": "OSM_NODE_2048191334",
-    "destination": "OSM_NODE_5311732624",
-    "commodity": "Container Service",
-    "weight": 1.39,
-    "priority": 0.5,
-    "due_date": "2026-10-27"
-  },
-  {
-    "id": "OSM_NODE_2048191334_OSM_NODE_5311732624_Container Service_20261028",
+    "id": "OSM_NODE_2048191334_OSM_NODE_5311732624_Container Service_20260105",
     "origin": "OSM_NODE_2048191334",
     "destination": "OSM_NODE_5311732624",
     "commodity": "Container Service",
     "weight": 1.37,
     "priority": 0.5,
-    "due_date": "2026-10-28"
+    "due_date": "2026-01-05"
   },
   {
-    "id": "OSM_NODE_2048191334_OSM_NODE_5311732624_Container Service_20261029",
+    "id": "OSM_NODE_2048191334_OSM_NODE_5311732624_Container Service_20260106",
+    "origin": "OSM_NODE_2048191334",
+    "destination": "OSM_NODE_5311732624",
+    "commodity": "Container Service",
+    "weight": 1.38,
+    "priority": 0.5,
+    "due_date": "2026-01-06"
+  },
+  {
+    "id": "OSM_NODE_2048191334_OSM_NODE_5311732624_Container Service_20260107",
+    "origin": "OSM_NODE_2048191334",
+    "destination": "OSM_NODE_5311732624",
+    "commodity": "Container Service",
+    "weight": 1.45,
+    "priority": 0.5,
+    "due_date": "2026-01-07"
+  },
+  {
+    "id": "OSM_NODE_2048191334_OSM_NODE_5311732624_Container Service_20260108",
+    "origin": "OSM_NODE_2048191334",
+    "destination": "OSM_NODE_5311732624",
+    "commodity": "Container Service",
+    "weight": 1.46,
+    "priority": 0.5,
+    "due_date": "2026-01-08"
+  },
+  {
+    "id": "OSM_NODE_2048191334_OSM_NODE_5311732624_Container Service_20260109",
+    "origin": "OSM_NODE_2048191334",
+    "destination": "OSM_NODE_5311732624",
+    "commodity": "Container Service",
+    "weight": 1.37,
+    "priority": 0.5,
+    "due_date": "2026-01-09"
+  },
+  {
+    "id": "OSM_NODE_2048191334_OSM_NODE_5311732624_Container Service_20260110",
+    "origin": "OSM_NODE_2048191334",
+    "destination": "OSM_NODE_5311732624",
+    "commodity": "Container Service",
+    "weight": 1.15,
+    "priority": 0.5,
+    "due_date": "2026-01-10"
+  },
+  {
+    "id": "OSM_NODE_2048191334_OSM_NODE_5311732624_Container Service_20260111",
+    "origin": "OSM_NODE_2048191334",
+    "destination": "OSM_NODE_5311732624",
+    "commodity": "Container Service",
+    "weight": 1.05,
+    "priority": 0.5,
+    "due_date": "2026-01-11"
+  },
+  {
+    "id": "OSM_NODE_2048191334_OSM_NODE_5311732624_Container Service_20260112",
     "origin": "OSM_NODE_2048191334",
     "destination": "OSM_NODE_5311732624",
     "commodity": "Container Service",
     "weight": 1.35,
     "priority": 0.5,
-    "due_date": "2026-10-29"
+    "due_date": "2026-01-12"
   },
   {
-    "id": "OSM_NODE_2048191334_OSM_NODE_5311732624_Container Service_20261030",
+    "id": "OSM_NODE_2048191334_OSM_NODE_5311732624_Container Service_20260113",
     "origin": "OSM_NODE_2048191334",
     "destination": "OSM_NODE_5311732624",
     "commodity": "Container Service",
-    "weight": 1.39,
+    "weight": 1.4,
     "priority": 0.5,
-    "due_date": "2026-10-30"
+    "due_date": "2026-01-13"
   },
   {
-    "id": "OSM_NODE_2048191334_OSM_NODE_5311732624_Container Service_20261031",
+    "id": "OSM_NODE_2048191334_OSM_NODE_5311732624_Container Service_20260114",
     "origin": "OSM_NODE_2048191334",
     "destination": "OSM_NODE_5311732624",
     "commodity": "Container Service",
-    "weight": 1.1,
+    "weight": 1.43,
     "priority": 0.5,
-    "due_date": "2026-10-31"
+    "due_date": "2026-01-14"
   },
   {
-    "id": "OSM_NODE_2048191334_OSM_NODE_5311732624_Container Service_20261101",
+    "id": "OSM_NODE_2048191334_OSM_NODE_5311732624_Container Service_20260115",
     "origin": "OSM_NODE_2048191334",
     "destination": "OSM_NODE_5311732624",
     "commodity": "Container Service",
-    "weight": 1.04,
+    "weight": 1.43,
     "priority": 0.5,
-    "due_date": "2026-11-01"
+    "due_date": "2026-01-15"
   },
   {
-    "id": "OSM_NODE_2048191334_OSM_NODE_5311732624_Container Service_20261102",
-    "origin": "OSM_NODE_2048191334",
-    "destination": "OSM_NODE_5311732624",
-    "commodity": "Container Service",
-    "weight": 1.39,
-    "priority": 0.5,
-    "due_date": "2026-11-02"
-  },
-  {
-    "id": "OSM_NODE_3725756379_OSM_NODE_5311732624_Petroleum, Oil and Lubricant_20261020",
-    "origin": "OSM_NODE_3725756379",
-    "destination": "OSM_NODE_5311732624",
-    "commodity": "Petroleum, Oil and Lubricant",
-    "weight": 1.14,
-    "priority": 0.8,
-    "due_date": "2026-10-20"
-  },
-  {
-    "id": "OSM_NODE_3725756379_OSM_NODE_5311732624_Petroleum, Oil and Lubricant_20261021",
+    "id": "OSM_NODE_3725756379_OSM_NODE_5311732624_Petroleum, Oil and Lubricant_20260102",
     "origin": "OSM_NODE_3725756379",
     "destination": "OSM_NODE_5311732624",
     "commodity": "Petroleum, Oil and Lubricant",
     "weight": 1.13,
     "priority": 0.8,
-    "due_date": "2026-10-21"
+    "due_date": "2026-01-02"
   },
   {
-    "id": "OSM_NODE_3725756379_OSM_NODE_5311732624_Petroleum, Oil and Lubricant_20261022",
+    "id": "OSM_NODE_3725756379_OSM_NODE_5311732624_Petroleum, Oil and Lubricant_20260103",
     "origin": "OSM_NODE_3725756379",
     "destination": "OSM_NODE_5311732624",
     "commodity": "Petroleum, Oil and Lubricant",
-    "weight": 1.11,
+    "weight": 0.93,
     "priority": 0.8,
-    "due_date": "2026-10-22"
+    "due_date": "2026-01-03"
   },
   {
-    "id": "OSM_NODE_3725756379_OSM_NODE_5311732624_Petroleum, Oil and Lubricant_20261023",
+    "id": "OSM_NODE_3725756379_OSM_NODE_5311732624_Petroleum, Oil and Lubricant_20260104",
     "origin": "OSM_NODE_3725756379",
     "destination": "OSM_NODE_5311732624",
     "commodity": "Petroleum, Oil and Lubricant",
-    "weight": 1.13,
+    "weight": 0.98,
     "priority": 0.8,
-    "due_date": "2026-10-23"
+    "due_date": "2026-01-04"
   },
   {
-    "id": "OSM_NODE_3725756379_OSM_NODE_5311732624_Petroleum, Oil and Lubricant_20261024",
+    "id": "OSM_NODE_3725756379_OSM_NODE_5311732624_Petroleum, Oil and Lubricant_20260105",
     "origin": "OSM_NODE_3725756379",
     "destination": "OSM_NODE_5311732624",
     "commodity": "Petroleum, Oil and Lubricant",
-    "weight": 0.87,
+    "weight": 1.18,
     "priority": 0.8,
-    "due_date": "2026-10-24"
+    "due_date": "2026-01-05"
   },
   {
-    "id": "OSM_NODE_3725756379_OSM_NODE_5311732624_Petroleum, Oil and Lubricant_20261025",
+    "id": "OSM_NODE_3725756379_OSM_NODE_5311732624_Petroleum, Oil and Lubricant_20260106",
     "origin": "OSM_NODE_3725756379",
     "destination": "OSM_NODE_5311732624",
     "commodity": "Petroleum, Oil and Lubricant",
-    "weight": 0.86,
+    "weight": 1.19,
     "priority": 0.8,
-    "due_date": "2026-10-25"
+    "due_date": "2026-01-06"
   },
   {
-    "id": "OSM_NODE_3725756379_OSM_NODE_5311732624_Petroleum, Oil and Lubricant_20261026",
+    "id": "OSM_NODE_3725756379_OSM_NODE_5311732624_Petroleum, Oil and Lubricant_20260107",
     "origin": "OSM_NODE_3725756379",
     "destination": "OSM_NODE_5311732624",
     "commodity": "Petroleum, Oil and Lubricant",
-    "weight": 1.12,
+    "weight": 1.16,
     "priority": 0.8,
-    "due_date": "2026-10-26"
+    "due_date": "2026-01-07"
   },
   {
-    "id": "OSM_NODE_3725756379_OSM_NODE_5311732624_Petroleum, Oil and Lubricant_20261027",
+    "id": "OSM_NODE_3725756379_OSM_NODE_5311732624_Petroleum, Oil and Lubricant_20260108",
     "origin": "OSM_NODE_3725756379",
     "destination": "OSM_NODE_5311732624",
     "commodity": "Petroleum, Oil and Lubricant",
-    "weight": 1.12,
+    "weight": 1.17,
     "priority": 0.8,
-    "due_date": "2026-10-27"
+    "due_date": "2026-01-08"
   },
   {
-    "id": "OSM_NODE_3725756379_OSM_NODE_5311732624_Petroleum, Oil and Lubricant_20261028",
+    "id": "OSM_NODE_3725756379_OSM_NODE_5311732624_Petroleum, Oil and Lubricant_20260109",
     "origin": "OSM_NODE_3725756379",
     "destination": "OSM_NODE_5311732624",
     "commodity": "Petroleum, Oil and Lubricant",
-    "weight": 1.12,
+    "weight": 1.17,
     "priority": 0.8,
-    "due_date": "2026-10-28"
+    "due_date": "2026-01-09"
   },
   {
-    "id": "OSM_NODE_3725756379_OSM_NODE_5311732624_Petroleum, Oil and Lubricant_20261029",
+    "id": "OSM_NODE_3725756379_OSM_NODE_5311732624_Petroleum, Oil and Lubricant_20260110",
     "origin": "OSM_NODE_3725756379",
     "destination": "OSM_NODE_5311732624",
     "commodity": "Petroleum, Oil and Lubricant",
-    "weight": 1.12,
+    "weight": 0.96,
     "priority": 0.8,
-    "due_date": "2026-10-29"
+    "due_date": "2026-01-10"
   },
   {
-    "id": "OSM_NODE_3725756379_OSM_NODE_5311732624_Petroleum, Oil and Lubricant_20261030",
+    "id": "OSM_NODE_3725756379_OSM_NODE_5311732624_Petroleum, Oil and Lubricant_20260111",
     "origin": "OSM_NODE_3725756379",
     "destination": "OSM_NODE_5311732624",
     "commodity": "Petroleum, Oil and Lubricant",
-    "weight": 1.12,
+    "weight": 0.95,
     "priority": 0.8,
-    "due_date": "2026-10-30"
+    "due_date": "2026-01-11"
   },
   {
-    "id": "OSM_NODE_3725756379_OSM_NODE_5311732624_Petroleum, Oil and Lubricant_20261031",
+    "id": "OSM_NODE_3725756379_OSM_NODE_5311732624_Petroleum, Oil and Lubricant_20260112",
     "origin": "OSM_NODE_3725756379",
     "destination": "OSM_NODE_5311732624",
     "commodity": "Petroleum, Oil and Lubricant",
-    "weight": 0.88,
+    "weight": 1.17,
     "priority": 0.8,
-    "due_date": "2026-10-31"
+    "due_date": "2026-01-12"
   },
   {
-    "id": "OSM_NODE_3725756379_OSM_NODE_5311732624_Petroleum, Oil and Lubricant_20261101",
+    "id": "OSM_NODE_3725756379_OSM_NODE_5311732624_Petroleum, Oil and Lubricant_20260113",
     "origin": "OSM_NODE_3725756379",
     "destination": "OSM_NODE_5311732624",
     "commodity": "Petroleum, Oil and Lubricant",
-    "weight": 0.87,
+    "weight": 1.16,
     "priority": 0.8,
-    "due_date": "2026-11-01"
+    "due_date": "2026-01-13"
   },
   {
-    "id": "OSM_NODE_3725756379_OSM_NODE_5311732624_Petroleum, Oil and Lubricant_20261102",
+    "id": "OSM_NODE_3725756379_OSM_NODE_5311732624_Petroleum, Oil and Lubricant_20260114",
     "origin": "OSM_NODE_3725756379",
     "destination": "OSM_NODE_5311732624",
     "commodity": "Petroleum, Oil and Lubricant",
-    "weight": 1.13,
+    "weight": 1.26,
     "priority": 0.8,
-    "due_date": "2026-11-02"
+    "due_date": "2026-01-14"
   },
   {
-    "id": "OSM_NODE_2048191334_OSM_NODE_5311732623_Cement_20261020",
+    "id": "OSM_NODE_3725756379_OSM_NODE_5311732624_Petroleum, Oil and Lubricant_20260115",
+    "origin": "OSM_NODE_3725756379",
+    "destination": "OSM_NODE_5311732624",
+    "commodity": "Petroleum, Oil and Lubricant",
+    "weight": 1.24,
+    "priority": 0.8,
+    "due_date": "2026-01-15"
+  },
+  {
+    "id": "OSM_NODE_2048191334_OSM_NODE_5311732623_Cement_20260102",
     "origin": "OSM_NODE_2048191334",
     "destination": "OSM_NODE_5311732623",
     "commodity": "Cement",
-    "weight": 2.21,
+    "weight": 2.38,
     "priority": 0.5,
-    "due_date": "2026-10-20"
+    "due_date": "2026-01-02"
   },
   {
-    "id": "OSM_NODE_2048191334_OSM_NODE_5311732623_Cement_20261021",
+    "id": "OSM_NODE_2048191334_OSM_NODE_5311732623_Cement_20260103",
     "origin": "OSM_NODE_2048191334",
     "destination": "OSM_NODE_5311732623",
     "commodity": "Cement",
-    "weight": 2.17,
+    "weight": 1.89,
     "priority": 0.5,
-    "due_date": "2026-10-21"
+    "due_date": "2026-01-03"
   },
   {
-    "id": "OSM_NODE_2048191334_OSM_NODE_5311732623_Cement_20261022",
+    "id": "OSM_NODE_2048191334_OSM_NODE_5311732623_Cement_20260104",
     "origin": "OSM_NODE_2048191334",
     "destination": "OSM_NODE_5311732623",
     "commodity": "Cement",
-    "weight": 2.2,
+    "weight": 2.0,
     "priority": 0.5,
-    "due_date": "2026-10-22"
+    "due_date": "2026-01-04"
   },
   {
-    "id": "OSM_NODE_2048191334_OSM_NODE_5311732623_Cement_20261023",
+    "id": "OSM_NODE_2048191334_OSM_NODE_5311732623_Cement_20260105",
     "origin": "OSM_NODE_2048191334",
     "destination": "OSM_NODE_5311732623",
     "commodity": "Cement",
-    "weight": 2.2,
+    "weight": 2.43,
     "priority": 0.5,
-    "due_date": "2026-10-23"
+    "due_date": "2026-01-05"
   },
   {
-    "id": "OSM_NODE_2048191334_OSM_NODE_5311732623_Cement_20261024",
+    "id": "OSM_NODE_2048191334_OSM_NODE_5311732623_Cement_20260106",
     "origin": "OSM_NODE_2048191334",
     "destination": "OSM_NODE_5311732623",
     "commodity": "Cement",
-    "weight": 1.82,
+    "weight": 2.45,
     "priority": 0.5,
-    "due_date": "2026-10-24"
+    "due_date": "2026-01-06"
   },
   {
-    "id": "OSM_NODE_2048191334_OSM_NODE_5311732623_Cement_20261025",
+    "id": "OSM_NODE_2048191334_OSM_NODE_5311732623_Cement_20260107",
     "origin": "OSM_NODE_2048191334",
     "destination": "OSM_NODE_5311732623",
     "commodity": "Cement",
-    "weight": 1.71,
+    "weight": 2.38,
     "priority": 0.5,
-    "due_date": "2026-10-25"
+    "due_date": "2026-01-07"
   },
   {
-    "id": "OSM_NODE_2048191334_OSM_NODE_5311732623_Cement_20261026",
+    "id": "OSM_NODE_2048191334_OSM_NODE_5311732623_Cement_20260108",
     "origin": "OSM_NODE_2048191334",
     "destination": "OSM_NODE_5311732623",
     "commodity": "Cement",
-    "weight": 2.19,
+    "weight": 2.45,
     "priority": 0.5,
-    "due_date": "2026-10-26"
+    "due_date": "2026-01-08"
   },
   {
-    "id": "OSM_NODE_2048191334_OSM_NODE_5311732623_Cement_20261027",
+    "id": "OSM_NODE_2048191334_OSM_NODE_5311732623_Cement_20260109",
     "origin": "OSM_NODE_2048191334",
     "destination": "OSM_NODE_5311732623",
     "commodity": "Cement",
-    "weight": 2.2,
+    "weight": 2.59,
     "priority": 0.5,
-    "due_date": "2026-10-27"
+    "due_date": "2026-01-09"
   },
   {
-    "id": "OSM_NODE_2048191334_OSM_NODE_5311732623_Cement_20261028",
+    "id": "OSM_NODE_2048191334_OSM_NODE_5311732623_Cement_20260110",
     "origin": "OSM_NODE_2048191334",
     "destination": "OSM_NODE_5311732623",
     "commodity": "Cement",
-    "weight": 2.2,
+    "weight": 1.87,
     "priority": 0.5,
-    "due_date": "2026-10-28"
+    "due_date": "2026-01-10"
   },
   {
-    "id": "OSM_NODE_2048191334_OSM_NODE_5311732623_Cement_20261029",
+    "id": "OSM_NODE_2048191334_OSM_NODE_5311732623_Cement_20260111",
     "origin": "OSM_NODE_2048191334",
     "destination": "OSM_NODE_5311732623",
     "commodity": "Cement",
-    "weight": 2.17,
+    "weight": 1.91,
     "priority": 0.5,
-    "due_date": "2026-10-29"
+    "due_date": "2026-01-11"
   },
   {
-    "id": "OSM_NODE_2048191334_OSM_NODE_5311732623_Cement_20261030",
+    "id": "OSM_NODE_2048191334_OSM_NODE_5311732623_Cement_20260112",
     "origin": "OSM_NODE_2048191334",
     "destination": "OSM_NODE_5311732623",
     "commodity": "Cement",
-    "weight": 2.16,
+    "weight": 2.35,
     "priority": 0.5,
-    "due_date": "2026-10-30"
+    "due_date": "2026-01-12"
   },
   {
-    "id": "OSM_NODE_2048191334_OSM_NODE_5311732623_Cement_20261031",
+    "id": "OSM_NODE_2048191334_OSM_NODE_5311732623_Cement_20260113",
     "origin": "OSM_NODE_2048191334",
     "destination": "OSM_NODE_5311732623",
     "commodity": "Cement",
-    "weight": 1.75,
+    "weight": 2.41,
     "priority": 0.5,
-    "due_date": "2026-10-31"
+    "due_date": "2026-01-13"
   },
   {
-    "id": "OSM_NODE_2048191334_OSM_NODE_5311732623_Cement_20261101",
+    "id": "OSM_NODE_2048191334_OSM_NODE_5311732623_Cement_20260114",
     "origin": "OSM_NODE_2048191334",
     "destination": "OSM_NODE_5311732623",
     "commodity": "Cement",
-    "weight": 1.72,
+    "weight": 2.52,
     "priority": 0.5,
-    "due_date": "2026-11-01"
+    "due_date": "2026-01-14"
   },
   {
-    "id": "OSM_NODE_2048191334_OSM_NODE_5311732623_Cement_20261102",
+    "id": "OSM_NODE_2048191334_OSM_NODE_5311732623_Cement_20260115",
     "origin": "OSM_NODE_2048191334",
     "destination": "OSM_NODE_5311732623",
     "commodity": "Cement",
-    "weight": 2.2,
+    "weight": 2.43,
     "priority": 0.5,
-    "due_date": "2026-11-02"
+    "due_date": "2026-01-15"
   }
 ]

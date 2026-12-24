@@ -45,6 +45,7 @@ class FreightHeuristicSolverImproved:
         local_search_extra_samples: int = 4,
         tournament_k: int = 4,               # NEW: tournament size
         seed: Optional[int] = None,
+        passenger_context=None,
     ):
         self.trains = trains
         self.cargos = cargos
@@ -57,6 +58,13 @@ class FreightHeuristicSolverImproved:
         self.local_search_extra_samples = local_search_extra_samples
         self.tournament_k = tournament_k
         self.rng = random.Random(seed)
+        self.reservation_scheduler = None
+        if passenger_context is not None:
+            from Module3.passenger.contracts import PassengerContext
+            from Module3.passenger.scheduler import ReservationScheduler
+            context = (passenger_context if isinstance(passenger_context, PassengerContext)
+                       else PassengerContext.model_validate(passenger_context))
+            self.reservation_scheduler = ReservationScheduler(context)
 
         self.cargo_dict = {c["id"]: c for c in self.cargos}
         self.train_dict = {t["id"]: t for t in self.trains}
@@ -132,6 +140,8 @@ class FreightHeuristicSolverImproved:
     # ──────────────── evaluation ────────────────
 
     def evaluate_schedule(self, solution: Dict) -> Dict[str, float]:
+        if self.reservation_scheduler is not None:
+            return dict(self.reservation_scheduler.decode(solution["train_sequence"], self.train_dict)[0])
         train_arrivals = {}
         segment_occupancy_until: Dict[str, float] = {}
 
@@ -150,6 +160,8 @@ class FreightHeuristicSolverImproved:
         self, solution: Dict, from_index: int, prior_arrivals: Dict[str, float]
     ) -> Dict[str, float]:
         """Recompute arrivals only from `from_index` onward (for local search)."""
+        if self.reservation_scheduler is not None:
+            return self.evaluate_schedule(solution)
         seq = solution["train_sequence"]
         n = len(seq)
         arrivals = dict(prior_arrivals)  # start from prior full eval
@@ -178,6 +190,17 @@ class FreightHeuristicSolverImproved:
         return arrivals
 
     def fitness_function(self, solution: Dict, use_cache: bool = True) -> float:
+        if self.reservation_scheduler is not None:
+            arrivals = self.evaluate_schedule(solution)
+            allocated = sum(self.cargo_dict[c]["priority"] for c,t in solution["allocation"].items() if t in arrivals)
+            tardiness = sum(self.cargo_dict[c]["priority"] * max(0, arrivals[t]-self.cargo_dict[c]["due_date_offset_hrs"])
+                            for c,t in solution["allocation"].items() if t in arrivals)
+            # Delay cost makes passenger forecasts relevant even with generous cargo deadlines.
+            wait = sum(max(0, arrivals[t]-self.train_dict[t]["ready_time_hrs"]-
+                           sum(x.duration_hrs for x in self.reservation_scheduler.context.routes[t])) for t in arrivals)
+            fitness = .5*tardiness/self.max_possible_tardiness - .5*allocated/self.total_possible_priority + .01*wait/max(1,len(arrivals))
+            solution["_fitness"] = fitness
+            return fitness
         if use_cache and solution.get("_fitness") is not None:
             return solution["_fitness"]
 
@@ -340,6 +363,8 @@ class FreightHeuristicSolverImproved:
         ]
 
         def eval_seq_fitness(cand_seq: List[str]) -> float:
+            if self.reservation_scheduler is not None:
+                return self.fitness_function({**solution, "train_sequence": cand_seq}, use_cache=False)
             # Fast inlined schedule evaluation
             train_arrivals = {}
             segment_occupancy_until = {}
@@ -514,10 +539,26 @@ class FreightHeuristicSolverImproved:
         execution_duration = time.time() - start_time
         final_arrivals = self.evaluate_schedule(best_solution)
 
+        passenger_result = {}
+        if self.reservation_scheduler is not None:
+            final_arrivals, movements, unscheduled = self.reservation_scheduler.decode(best_solution["train_sequence"], self.train_dict)
+            best_solution = self._clone_solution(best_solution)
+            for cid, tid in best_solution["allocation"].items():
+                if tid in unscheduled:
+                    best_solution["allocation"][cid] = None
+                    best_solution["remaining_capacity"][tid] += self.cargo_dict[cid]["weight"]
+            passenger_result = {
+                "passenger_context": self.reservation_scheduler.context.model_dump(),
+                "resource_schedule": {tid: [m.model_dump() for m in rows] for tid,rows in movements.items()},
+                "unscheduled_trains": unscheduled,
+                "schedule_snapshot": self.reservation_scheduler.signature,
+            }
+
         return {
             "best_solution": best_solution,
             "best_fitness": round(best_fitness, 4),
             "execution_time_seconds": round(execution_duration, 3),
             "iterations_completed": iteration + 1,
             "train_arrivals": final_arrivals,
+            **passenger_result,
         }

@@ -1,0 +1,2119 @@
+{
+  "trains": [
+    {
+      "id": "SYN_F_01",
+      "origin": "WJ",
+      "destination": "PALR",
+      "segment_id": "SYN_WJ_PALR",
+      "ready_time_hrs": 8.0,
+      "max_capacity_tons": 800.0,
+      "wagon_type": null,
+      "wagon_count": null,
+      "priority": 1.0,
+      "yard_arrival_hrs": null
+    },
+    {
+      "id": "SYN_F_02",
+      "origin": "PALR",
+      "destination": "WJ",
+      "segment_id": "SYN_WJ_PALR",
+      "ready_time_hrs": 8.0,
+      "max_capacity_tons": 800.0,
+      "wagon_type": null,
+      "wagon_count": null,
+      "priority": 1.0,
+      "yard_arrival_hrs": null
+    },
+    {
+      "id": "SYN_F_03",
+      "origin": "WJ",
+      "destination": "PALR",
+      "segment_id": "SYN_WJ_PALR",
+      "ready_time_hrs": 8.12,
+      "max_capacity_tons": 800.0,
+      "wagon_type": null,
+      "wagon_count": null,
+      "priority": 1.0,
+      "yard_arrival_hrs": null
+    },
+    {
+      "id": "SYN_F_04",
+      "origin": "PALR",
+      "destination": "WJ",
+      "segment_id": "SYN_WJ_PALR",
+      "ready_time_hrs": 8.12,
+      "max_capacity_tons": 800.0,
+      "wagon_type": null,
+      "wagon_count": null,
+      "priority": 1.0,
+      "yard_arrival_hrs": null
+    },
+    {
+      "id": "SYN_F_05",
+      "origin": "WJ",
+      "destination": "PALR",
+      "segment_id": "SYN_WJ_PALR",
+      "ready_time_hrs": 8.24,
+      "max_capacity_tons": 800.0,
+      "wagon_type": null,
+      "wagon_count": null,
+      "priority": 1.0,
+      "yard_arrival_hrs": null
+    },
+    {
+      "id": "SYN_F_06",
+      "origin": "PALR",
+      "destination": "WJ",
+      "segment_id": "SYN_WJ_PALR",
+      "ready_time_hrs": 8.24,
+      "max_capacity_tons": 800.0,
+      "wagon_type": null,
+      "wagon_count": null,
+      "priority": 1.0,
+      "yard_arrival_hrs": null
+    },
+    {
+      "id": "SYN_F_07",
+      "origin": "WJ",
+      "destination": "PALR",
+      "segment_id": "SYN_WJ_PALR",
+      "ready_time_hrs": 8.36,
+      "max_capacity_tons": 800.0,
+      "wagon_type": null,
+      "wagon_count": null,
+      "priority": 1.0,
+      "yard_arrival_hrs": null
+    },
+    {
+      "id": "SYN_F_08",
+      "origin": "PALR",
+      "destination": "WJ",
+      "segment_id": "SYN_WJ_PALR",
+      "ready_time_hrs": 8.36,
+      "max_capacity_tons": 800.0,
+      "wagon_type": null,
+      "wagon_count": null,
+      "priority": 1.0,
+      "yard_arrival_hrs": null
+    },
+    {
+      "id": "SYN_F_09",
+      "origin": "WJ",
+      "destination": "PALR",
+      "segment_id": "SYN_WJ_PALR",
+      "ready_time_hrs": 8.48,
+      "max_capacity_tons": 800.0,
+      "wagon_type": null,
+      "wagon_count": null,
+      "priority": 1.0,
+      "yard_arrival_hrs": null
+    },
+    {
+      "id": "SYN_F_10",
+      "origin": "PALR",
+      "destination": "WJ",
+      "segment_id": "SYN_WJ_PALR",
+      "ready_time_hrs": 8.48,
+      "max_capacity_tons": 800.0,
+      "wagon_type": null,
+      "wagon_count": null,
+      "priority": 1.0,
+      "yard_arrival_hrs": null
+    },
+    {
+      "id": "SYN_F_11",
+      "origin": "WJ",
+      "destination": "PALR",
+      "segment_id": "SYN_WJ_PALR",
+      "ready_time_hrs": 8.6,
+      "max_capacity_tons": 800.0,
+      "wagon_type": null,
+      "wagon_count": null,
+      "priority": 1.0,
+      "yard_arrival_hrs": null
+    },
+    {
+      "id": "SYN_F_12",
+      "origin": "PALR",
+      "destination": "WJ",
+      "segment_id": "SYN_WJ_PALR",
+      "ready_time_hrs": 8.6,
+      "max_capacity_tons": 800.0,
+      "wagon_type": null,
+      "wagon_count": null,
+      "priority": 1.0,
+      "yard_arrival_hrs": null
+    }
+  ],
+  "cargos": [
+    {
+      "id": "SYN_C_01",
+      "origin": "WJ",
+      "destination": "PALR",
+      "weight": 600.0,
+      "priority": 1.0,
+      "due_date_offset_hrs": 10.0,
+      "commodity": null
+    },
+    {
+      "id": "SYN_C_02",
+      "origin": "PALR",
+      "destination": "WJ",
+      "weight": 600.0,
+      "priority": 1.0,
+      "due_date_offset_hrs": 10.0,
+      "commodity": null
+    },
+    {
+      "id": "SYN_C_03",
+      "origin": "WJ",
+      "destination": "PALR",
+      "weight": 600.0,
+      "priority": 1.0,
+      "due_date_offset_hrs": 10.1,
+      "commodity": null
+    },
+    {
+      "id": "SYN_C_04",
+      "origin": "PALR",
+      "destination": "WJ",
+      "weight": 600.0,
+      "priority": 1.0,
+      "due_date_offset_hrs": 10.1,
+      "commodity": null
+    },
+    {
+      "id": "SYN_C_05",
+      "origin": "WJ",
+      "destination": "PALR",
+      "weight": 600.0,
+      "priority": 1.0,
+      "due_date_offset_hrs": 10.2,
+      "commodity": null
+    },
+    {
+      "id": "SYN_C_06",
+      "origin": "PALR",
+      "destination": "WJ",
+      "weight": 600.0,
+      "priority": 1.0,
+      "due_date_offset_hrs": 10.2,
+      "commodity": null
+    },
+    {
+      "id": "SYN_C_07",
+      "origin": "WJ",
+      "destination": "PALR",
+      "weight": 600.0,
+      "priority": 1.0,
+      "due_date_offset_hrs": 10.3,
+      "commodity": null
+    },
+    {
+      "id": "SYN_C_08",
+      "origin": "PALR",
+      "destination": "WJ",
+      "weight": 600.0,
+      "priority": 1.0,
+      "due_date_offset_hrs": 10.3,
+      "commodity": null
+    },
+    {
+      "id": "SYN_C_09",
+      "origin": "WJ",
+      "destination": "PALR",
+      "weight": 600.0,
+      "priority": 1.0,
+      "due_date_offset_hrs": 10.4,
+      "commodity": null
+    },
+    {
+      "id": "SYN_C_10",
+      "origin": "PALR",
+      "destination": "WJ",
+      "weight": 600.0,
+      "priority": 1.0,
+      "due_date_offset_hrs": 10.4,
+      "commodity": null
+    },
+    {
+      "id": "SYN_C_11",
+      "origin": "WJ",
+      "destination": "PALR",
+      "weight": 600.0,
+      "priority": 1.0,
+      "due_date_offset_hrs": 10.5,
+      "commodity": null
+    },
+    {
+      "id": "SYN_C_12",
+      "origin": "PALR",
+      "destination": "WJ",
+      "weight": 600.0,
+      "priority": 1.0,
+      "due_date_offset_hrs": 10.5,
+      "commodity": null
+    }
+  ],
+  "segments": [
+    {
+      "speed_sections": [],
+      "distance_km": 10.235281273751925,
+      "speed_limit_kmh": 50.0,
+      "route_source": null,
+      "id": "SYN_WJ_PALR",
+      "traversing_time_hrs": 0.2406697395541066,
+      "safe_headway_hrs": 0.04
+    }
+  ],
+  "train_sequence": [
+    "SYN_F_10",
+    "SYN_F_11",
+    "SYN_F_12",
+    "SYN_F_03",
+    "SYN_F_09",
+    "SYN_F_05",
+    "SYN_F_07",
+    "SYN_F_08",
+    "SYN_F_02",
+    "SYN_F_04",
+    "SYN_F_06",
+    "SYN_F_01"
+  ],
+  "allocation": {
+    "SYN_C_01": null,
+    "SYN_C_02": null,
+    "SYN_C_03": "SYN_F_03",
+    "SYN_C_04": null,
+    "SYN_C_05": null,
+    "SYN_C_06": null,
+    "SYN_C_07": null,
+    "SYN_C_08": null,
+    "SYN_C_09": "SYN_F_09",
+    "SYN_C_10": "SYN_F_10",
+    "SYN_C_11": "SYN_F_11",
+    "SYN_C_12": "SYN_F_12"
+  },
+  "remaining_capacity": {
+    "SYN_F_01": 800.0,
+    "SYN_F_02": 800.0,
+    "SYN_F_03": 200.0,
+    "SYN_F_04": 800.0,
+    "SYN_F_05": 800.0,
+    "SYN_F_06": 800.0,
+    "SYN_F_07": 800.0,
+    "SYN_F_08": 800.0,
+    "SYN_F_09": 200.0,
+    "SYN_F_10": 200.0,
+    "SYN_F_11": 200.0,
+    "SYN_F_12": 200.0
+  },
+  "claimed_arrivals": {
+    "SYN_F_10": 10.714791846692432,
+    "SYN_F_11": 10.995461586246538,
+    "SYN_F_12": 11.276131325800645,
+    "SYN_F_03": 8.360669739554107,
+    "SYN_F_09": 11.556801065354751
+  },
+  "convoys": [],
+  "passenger_context": {
+    "schema_version": 1,
+    "epoch": "2026-12-21T00:00:00+05:30",
+    "horizon_hrs": 12.0,
+    "cutoff_hrs": 8.0,
+    "resources": [
+      {
+        "id": "WJ_PALR_CELL_1",
+        "length_km": 3.384583061936371,
+        "clearance_hrs": 0.04,
+        "kind": "section",
+        "capacity": 1,
+        "conflict_groups": [
+          "WJ_PALR_EXCLUSIVE_CORRIDOR"
+        ],
+        "path": [
+          [
+            79.8189593,
+            12.796723
+          ],
+          [
+            79.8213781,
+            12.7953791
+          ],
+          [
+            79.8223779,
+            12.7948178
+          ],
+          [
+            79.8225216,
+            12.794737
+          ],
+          [
+            79.8240096,
+            12.793887
+          ],
+          [
+            79.8281931,
+            12.7914974
+          ],
+          [
+            79.8353594,
+            12.7875302
+          ],
+          [
+            79.8391058,
+            12.7854001
+          ],
+          [
+            79.8423375,
+            12.7836176
+          ],
+          [
+            79.8438453,
+            12.7827906
+          ],
+          [
+            79.8442699,
+            12.7825975
+          ],
+          [
+            79.8447049,
+            12.7824524
+          ],
+          [
+            79.8451247,
+            12.7823367
+          ],
+          [
+            79.8456355,
+            12.7822653
+          ],
+          [
+            79.8462676,
+            12.7821959
+          ]
+        ]
+      },
+      {
+        "id": "WJ_PALR_CELL_2",
+        "length_km": 3.360819877078737,
+        "clearance_hrs": 0.04,
+        "kind": "section",
+        "capacity": 1,
+        "conflict_groups": [
+          "WJ_PALR_EXCLUSIVE_CORRIDOR"
+        ],
+        "path": [
+          [
+            79.8462676,
+            12.7821959
+          ],
+          [
+            79.8469375,
+            12.7820969
+          ],
+          [
+            79.8491836,
+            12.7817855
+          ],
+          [
+            79.8505514,
+            12.7815896
+          ],
+          [
+            79.8555084,
+            12.7808973
+          ],
+          [
+            79.8572845,
+            12.7806435
+          ],
+          [
+            79.858872,
+            12.7804054
+          ],
+          [
+            79.8667755,
+            12.7793145
+          ],
+          [
+            79.8683203,
+            12.7790986
+          ],
+          [
+            79.868833,
+            12.7790338
+          ],
+          [
+            79.8694566,
+            12.7789014
+          ],
+          [
+            79.8696881,
+            12.7788338
+          ],
+          [
+            79.8700497,
+            12.7787283
+          ],
+          [
+            79.8716043,
+            12.7782535
+          ],
+          [
+            79.8767317,
+            12.7769122
+          ]
+        ]
+      },
+      {
+        "id": "WJ_PALR_CELL_3",
+        "length_km": 3.4898783347368165,
+        "clearance_hrs": 0.04,
+        "kind": "section",
+        "capacity": 1,
+        "conflict_groups": [
+          "WJ_PALR_EXCLUSIVE_CORRIDOR"
+        ],
+        "path": [
+          [
+            79.8767317,
+            12.7769122
+          ],
+          [
+            79.8779675,
+            12.7765889
+          ],
+          [
+            79.8822309,
+            12.7754836
+          ],
+          [
+            79.8828533,
+            12.7753293
+          ],
+          [
+            79.8847175,
+            12.7748672
+          ],
+          [
+            79.8944377,
+            12.7723449
+          ],
+          [
+            79.8945041,
+            12.7723266
+          ],
+          [
+            79.896358,
+            12.7718148
+          ],
+          [
+            79.8968884,
+            12.7716068
+          ],
+          [
+            79.8974136,
+            12.7713827
+          ],
+          [
+            79.8981893,
+            12.7710182
+          ],
+          [
+            79.9004413,
+            12.7698114
+          ],
+          [
+            79.9013173,
+            12.769342
+          ],
+          [
+            79.9068662,
+            12.7664414
+          ]
+        ]
+      }
+    ],
+    "routes": {
+      "SYN_F_01": [
+        {
+          "resource_id": "WJ_PALR_CELL_1",
+          "duration_hrs": 0.07967969926508346,
+          "direction": 1,
+          "holding_after": null
+        },
+        {
+          "resource_id": "WJ_PALR_CELL_2",
+          "duration_hrs": 0.07920443556793076,
+          "direction": 1,
+          "holding_after": null
+        },
+        {
+          "resource_id": "WJ_PALR_CELL_3",
+          "duration_hrs": 0.08178560472109236,
+          "direction": 1,
+          "holding_after": null
+        }
+      ],
+      "SYN_F_02": [
+        {
+          "resource_id": "WJ_PALR_CELL_3",
+          "duration_hrs": 0.08178560472109236,
+          "direction": -1,
+          "holding_after": null
+        },
+        {
+          "resource_id": "WJ_PALR_CELL_2",
+          "duration_hrs": 0.07920443556793076,
+          "direction": -1,
+          "holding_after": null
+        },
+        {
+          "resource_id": "WJ_PALR_CELL_1",
+          "duration_hrs": 0.07967969926508346,
+          "direction": -1,
+          "holding_after": null
+        }
+      ],
+      "SYN_F_03": [
+        {
+          "resource_id": "WJ_PALR_CELL_1",
+          "duration_hrs": 0.07967969926508346,
+          "direction": 1,
+          "holding_after": null
+        },
+        {
+          "resource_id": "WJ_PALR_CELL_2",
+          "duration_hrs": 0.07920443556793076,
+          "direction": 1,
+          "holding_after": null
+        },
+        {
+          "resource_id": "WJ_PALR_CELL_3",
+          "duration_hrs": 0.08178560472109236,
+          "direction": 1,
+          "holding_after": null
+        }
+      ],
+      "SYN_F_04": [
+        {
+          "resource_id": "WJ_PALR_CELL_3",
+          "duration_hrs": 0.08178560472109236,
+          "direction": -1,
+          "holding_after": null
+        },
+        {
+          "resource_id": "WJ_PALR_CELL_2",
+          "duration_hrs": 0.07920443556793076,
+          "direction": -1,
+          "holding_after": null
+        },
+        {
+          "resource_id": "WJ_PALR_CELL_1",
+          "duration_hrs": 0.07967969926508346,
+          "direction": -1,
+          "holding_after": null
+        }
+      ],
+      "SYN_F_05": [
+        {
+          "resource_id": "WJ_PALR_CELL_1",
+          "duration_hrs": 0.07967969926508346,
+          "direction": 1,
+          "holding_after": null
+        },
+        {
+          "resource_id": "WJ_PALR_CELL_2",
+          "duration_hrs": 0.07920443556793076,
+          "direction": 1,
+          "holding_after": null
+        },
+        {
+          "resource_id": "WJ_PALR_CELL_3",
+          "duration_hrs": 0.08178560472109236,
+          "direction": 1,
+          "holding_after": null
+        }
+      ],
+      "SYN_F_06": [
+        {
+          "resource_id": "WJ_PALR_CELL_3",
+          "duration_hrs": 0.08178560472109236,
+          "direction": -1,
+          "holding_after": null
+        },
+        {
+          "resource_id": "WJ_PALR_CELL_2",
+          "duration_hrs": 0.07920443556793076,
+          "direction": -1,
+          "holding_after": null
+        },
+        {
+          "resource_id": "WJ_PALR_CELL_1",
+          "duration_hrs": 0.07967969926508346,
+          "direction": -1,
+          "holding_after": null
+        }
+      ],
+      "SYN_F_07": [
+        {
+          "resource_id": "WJ_PALR_CELL_1",
+          "duration_hrs": 0.07967969926508346,
+          "direction": 1,
+          "holding_after": null
+        },
+        {
+          "resource_id": "WJ_PALR_CELL_2",
+          "duration_hrs": 0.07920443556793076,
+          "direction": 1,
+          "holding_after": null
+        },
+        {
+          "resource_id": "WJ_PALR_CELL_3",
+          "duration_hrs": 0.08178560472109236,
+          "direction": 1,
+          "holding_after": null
+        }
+      ],
+      "SYN_F_08": [
+        {
+          "resource_id": "WJ_PALR_CELL_3",
+          "duration_hrs": 0.08178560472109236,
+          "direction": -1,
+          "holding_after": null
+        },
+        {
+          "resource_id": "WJ_PALR_CELL_2",
+          "duration_hrs": 0.07920443556793076,
+          "direction": -1,
+          "holding_after": null
+        },
+        {
+          "resource_id": "WJ_PALR_CELL_1",
+          "duration_hrs": 0.07967969926508346,
+          "direction": -1,
+          "holding_after": null
+        }
+      ],
+      "SYN_F_09": [
+        {
+          "resource_id": "WJ_PALR_CELL_1",
+          "duration_hrs": 0.07967969926508346,
+          "direction": 1,
+          "holding_after": null
+        },
+        {
+          "resource_id": "WJ_PALR_CELL_2",
+          "duration_hrs": 0.07920443556793076,
+          "direction": 1,
+          "holding_after": null
+        },
+        {
+          "resource_id": "WJ_PALR_CELL_3",
+          "duration_hrs": 0.08178560472109236,
+          "direction": 1,
+          "holding_after": null
+        }
+      ],
+      "SYN_F_10": [
+        {
+          "resource_id": "WJ_PALR_CELL_3",
+          "duration_hrs": 0.08178560472109236,
+          "direction": -1,
+          "holding_after": null
+        },
+        {
+          "resource_id": "WJ_PALR_CELL_2",
+          "duration_hrs": 0.07920443556793076,
+          "direction": -1,
+          "holding_after": null
+        },
+        {
+          "resource_id": "WJ_PALR_CELL_1",
+          "duration_hrs": 0.07967969926508346,
+          "direction": -1,
+          "holding_after": null
+        }
+      ],
+      "SYN_F_11": [
+        {
+          "resource_id": "WJ_PALR_CELL_1",
+          "duration_hrs": 0.07967969926508346,
+          "direction": 1,
+          "holding_after": null
+        },
+        {
+          "resource_id": "WJ_PALR_CELL_2",
+          "duration_hrs": 0.07920443556793076,
+          "direction": 1,
+          "holding_after": null
+        },
+        {
+          "resource_id": "WJ_PALR_CELL_3",
+          "duration_hrs": 0.08178560472109236,
+          "direction": 1,
+          "holding_after": null
+        }
+      ],
+      "SYN_F_12": [
+        {
+          "resource_id": "WJ_PALR_CELL_3",
+          "duration_hrs": 0.08178560472109236,
+          "direction": -1,
+          "holding_after": null
+        },
+        {
+          "resource_id": "WJ_PALR_CELL_2",
+          "duration_hrs": 0.07920443556793076,
+          "direction": -1,
+          "holding_after": null
+        },
+        {
+          "resource_id": "WJ_PALR_CELL_1",
+          "duration_hrs": 0.07967969926508346,
+          "direction": -1,
+          "holding_after": null
+        }
+      ]
+    },
+    "reservations": [
+      {
+        "train_id": "SYN_40952",
+        "resource_id": "WJ_PALR_CELL_1",
+        "enter_hrs": 5.461846198745287,
+        "exit_hrs": 5.518216954533989,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40952",
+        "resource_id": "WJ_PALR_CELL_2",
+        "enter_hrs": 5.518216954533989,
+        "exit_hrs": 5.574191930793616,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40952",
+        "resource_id": "WJ_PALR_CELL_3",
+        "enter_hrs": 5.574191930793616,
+        "exit_hrs": 5.632316395680344,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40752",
+        "resource_id": "WJ_PALR_CELL_1",
+        "enter_hrs": 6.388490790845249,
+        "exit_hrs": 6.446037100146009,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40752",
+        "resource_id": "WJ_PALR_CELL_2",
+        "enter_hrs": 6.446037100146009,
+        "exit_hrs": 6.503179376347045,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40752",
+        "resource_id": "WJ_PALR_CELL_3",
+        "enter_hrs": 6.503179376347045,
+        "exit_hrs": 6.562515966526011,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_44001",
+        "resource_id": "WJ_PALR_CELL_1",
+        "enter_hrs": 6.676678379514302,
+        "exit_hrs": 6.732988117429162,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_44001",
+        "resource_id": "WJ_PALR_CELL_2",
+        "enter_hrs": 6.732988117429162,
+        "exit_hrs": 6.788902504221929,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_44001",
+        "resource_id": "WJ_PALR_CELL_3",
+        "enter_hrs": 6.788902504221929,
+        "exit_hrs": 6.8469640529526465,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40852",
+        "resource_id": "WJ_PALR_CELL_1",
+        "enter_hrs": 7.418937420921946,
+        "exit_hrs": 7.4714347731727235,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40852",
+        "resource_id": "WJ_PALR_CELL_2",
+        "enter_hrs": 7.4714347731727235,
+        "exit_hrs": 7.523563541091771,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40852",
+        "resource_id": "WJ_PALR_CELL_3",
+        "enter_hrs": 7.523563541091771,
+        "exit_hrs": 7.5776940998336855,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40751",
+        "resource_id": "WJ_PALR_CELL_3",
+        "enter_hrs": 7.6176940998336855,
+        "exit_hrs": 7.668921258897772,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40751",
+        "resource_id": "WJ_PALR_CELL_2",
+        "enter_hrs": 7.668921258897772,
+        "exit_hrs": 7.718253997152625,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40751",
+        "resource_id": "WJ_PALR_CELL_1",
+        "enter_hrs": 7.718253997152625,
+        "exit_hrs": 7.767935549988908,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40954",
+        "resource_id": "WJ_PALR_CELL_1",
+        "enter_hrs": 8.48339008038853,
+        "exit_hrs": 8.537873564433514,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40954",
+        "resource_id": "WJ_PALR_CELL_2",
+        "enter_hrs": 8.537873564433514,
+        "exit_hrs": 8.591974519499493,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40954",
+        "resource_id": "WJ_PALR_CELL_3",
+        "enter_hrs": 8.591974519499493,
+        "exit_hrs": 8.648152999120198,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_16111",
+        "resource_id": "WJ_PALR_CELL_1",
+        "enter_hrs": 8.736416982816339,
+        "exit_hrs": 8.794819811886002,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_16111",
+        "resource_id": "WJ_PALR_CELL_2",
+        "enter_hrs": 8.794819811886002,
+        "exit_hrs": 8.852812594223765,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_16111",
+        "resource_id": "WJ_PALR_CELL_3",
+        "enter_hrs": 8.852812594223765,
+        "exit_hrs": 8.91303235072782,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_44002",
+        "resource_id": "WJ_PALR_CELL_3",
+        "enter_hrs": 8.95303235072782,
+        "exit_hrs": 9.02046481938391,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_44002",
+        "resource_id": "WJ_PALR_CELL_2",
+        "enter_hrs": 9.02046481938391,
+        "exit_hrs": 9.085403582080623,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_44002",
+        "resource_id": "WJ_PALR_CELL_1",
+        "enter_hrs": 9.085403582080623,
+        "exit_hrs": 9.150801504113103,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40851",
+        "resource_id": "WJ_PALR_CELL_3",
+        "enter_hrs": 9.722506902520353,
+        "exit_hrs": 9.771170380195686,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40851",
+        "resource_id": "WJ_PALR_CELL_2",
+        "enter_hrs": 9.771170380195686,
+        "exit_hrs": 9.818034244024732,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40851",
+        "resource_id": "WJ_PALR_CELL_1",
+        "enter_hrs": 9.818034244024732,
+        "exit_hrs": 9.865229465885461,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40754",
+        "resource_id": "WJ_PALR_CELL_1",
+        "enter_hrs": 9.90522946588546,
+        "exit_hrs": 9.962490398540098,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40754",
+        "resource_id": "WJ_PALR_CELL_2",
+        "enter_hrs": 9.962490398540098,
+        "exit_hrs": 10.019349301726734,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40754",
+        "resource_id": "WJ_PALR_CELL_3",
+        "enter_hrs": 10.019349301726734,
+        "exit_hrs": 10.07839163711676,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40854",
+        "resource_id": "WJ_PALR_CELL_1",
+        "enter_hrs": 11.604566354598294,
+        "exit_hrs": 11.662272550134087,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40854",
+        "resource_id": "WJ_PALR_CELL_2",
+        "enter_hrs": 11.662272550134087,
+        "exit_hrs": 11.719573590007617,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40854",
+        "resource_id": "WJ_PALR_CELL_3",
+        "enter_hrs": 11.719573590007617,
+        "exit_hrs": 11.779075040524608,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40951",
+        "resource_id": "WJ_PALR_CELL_3",
+        "enter_hrs": 15.26331088497431,
+        "exit_hrs": 15.312502244188858,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40951",
+        "resource_id": "WJ_PALR_CELL_2",
+        "enter_hrs": 15.312502244188858,
+        "exit_hrs": 15.359874468080795,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40951",
+        "resource_id": "WJ_PALR_CELL_1",
+        "enter_hrs": 15.359874468080795,
+        "exit_hrs": 15.407581644441068,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40853",
+        "resource_id": "WJ_PALR_CELL_3",
+        "enter_hrs": 17.29996560708748,
+        "exit_hrs": 17.35269153723261,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40853",
+        "resource_id": "WJ_PALR_CELL_2",
+        "enter_hrs": 17.35269153723261,
+        "exit_hrs": 17.40346762082997,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40853",
+        "resource_id": "WJ_PALR_CELL_1",
+        "enter_hrs": 17.40346762082997,
+        "exit_hrs": 17.454602724400136,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40956",
+        "resource_id": "WJ_PALR_CELL_1",
+        "enter_hrs": 18.183285910875675,
+        "exit_hrs": 18.23811126371086,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40956",
+        "resource_id": "WJ_PALR_CELL_2",
+        "enter_hrs": 18.23811126371086,
+        "exit_hrs": 18.292551687303515,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40956",
+        "resource_id": "WJ_PALR_CELL_3",
+        "enter_hrs": 18.292551687303515,
+        "exit_hrs": 18.349082671342757,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_16112",
+        "resource_id": "WJ_PALR_CELL_3",
+        "enter_hrs": 18.389082671342752,
+        "exit_hrs": 18.45341705549644,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_16112",
+        "resource_id": "WJ_PALR_CELL_2",
+        "enter_hrs": 18.45341705549644,
+        "exit_hrs": 18.515372303302993,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_16112",
+        "resource_id": "WJ_PALR_CELL_1",
+        "enter_hrs": 18.515372303302993,
+        "exit_hrs": 18.577765615052385,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_16352",
+        "resource_id": "WJ_PALR_CELL_3",
+        "enter_hrs": 18.797414211344147,
+        "exit_hrs": 18.848504906607946,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_16352",
+        "resource_id": "WJ_PALR_CELL_2",
+        "enter_hrs": 18.848504906607946,
+        "exit_hrs": 18.897706227601645,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_16352",
+        "resource_id": "WJ_PALR_CELL_1",
+        "enter_hrs": 18.897706227601645,
+        "exit_hrs": 18.94725543397117,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_44003",
+        "resource_id": "WJ_PALR_CELL_1",
+        "enter_hrs": 19.485244010971673,
+        "exit_hrs": 19.541125254521127,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_44003",
+        "resource_id": "WJ_PALR_CELL_2",
+        "enter_hrs": 19.541125254521127,
+        "exit_hrs": 19.596614155410865,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_44003",
+        "resource_id": "WJ_PALR_CELL_3",
+        "enter_hrs": 19.596614155410865,
+        "exit_hrs": 19.654233879203318,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40953",
+        "resource_id": "WJ_PALR_CELL_3",
+        "enter_hrs": 20.22763112579196,
+        "exit_hrs": 20.28123213757933,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40953",
+        "resource_id": "WJ_PALR_CELL_2",
+        "enter_hrs": 20.28123213757933,
+        "exit_hrs": 20.33285094160853,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40953",
+        "resource_id": "WJ_PALR_CELL_1",
+        "enter_hrs": 20.33285094160853,
+        "exit_hrs": 20.384834724192707,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40856",
+        "resource_id": "WJ_PALR_CELL_1",
+        "enter_hrs": 20.63330858278208,
+        "exit_hrs": 20.688047241835044,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40856",
+        "resource_id": "WJ_PALR_CELL_2",
+        "enter_hrs": 20.688047241835044,
+        "exit_hrs": 20.742401580323218,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40856",
+        "resource_id": "WJ_PALR_CELL_3",
+        "enter_hrs": 20.742401580323218,
+        "exit_hrs": 20.79884317351378,
+        "direction": 1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_44004",
+        "resource_id": "WJ_PALR_CELL_3",
+        "enter_hrs": 20.86454730658919,
+        "exit_hrs": 20.917560476203974,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_44004",
+        "resource_id": "WJ_PALR_CELL_2",
+        "enter_hrs": 20.917560476203974,
+        "exit_hrs": 20.968613176928496,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_44004",
+        "resource_id": "WJ_PALR_CELL_1",
+        "enter_hrs": 20.968613176928496,
+        "exit_hrs": 21.020026853489025,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40955",
+        "resource_id": "WJ_PALR_CELL_3",
+        "enter_hrs": 21.130586490975762,
+        "exit_hrs": 21.182326638146616,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40955",
+        "resource_id": "WJ_PALR_CELL_2",
+        "enter_hrs": 21.182326638146616,
+        "exit_hrs": 21.232153393802815,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40955",
+        "resource_id": "WJ_PALR_CELL_1",
+        "enter_hrs": 21.232153393802815,
+        "exit_hrs": 21.282332457065138,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40753",
+        "resource_id": "WJ_PALR_CELL_3",
+        "enter_hrs": 21.591184922328825,
+        "exit_hrs": 21.642590754247323,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40753",
+        "resource_id": "WJ_PALR_CELL_2",
+        "enter_hrs": 21.642590754247323,
+        "exit_hrs": 21.692095557893285,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40753",
+        "resource_id": "WJ_PALR_CELL_1",
+        "enter_hrs": 21.692095557893285,
+        "exit_hrs": 21.74195039273503,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40855",
+        "resource_id": "WJ_PALR_CELL_3",
+        "enter_hrs": 22.198194436046922,
+        "exit_hrs": 22.248015289080275,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40855",
+        "resource_id": "WJ_PALR_CELL_2",
+        "enter_hrs": 22.248015289080275,
+        "exit_hrs": 22.295993727612327,
+        "direction": -1,
+        "service_type": "passenger"
+      },
+      {
+        "train_id": "SYN_40855",
+        "resource_id": "WJ_PALR_CELL_1",
+        "enter_hrs": 22.295993727612327,
+        "exit_hrs": 22.344311404944946,
+        "direction": -1,
+        "service_type": "passenger"
+      }
+    ],
+    "forecasts": [
+      {
+        "resource_id": "WJ_PALR_CELL_1",
+        "origin_hrs": 8.0,
+        "horizon_hrs": 0.5,
+        "expected_delay_hrs": 0.12495610862970352,
+        "upper_delay_hrs": 0.19450462659200032
+      },
+      {
+        "resource_id": "WJ_PALR_CELL_1",
+        "origin_hrs": 8.0,
+        "horizon_hrs": 2.0,
+        "expected_delay_hrs": 0.20338496565818787,
+        "upper_delay_hrs": 0.31187782287597654
+      },
+      {
+        "resource_id": "WJ_PALR_CELL_1",
+        "origin_hrs": 8.0,
+        "horizon_hrs": 6.0,
+        "expected_delay_hrs": 0.24063743650913239,
+        "upper_delay_hrs": 0.34984025955200193
+      },
+      {
+        "resource_id": "WJ_PALR_CELL_2",
+        "origin_hrs": 8.0,
+        "horizon_hrs": 0.5,
+        "expected_delay_hrs": 0.0008432304603047669,
+        "upper_delay_hrs": 0.0011459977676471075
+      },
+      {
+        "resource_id": "WJ_PALR_CELL_2",
+        "origin_hrs": 8.0,
+        "horizon_hrs": 2.0,
+        "expected_delay_hrs": 0.20955020189285278,
+        "upper_delay_hrs": 0.32529535293579104
+      },
+      {
+        "resource_id": "WJ_PALR_CELL_2",
+        "origin_hrs": 8.0,
+        "horizon_hrs": 6.0,
+        "expected_delay_hrs": 0.2414959818124771,
+        "upper_delay_hrs": 0.3547766367594401
+      },
+      {
+        "resource_id": "WJ_PALR_CELL_3",
+        "origin_hrs": 8.0,
+        "horizon_hrs": 0.5,
+        "expected_delay_hrs": 0.0007628456223756075,
+        "upper_delay_hrs": 0.001030070831378301
+      },
+      {
+        "resource_id": "WJ_PALR_CELL_3",
+        "origin_hrs": 8.0,
+        "horizon_hrs": 2.0,
+        "expected_delay_hrs": 0.2139746993780136,
+        "upper_delay_hrs": 0.3315195719401042
+      },
+      {
+        "resource_id": "WJ_PALR_CELL_3",
+        "origin_hrs": 8.0,
+        "horizon_hrs": 6.0,
+        "expected_delay_hrs": 0.24360300600528717,
+        "upper_delay_hrs": 0.35573047002156577
+      }
+    ],
+    "coverage": "incomplete",
+    "gaps": [
+      "Synthetic passenger benchmark, not operational traffic",
+      "Three observation cells retain one exclusive track; no certified signals, station routes or holding loops",
+      "Unresolved special services are excluded; synthetic count covers known source patterns only"
+    ],
+    "provenance": {
+      "scenario_type": "synthetic_wj_palr_benchmark",
+      "scenario_id": 48,
+      "split": "test",
+      "timetable_seed": 1048,
+      "passenger_delay_seed": 2048,
+      "network_source": "postgresql_apache_age_export",
+      "fallback_used": false,
+      "resource_fingerprint": "be44e142b58bf1ad5667710c3250f71bde2374940464f4ad565878222c2a8942",
+      "passenger_timetable_frozen_before_GA": true,
+      "passenger_source_patterns": "38 stopping services and six through-express calendars",
+      "forecast_target": "maximum future passage clearance delay",
+      "benchmark_cutoff_hrs": 8.0,
+      "observations": "model sees completed passenger passages only; timetable baseline uses the frozen schedule"
+    },
+    "forecast_status": "synthetic_corridor_stgnn",
+    "model_version": "synthetic-wj-palr-stgnn-v1"
+  },
+  "resource_schedule": {
+    "SYN_F_10": [
+      {
+        "train_id": "SYN_F_10",
+        "resource_id": "WJ_PALR_CELL_3",
+        "enter_hrs": 10.474122107138324,
+        "exit_hrs": 10.555907711859417,
+        "direction": -1,
+        "service_type": "freight"
+      },
+      {
+        "train_id": "SYN_F_10",
+        "resource_id": "WJ_PALR_CELL_2",
+        "enter_hrs": 10.555907711859417,
+        "exit_hrs": 10.635112147427348,
+        "direction": -1,
+        "service_type": "freight"
+      },
+      {
+        "train_id": "SYN_F_10",
+        "resource_id": "WJ_PALR_CELL_1",
+        "enter_hrs": 10.635112147427348,
+        "exit_hrs": 10.714791846692432,
+        "direction": -1,
+        "service_type": "freight"
+      }
+    ],
+    "SYN_F_11": [
+      {
+        "train_id": "SYN_F_11",
+        "resource_id": "WJ_PALR_CELL_1",
+        "enter_hrs": 10.75479184669243,
+        "exit_hrs": 10.834471545957514,
+        "direction": 1,
+        "service_type": "freight"
+      },
+      {
+        "train_id": "SYN_F_11",
+        "resource_id": "WJ_PALR_CELL_2",
+        "enter_hrs": 10.834471545957514,
+        "exit_hrs": 10.913675981525445,
+        "direction": 1,
+        "service_type": "freight"
+      },
+      {
+        "train_id": "SYN_F_11",
+        "resource_id": "WJ_PALR_CELL_3",
+        "enter_hrs": 10.913675981525445,
+        "exit_hrs": 10.995461586246538,
+        "direction": 1,
+        "service_type": "freight"
+      }
+    ],
+    "SYN_F_12": [
+      {
+        "train_id": "SYN_F_12",
+        "resource_id": "WJ_PALR_CELL_3",
+        "enter_hrs": 11.035461586246537,
+        "exit_hrs": 11.11724719096763,
+        "direction": -1,
+        "service_type": "freight"
+      },
+      {
+        "train_id": "SYN_F_12",
+        "resource_id": "WJ_PALR_CELL_2",
+        "enter_hrs": 11.11724719096763,
+        "exit_hrs": 11.196451626535561,
+        "direction": -1,
+        "service_type": "freight"
+      },
+      {
+        "train_id": "SYN_F_12",
+        "resource_id": "WJ_PALR_CELL_1",
+        "enter_hrs": 11.196451626535561,
+        "exit_hrs": 11.276131325800645,
+        "direction": -1,
+        "service_type": "freight"
+      }
+    ],
+    "SYN_F_03": [
+      {
+        "train_id": "SYN_F_03",
+        "resource_id": "WJ_PALR_CELL_1",
+        "enter_hrs": 8.12,
+        "exit_hrs": 8.199679699265083,
+        "direction": 1,
+        "service_type": "freight"
+      },
+      {
+        "train_id": "SYN_F_03",
+        "resource_id": "WJ_PALR_CELL_2",
+        "enter_hrs": 8.199679699265083,
+        "exit_hrs": 8.278884134833014,
+        "direction": 1,
+        "service_type": "freight"
+      },
+      {
+        "train_id": "SYN_F_03",
+        "resource_id": "WJ_PALR_CELL_3",
+        "enter_hrs": 8.278884134833014,
+        "exit_hrs": 8.360669739554107,
+        "direction": 1,
+        "service_type": "freight"
+      }
+    ],
+    "SYN_F_09": [
+      {
+        "train_id": "SYN_F_09",
+        "resource_id": "WJ_PALR_CELL_1",
+        "enter_hrs": 11.316131325800644,
+        "exit_hrs": 11.395811025065727,
+        "direction": 1,
+        "service_type": "freight"
+      },
+      {
+        "train_id": "SYN_F_09",
+        "resource_id": "WJ_PALR_CELL_2",
+        "enter_hrs": 11.395811025065727,
+        "exit_hrs": 11.475015460633658,
+        "direction": 1,
+        "service_type": "freight"
+      },
+      {
+        "train_id": "SYN_F_09",
+        "resource_id": "WJ_PALR_CELL_3",
+        "enter_hrs": 11.475015460633658,
+        "exit_hrs": 11.556801065354751,
+        "direction": 1,
+        "service_type": "freight"
+      }
+    ]
+  },
+  "unscheduled_trains": {
+    "SYN_F_05": "No feasible slot found within horizon/search budget",
+    "SYN_F_07": "No feasible slot found within horizon/search budget",
+    "SYN_F_08": "No feasible slot found within horizon/search budget",
+    "SYN_F_02": "No feasible slot found within horizon/search budget",
+    "SYN_F_04": "No feasible slot found within horizon/search budget",
+    "SYN_F_06": "No feasible slot found within horizon/search budget",
+    "SYN_F_01": "No feasible slot found within horizon/search budget"
+  },
+  "passenger_actual": [
+    {
+      "train_id": "SYN_40952",
+      "resource_id": "WJ_PALR_CELL_1",
+      "enter_hrs": 5.591223551535335,
+      "exit_hrs": 5.648416851813952,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40952",
+      "resource_id": "WJ_PALR_CELL_2",
+      "enter_hrs": 5.648416851813952,
+      "exit_hrs": 5.710926306988553,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40952",
+      "resource_id": "WJ_PALR_CELL_3",
+      "enter_hrs": 5.710926306988553,
+      "exit_hrs": 5.773586185646028,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40752",
+      "resource_id": "WJ_PALR_CELL_1",
+      "enter_hrs": 6.559210150090027,
+      "exit_hrs": 6.623210653753776,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40752",
+      "resource_id": "WJ_PALR_CELL_2",
+      "enter_hrs": 6.623210653753776,
+      "exit_hrs": 6.687040661224954,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40752",
+      "resource_id": "WJ_PALR_CELL_3",
+      "enter_hrs": 6.687040661224954,
+      "exit_hrs": 6.749534629494782,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_44001",
+      "resource_id": "WJ_PALR_CELL_1",
+      "enter_hrs": 6.801589437896861,
+      "exit_hrs": 6.864227945301855,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_44001",
+      "resource_id": "WJ_PALR_CELL_2",
+      "enter_hrs": 6.864227945301855,
+      "exit_hrs": 6.924321944271509,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_44001",
+      "resource_id": "WJ_PALR_CELL_3",
+      "enter_hrs": 6.924321944271509,
+      "exit_hrs": 6.987299445045886,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40852",
+      "resource_id": "WJ_PALR_CELL_1",
+      "enter_hrs": 7.5506638517450755,
+      "exit_hrs": 7.608460193737691,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40852",
+      "resource_id": "WJ_PALR_CELL_2",
+      "enter_hrs": 7.608460193737691,
+      "exit_hrs": 7.665095633018635,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40852",
+      "resource_id": "WJ_PALR_CELL_3",
+      "enter_hrs": 7.665095633018635,
+      "exit_hrs": 7.723894093077484,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40751",
+      "resource_id": "WJ_PALR_CELL_3",
+      "enter_hrs": 7.763894093077484,
+      "exit_hrs": 7.819599769381145,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40751",
+      "resource_id": "WJ_PALR_CELL_2",
+      "enter_hrs": 7.819599769381145,
+      "exit_hrs": 7.874292728847972,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40751",
+      "resource_id": "WJ_PALR_CELL_1",
+      "enter_hrs": 7.874292728847972,
+      "exit_hrs": 7.924058984941859,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40954",
+      "resource_id": "WJ_PALR_CELL_1",
+      "enter_hrs": 8.597450585511513,
+      "exit_hrs": 8.654340670679552,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40954",
+      "resource_id": "WJ_PALR_CELL_2",
+      "enter_hrs": 8.654340670679552,
+      "exit_hrs": 8.714550455588775,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40954",
+      "resource_id": "WJ_PALR_CELL_3",
+      "enter_hrs": 8.714550455588775,
+      "exit_hrs": 8.774948593759833,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_16111",
+      "resource_id": "WJ_PALR_CELL_1",
+      "enter_hrs": 8.84133541136201,
+      "exit_hrs": 8.900355164109227,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_16111",
+      "resource_id": "WJ_PALR_CELL_2",
+      "enter_hrs": 8.900355164109227,
+      "exit_hrs": 8.963662785245106,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_16111",
+      "resource_id": "WJ_PALR_CELL_3",
+      "enter_hrs": 8.963662785245106,
+      "exit_hrs": 9.027402627243955,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_44002",
+      "resource_id": "WJ_PALR_CELL_3",
+      "enter_hrs": 9.067402627243954,
+      "exit_hrs": 9.136071992117891,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_44002",
+      "resource_id": "WJ_PALR_CELL_2",
+      "enter_hrs": 9.136071992117891,
+      "exit_hrs": 9.207955426152399,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_44002",
+      "resource_id": "WJ_PALR_CELL_1",
+      "enter_hrs": 9.207955426152399,
+      "exit_hrs": 9.274831692707886,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40851",
+      "resource_id": "WJ_PALR_CELL_3",
+      "enter_hrs": 9.835862811506031,
+      "exit_hrs": 9.888275498896286,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40851",
+      "resource_id": "WJ_PALR_CELL_2",
+      "enter_hrs": 9.888275498896286,
+      "exit_hrs": 9.935324731607855,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40851",
+      "resource_id": "WJ_PALR_CELL_1",
+      "enter_hrs": 9.935324731607855,
+      "exit_hrs": 9.98795423274584,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40754",
+      "resource_id": "WJ_PALR_CELL_1",
+      "enter_hrs": 10.047078812839954,
+      "exit_hrs": 10.104357498143557,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40754",
+      "resource_id": "WJ_PALR_CELL_2",
+      "enter_hrs": 10.104357498143557,
+      "exit_hrs": 10.161888119760379,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40754",
+      "resource_id": "WJ_PALR_CELL_3",
+      "enter_hrs": 10.161888119760379,
+      "exit_hrs": 10.226084468870914,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40854",
+      "resource_id": "WJ_PALR_CELL_1",
+      "enter_hrs": 11.761004221252367,
+      "exit_hrs": 11.824393420323181,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40854",
+      "resource_id": "WJ_PALR_CELL_2",
+      "enter_hrs": 11.824393420323181,
+      "exit_hrs": 11.883805718821858,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40854",
+      "resource_id": "WJ_PALR_CELL_3",
+      "enter_hrs": 11.883805718821858,
+      "exit_hrs": 11.948654551811735,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40951",
+      "resource_id": "WJ_PALR_CELL_3",
+      "enter_hrs": 15.405533138928115,
+      "exit_hrs": 15.458887552914463,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40951",
+      "resource_id": "WJ_PALR_CELL_2",
+      "enter_hrs": 15.458887552914463,
+      "exit_hrs": 15.507769654360086,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40951",
+      "resource_id": "WJ_PALR_CELL_1",
+      "enter_hrs": 15.507769654360086,
+      "exit_hrs": 15.560353553922209,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40853",
+      "resource_id": "WJ_PALR_CELL_3",
+      "enter_hrs": 17.50960316966686,
+      "exit_hrs": 17.564345743603134,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40853",
+      "resource_id": "WJ_PALR_CELL_2",
+      "enter_hrs": 17.564345743603134,
+      "exit_hrs": 17.61926485555711,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40853",
+      "resource_id": "WJ_PALR_CELL_1",
+      "enter_hrs": 17.61926485555711,
+      "exit_hrs": 17.67515282382075,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40956",
+      "resource_id": "WJ_PALR_CELL_1",
+      "enter_hrs": 18.386987408781422,
+      "exit_hrs": 18.44605032494866,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40956",
+      "resource_id": "WJ_PALR_CELL_2",
+      "enter_hrs": 18.44605032494866,
+      "exit_hrs": 18.500566956432206,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40956",
+      "resource_id": "WJ_PALR_CELL_3",
+      "enter_hrs": 18.500566956432206,
+      "exit_hrs": 18.563410856268153,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_16112",
+      "resource_id": "WJ_PALR_CELL_3",
+      "enter_hrs": 18.60341085626815,
+      "exit_hrs": 18.670762369169783,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_16112",
+      "resource_id": "WJ_PALR_CELL_2",
+      "enter_hrs": 18.670762369169783,
+      "exit_hrs": 18.732912001268282,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_16112",
+      "resource_id": "WJ_PALR_CELL_1",
+      "enter_hrs": 18.732912001268282,
+      "exit_hrs": 18.801412627348345,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_16352",
+      "resource_id": "WJ_PALR_CELL_3",
+      "enter_hrs": 18.944698008434596,
+      "exit_hrs": 18.997604642342907,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_16352",
+      "resource_id": "WJ_PALR_CELL_2",
+      "enter_hrs": 18.997604642342907,
+      "exit_hrs": 19.049363027210727,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_16352",
+      "resource_id": "WJ_PALR_CELL_1",
+      "enter_hrs": 19.049363027210727,
+      "exit_hrs": 19.100535159200135,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_44003",
+      "resource_id": "WJ_PALR_CELL_1",
+      "enter_hrs": 19.604303303534824,
+      "exit_hrs": 19.66293247299576,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_44003",
+      "resource_id": "WJ_PALR_CELL_2",
+      "enter_hrs": 19.66293247299576,
+      "exit_hrs": 19.72457457023469,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_44003",
+      "resource_id": "WJ_PALR_CELL_3",
+      "enter_hrs": 19.72457457023469,
+      "exit_hrs": 19.783860953518023,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40953",
+      "resource_id": "WJ_PALR_CELL_3",
+      "enter_hrs": 20.369109952956197,
+      "exit_hrs": 20.42830885070937,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40953",
+      "resource_id": "WJ_PALR_CELL_2",
+      "enter_hrs": 20.42830885070937,
+      "exit_hrs": 20.485035526064504,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40953",
+      "resource_id": "WJ_PALR_CELL_1",
+      "enter_hrs": 20.485035526064504,
+      "exit_hrs": 20.54166762100375,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40856",
+      "resource_id": "WJ_PALR_CELL_1",
+      "enter_hrs": 20.82845243142071,
+      "exit_hrs": 20.885374885773643,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40856",
+      "resource_id": "WJ_PALR_CELL_2",
+      "enter_hrs": 20.885374885773643,
+      "exit_hrs": 20.939741528098875,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40856",
+      "resource_id": "WJ_PALR_CELL_3",
+      "enter_hrs": 20.939741528098875,
+      "exit_hrs": 20.998205988815926,
+      "direction": 1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_44004",
+      "resource_id": "WJ_PALR_CELL_3",
+      "enter_hrs": 21.038205988815925,
+      "exit_hrs": 21.095759035265665,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_44004",
+      "resource_id": "WJ_PALR_CELL_2",
+      "enter_hrs": 21.095759035265665,
+      "exit_hrs": 21.150414446226346,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_44004",
+      "resource_id": "WJ_PALR_CELL_1",
+      "enter_hrs": 21.150414446226346,
+      "exit_hrs": 21.203622599308442,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40955",
+      "resource_id": "WJ_PALR_CELL_3",
+      "enter_hrs": 21.36175690242533,
+      "exit_hrs": 21.417830055209418,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40955",
+      "resource_id": "WJ_PALR_CELL_2",
+      "enter_hrs": 21.417830055209418,
+      "exit_hrs": 21.46907815188503,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40955",
+      "resource_id": "WJ_PALR_CELL_1",
+      "enter_hrs": 21.46907815188503,
+      "exit_hrs": 21.519897973804504,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40753",
+      "resource_id": "WJ_PALR_CELL_3",
+      "enter_hrs": 21.929483685912125,
+      "exit_hrs": 21.985915436283094,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40753",
+      "resource_id": "WJ_PALR_CELL_2",
+      "enter_hrs": 21.985915436283094,
+      "exit_hrs": 22.03866372086182,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40753",
+      "resource_id": "WJ_PALR_CELL_1",
+      "enter_hrs": 22.03866372086182,
+      "exit_hrs": 22.089679192158854,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40855",
+      "resource_id": "WJ_PALR_CELL_3",
+      "enter_hrs": 22.415327702400045,
+      "exit_hrs": 22.46848299599792,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40855",
+      "resource_id": "WJ_PALR_CELL_2",
+      "enter_hrs": 22.46848299599792,
+      "exit_hrs": 22.519383090860217,
+      "direction": -1,
+      "service_type": "passenger"
+    },
+    {
+      "train_id": "SYN_40855",
+      "resource_id": "WJ_PALR_CELL_1",
+      "enter_hrs": 22.519383090860217,
+      "exit_hrs": 22.57093851588934,
+      "direction": -1,
+      "service_type": "passenger"
+    }
+  ],
+  "schedule_snapshot": "eea3182aafba19b9"
+}

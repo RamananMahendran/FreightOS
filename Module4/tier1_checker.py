@@ -108,7 +108,18 @@ def check_plan(plan: Plan, cfg: Tier1Config = Tier1Config()) -> Tier1Report:
     # --- 4/5. schedule (only meaningful when the sequence is valid) ---
     recomputed: Dict[str, float] = {}
     tardiness: Dict[str, float] = {}
-    if seq_ok:
+    if seq_ok and plan.passenger_context is not None:
+        from .resource_validation import check_submitted
+        for message in check_submitted(plan):
+            v.append(Violation(code="RESOURCE_SCHEDULE_INVALID", severity=E, message=message))
+        recomputed = {tid: rows[-1].exit_hrs for tid,rows in plan.resource_schedule.items() if rows}
+        for cid,tid in plan.allocation.items():
+            if tid in recomputed and cid in cargos:
+                tardiness[cid] = max(0, recomputed[tid]-cargos[cid].due_date_offset_hrs)
+        if plan.passenger_context.coverage != "complete_model":
+            v.append(Violation(code="PASSENGER_COVERAGE_INCOMPLETE", severity=W,
+                               message="Unverified simulation: passenger or track coverage is incomplete."))
+    if seq_ok and plan.passenger_context is None:
         occ: Dict[str, float] = {}
         dep_re: Dict[str, float] = {}
         for tid in seq:                       # same semantics as Module 3 evaluate_schedule
