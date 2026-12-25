@@ -1,0 +1,188 @@
+{
+  "resources": [
+    {
+      "id": "palayasivaram_palur_CELL_1",
+      "length_km": 1.8473781598865524,
+      "clearance_hrs": 0.04,
+      "kind": "section",
+      "capacity": 1,
+      "conflict_groups": [
+        "palayasivaram_palur_EXCLUSIVE"
+      ],
+      "path": [
+        [
+          79.8779675,
+          12.7765889
+        ],
+        [
+          79.8822309,
+          12.7754836
+        ],
+        [
+          79.8828533,
+          12.7753293
+        ],
+        [
+          79.8847175,
+          12.7748672
+        ],
+        [
+          79.8944377,
+          12.7723449
+        ]
+      ]
+    },
+    {
+      "id": "palayasivaram_palur_CELL_2",
+      "length_km": 0.3405877860048728,
+      "clearance_hrs": 0.04,
+      "kind": "section",
+      "capacity": 1,
+      "conflict_groups": [
+        "palayasivaram_palur_EXCLUSIVE"
+      ],
+      "path": [
+        [
+          79.8944377,
+          12.7723449
+        ],
+        [
+          79.8945041,
+          12.7723266
+        ],
+        [
+          79.896358,
+          12.7718148
+        ],
+        [
+          79.8968884,
+          12.7716068
+        ],
+        [
+          79.8974136,
+          12.7713827
+        ]
+      ]
+    },
+    {
+      "id": "palayasivaram_palur_CELL_3",
+      "length_km": 1.1631621801339935,
+      "clearance_hrs": 0.04,
+      "kind": "section",
+      "capacity": 1,
+      "conflict_groups": [
+        "palayasivaram_palur_EXCLUSIVE"
+      ],
+      "path": [
+        [
+          79.8974136,
+          12.7713827
+        ],
+        [
+          79.8981893,
+          12.7710182
+        ],
+        [
+          79.9004413,
+          12.7698114
+        ],
+        [
+          79.9013173,
+          12.769342
+        ],
+        [
+          79.9068662,
+          12.7664414
+        ]
+      ]
+    }
+  ],
+  "adjacency": [
+    [
+      0.5,
+      0.5,
+      0.0
+    ],
+    [
+      0.3333333432674408,
+      0.3333333432674408,
+      0.3333333432674408
+    ],
+    [
+      0.0,
+      0.5,
+      0.5
+    ]
+  ],
+  "track_provenance": {
+    "source": "postgresql_apache_age_export",
+    "exported_at": "2026-12-24T14:37:09.529872+00:00",
+    "fallback_used": false,
+    "database_nodes": 11836,
+    "database_edges": 12295,
+    "database_sha256": "5ccf94c40045e363d63fab1d682fd0c5be978242f04caba1c350a01cb87f377a",
+    "osm_metadata_sha256": "8675fff6459304b186e6f42f4eda91c15b3db7c40e7093d2796566ba4b342b06",
+    "station_ids": {
+      "WJ": "OSM_NODE_261716087",
+      "PALR": "OSM_NODE_3725756379"
+    },
+    "station_projection_km": {
+      "WJ": 0.042364015851947046,
+      "PALR": 0.01147300216386082
+    },
+    "length_km": 3.3511281260254187,
+    "track_edge_ids": [
+      "1407374883575823",
+      "1407374883575822",
+      "1407374883575821",
+      "1407374883575820",
+      "1407374883575819",
+      "1407374883575818",
+      "1407374883575817",
+      "1407374883575816",
+      "1407374883575815",
+      "1407374883575814",
+      "1407374883575813",
+      "1407374883575812"
+    ],
+    "track_segment_ids": [
+      "OSM_WAY_24161894_30",
+      "OSM_WAY_24161894_29",
+      "OSM_WAY_24161894_28",
+      "OSM_WAY_24161894_27",
+      "OSM_WAY_24161894_26",
+      "OSM_WAY_24161894_25",
+      "OSM_WAY_24161894_24",
+      "OSM_WAY_24161894_23",
+      "OSM_WAY_24161894_22",
+      "OSM_WAY_24161894_21",
+      "OSM_WAY_24161894_20",
+      "OSM_WAY_24161894_19"
+    ],
+    "excluded_siding_way_ids": [
+      "629931665",
+      "629931667",
+      "629931668"
+    ],
+    "geometry_length_basis": "geodesic sum of live database coordinates; database lacks length and speed on these edges",
+    "operational_boundary_status": "station coordinate projected to main line; signal/block boundary not certified",
+    "parent_freight_corridor": "Walajabad to Ennore (selected validation scope is WJ--PALR only)",
+    "single_line_source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2262619&lang=1&reg=1",
+    "corridor": {
+      "id": "palayasivaram_palur",
+      "name": "Palayasivaram\u2013Palur",
+      "origin": "PYV",
+      "destination": "PALR",
+      "origin_name": "Palayasivaram",
+      "destination_name": "Palur",
+      "artifact_directory": "synthetic_pyv_palr",
+      "start_station_id": "OSM_NODE_2048191334",
+      "end_fraction": 1,
+      "pattern_basis": "Synthetic subsection projection of Walajabad\u2013Palur patterns; not published intermediate timings"
+    },
+    "subsection_fractions": [
+      0.6725905193617604,
+      1.0
+    ]
+  }
+}

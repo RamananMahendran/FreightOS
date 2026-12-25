@@ -1,0 +1,290 @@
+{
+  "resources": [
+    {
+      "id": "walajabad_palayasivaram_CELL_1",
+      "length_km": 3.1624888466597842,
+      "clearance_hrs": 0.04,
+      "kind": "section",
+      "capacity": 1,
+      "conflict_groups": [
+        "walajabad_palayasivaram_EXCLUSIVE"
+      ],
+      "path": [
+        [
+          79.8189593,
+          12.796723
+        ],
+        [
+          79.8213781,
+          12.7953791
+        ],
+        [
+          79.8223779,
+          12.7948178
+        ],
+        [
+          79.8225216,
+          12.794737
+        ],
+        [
+          79.8240096,
+          12.793887
+        ],
+        [
+          79.8281931,
+          12.7914974
+        ],
+        [
+          79.8353594,
+          12.7875302
+        ],
+        [
+          79.8391058,
+          12.7854001
+        ],
+        [
+          79.8423375,
+          12.7836176
+        ],
+        [
+          79.8438453,
+          12.7827906
+        ],
+        [
+          79.8442699,
+          12.7825975
+        ]
+      ]
+    },
+    {
+      "id": "walajabad_palayasivaram_CELL_2",
+      "length_km": 1.6033456140883975,
+      "clearance_hrs": 0.04,
+      "kind": "section",
+      "capacity": 1,
+      "conflict_groups": [
+        "walajabad_palayasivaram_EXCLUSIVE"
+      ],
+      "path": [
+        [
+          79.8442699,
+          12.7825975
+        ],
+        [
+          79.8447049,
+          12.7824524
+        ],
+        [
+          79.8451247,
+          12.7823367
+        ],
+        [
+          79.8456355,
+          12.7822653
+        ],
+        [
+          79.8462676,
+          12.7821959
+        ],
+        [
+          79.8469375,
+          12.7820969
+        ],
+        [
+          79.8491836,
+          12.7817855
+        ],
+        [
+          79.8505514,
+          12.7815896
+        ],
+        [
+          79.8555084,
+          12.7808973
+        ],
+        [
+          79.8572845,
+          12.7806435
+        ],
+        [
+          79.858872,
+          12.7804054
+        ]
+      ]
+    },
+    {
+      "id": "walajabad_palayasivaram_CELL_3",
+      "length_km": 2.1183186869783235,
+      "clearance_hrs": 0.04,
+      "kind": "section",
+      "capacity": 1,
+      "conflict_groups": [
+        "walajabad_palayasivaram_EXCLUSIVE"
+      ],
+      "path": [
+        [
+          79.858872,
+          12.7804054
+        ],
+        [
+          79.8667755,
+          12.7793145
+        ],
+        [
+          79.8683203,
+          12.7790986
+        ],
+        [
+          79.868833,
+          12.7790338
+        ],
+        [
+          79.8694566,
+          12.7789014
+        ],
+        [
+          79.8696881,
+          12.7788338
+        ],
+        [
+          79.8700497,
+          12.7787283
+        ],
+        [
+          79.8716043,
+          12.7782535
+        ],
+        [
+          79.8767317,
+          12.7769122
+        ],
+        [
+          79.8779675,
+          12.7765889
+        ]
+      ]
+    }
+  ],
+  "adjacency": [
+    [
+      0.5,
+      0.5,
+      0.0
+    ],
+    [
+      0.3333333432674408,
+      0.3333333432674408,
+      0.3333333432674408
+    ],
+    [
+      0.0,
+      0.5,
+      0.5
+    ]
+  ],
+  "track_provenance": {
+    "source": "postgresql_apache_age_export",
+    "exported_at": "2026-12-24T14:37:09.529872+00:00",
+    "fallback_used": false,
+    "database_nodes": 11836,
+    "database_edges": 12295,
+    "database_sha256": "5ccf94c40045e363d63fab1d682fd0c5be978242f04caba1c350a01cb87f377a",
+    "osm_metadata_sha256": "8675fff6459304b186e6f42f4eda91c15b3db7c40e7093d2796566ba4b342b06",
+    "station_ids": {
+      "WJ": "OSM_NODE_261716087",
+      "PALR": "OSM_NODE_3725756379"
+    },
+    "station_projection_km": {
+      "WJ": 0.042364015851947046,
+      "PALR": 0.01147300216386082
+    },
+    "length_km": 6.884153147726505,
+    "track_edge_ids": [
+      "1407374883575852",
+      "1407374883575851",
+      "1407374883575850",
+      "1407374883575849",
+      "1407374883575848",
+      "1407374883575847",
+      "1407374883575846",
+      "1407374883575845",
+      "1407374883575844",
+      "1407374883575843",
+      "1407374883575842",
+      "1407374883575841",
+      "1407374883575840",
+      "1407374883575839",
+      "1407374883575838",
+      "1407374883575837",
+      "1407374883575836",
+      "1407374883575835",
+      "1407374883575834",
+      "1407374883575833",
+      "1407374883575832",
+      "1407374883575831",
+      "1407374883575830",
+      "1407374883575829",
+      "1407374883575828",
+      "1407374883575827",
+      "1407374883575826",
+      "1407374883575825",
+      "1407374883575824"
+    ],
+    "track_segment_ids": [
+      "OSM_WAY_24161894_59",
+      "OSM_WAY_24161894_58",
+      "OSM_WAY_24161894_57",
+      "OSM_WAY_24161894_56",
+      "OSM_WAY_24161894_55",
+      "OSM_WAY_24161894_54",
+      "OSM_WAY_24161894_53",
+      "OSM_WAY_24161894_52",
+      "OSM_WAY_24161894_51",
+      "OSM_WAY_24161894_50",
+      "OSM_WAY_24161894_49",
+      "OSM_WAY_24161894_48",
+      "OSM_WAY_24161894_47",
+      "OSM_WAY_24161894_46",
+      "OSM_WAY_24161894_45",
+      "OSM_WAY_24161894_44",
+      "OSM_WAY_24161894_43",
+      "OSM_WAY_24161894_42",
+      "OSM_WAY_24161894_41",
+      "OSM_WAY_24161894_40",
+      "OSM_WAY_24161894_39",
+      "OSM_WAY_24161894_38",
+      "OSM_WAY_24161894_37",
+      "OSM_WAY_24161894_36",
+      "OSM_WAY_24161894_35",
+      "OSM_WAY_24161894_34",
+      "OSM_WAY_24161894_33",
+      "OSM_WAY_24161894_32",
+      "OSM_WAY_24161894_31"
+    ],
+    "excluded_siding_way_ids": [
+      "629931665",
+      "629931667",
+      "629931668"
+    ],
+    "geometry_length_basis": "geodesic sum of live database coordinates; database lacks length and speed on these edges",
+    "operational_boundary_status": "station coordinate projected to main line; signal/block boundary not certified",
+    "parent_freight_corridor": "Walajabad to Ennore (selected validation scope is WJ--PALR only)",
+    "single_line_source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2262619&lang=1&reg=1",
+    "corridor": {
+      "id": "walajabad_palayasivaram",
+      "name": "Walajabad\u2013Palayasivaram",
+      "origin": "WJ",
+      "destination": "PYV",
+      "origin_name": "Walajabad",
+      "destination_name": "Palayasivaram",
+      "artifact_directory": "synthetic_wj_pyv",
+      "start_fraction": 0,
+      "end_station_id": "OSM_NODE_2048191334",
+      "pattern_basis": "Synthetic subsection projection of Walajabad\u2013Palur patterns; not published intermediate timings"
+    },
+    "subsection_fractions": [
+      0.0,
+      0.6725905193617604
+    ]
+  }
+}

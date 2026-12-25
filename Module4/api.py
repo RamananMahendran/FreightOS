@@ -26,7 +26,7 @@ import uuid
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 MODULE4_DIR = ROOT_DIR / "Module4"
@@ -70,6 +70,8 @@ class SimulationSettings(BaseModel):
 
 
 class SimControlRequest(SimulationSettings):
+    benchmark_corridor: Optional[str] = None
+    benchmark_scenario: int = Field(default=48,ge=0,le=100000)
     passenger_aware: bool = False
     passenger_seed: int = Field(default=7, ge=0, le=100000)
     use_stgnn: bool = True
@@ -296,6 +298,15 @@ def _reroute(plan: Plan, train_id: str, segment_id: str) -> Plan:
 
 
 def run_control_request(req: SimControlRequest) -> Tuple[str, dict]:
+    if req.benchmark_corridor:
+        from .benchmark import paired_plans
+        if req.inject_breakdown or req.force_headway_s is not None or req.delay_hrs or req.reroute_train_id:
+            raise HTTPException(422,'The paired benchmark uses frozen scenario settings. Disable manual stress or use the general simulation.')
+        plan,comparison=paired_plans(req.benchmark_corridor,req.benchmark_scenario,req.use_stgnn)
+        settings=SimulationSettings(loco_type='WAG_9',simulate_yard=False,mitigated=False,dt_sample_s=req.dt_sample_s)
+        run=_simulate(plan,settings,Scenario(),{'benchmark':True,'corridor_name':comparison['corridor_name']})
+        run.payload['benchmark']=comparison
+        return run.payload['run_id'],run.payload
     if req.passenger_aware:
         from Module3.passenger.pipeline import solve_passenger
         cargos = fetch_actual_cargos_from_module2()[:req.n_cargos]
@@ -389,6 +400,12 @@ def get_network() -> dict:
     }
 
 
+@app.get('/api/v1/sim/benchmark-corridors')
+def benchmark_corridors():
+    from Module3.passenger.registry import catalog
+    return {'corridors':catalog()}
+
+
 @app.post("/api/v1/sim/run")
 def run_simulation(req: SimControlRequest) -> dict:
     _, payload = run_control_request(req)
@@ -480,6 +497,7 @@ def _init_message(payload: dict) -> dict:
         "trips": payload["trips"],
         "safety_events": payload["safety_events"],
         "passenger": payload.get("passenger"),
+        "benchmark": payload.get("benchmark"),
     }
 
 
@@ -537,8 +555,13 @@ async def _stream_session(websocket: WebSocket, initial_run_id: Optional[str] = 
                 state["completed"] = False
                 state["playing"] = True
             elif action == "rerun":
-                params = SimControlRequest(**(msg.get("params") or {}))
-                _, new_payload = await asyncio.to_thread(run_control_request, params)
+                try:
+                    params = SimControlRequest(**(msg.get("params") or {}))
+                    _, new_payload = await asyncio.to_thread(run_control_request, params)
+                except (HTTPException,ValidationError,ValueError) as exc:
+                    detail=exc.detail if isinstance(exc,HTTPException) else str(exc)
+                    await websocket.send_json({'type':'error','detail':detail})
+                    continue
                 state["payload"] = new_payload
                 state["frames"] = new_payload["frames"]
                 state["dt_s"] = new_payload["time_range"]["dt_s"] or 30.0

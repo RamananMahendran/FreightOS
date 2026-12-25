@@ -1,0 +1,5 @@
+[
+  {"id":"walajabad_palur","name":"Walajabad–Palur","origin":"WJ","destination":"PALR","origin_name":"Walajabad","destination_name":"Palur","artifact_directory":"synthetic_wj_palr","pattern_basis":"Published Walajabad–Palur service patterns"},
+  {"id":"walajabad_palayasivaram","name":"Walajabad–Palayasivaram","origin":"WJ","destination":"PYV","origin_name":"Walajabad","destination_name":"Palayasivaram","artifact_directory":"synthetic_wj_pyv","start_fraction":0,"end_station_id":"OSM_NODE_2048191334","pattern_basis":"Synthetic subsection projection of Walajabad–Palur patterns; not published intermediate timings"},
+  {"id":"palayasivaram_palur","name":"Palayasivaram–Palur","origin":"PYV","destination":"PALR","origin_name":"Palayasivaram","destination_name":"Palur","artifact_directory":"synthetic_pyv_palr","start_station_id":"OSM_NODE_2048191334","end_fraction":1,"pattern_basis":"Synthetic subsection projection of Walajabad–Palur patterns; not published intermediate timings"}
+]

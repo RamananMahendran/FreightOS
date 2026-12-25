@@ -48,9 +48,9 @@ def split_movement(tid,start,duration,direction,resources,stretch=None):
     return rows
 
 
-def generate_timetable(seed,weekday,resources=None,service_window=(5.,23.),max_adjustment_minutes=30):
+def generate_timetable(seed,weekday,resources=None,service_window=(5.,23.),max_adjustment_minutes=30,patterns=None):
     resources=resources or spatial_network()[0]
-    patterns=load_timetable()
+    patterns=patterns or load_timetable()
     rng=np.random.default_rng(seed)
     records=[];movements=[];deferred=[]
     candidates=[]
@@ -59,7 +59,7 @@ def generate_timetable(seed,weekday,resources=None,service_window=(5.,23.),max_a
         if weekday not in source['weekdays']:continue
         nonstop=source['timing_basis']!='published_endpoint_times'
         duration=float(rng.choice(empirical)) if nonstop else (source['arrive_hrs']-source['depart_hrs'])*60
-        duration=max(8.,duration+float(rng.uniform(-.5,.5)))/60
+        duration=max(patterns.get('minimum_duration_minutes',8.),duration+float(rng.uniform(-.5,.5)))/60
         reference=(source['depart_hrs']+source['arrive_hrs'])/2-duration/2 if nonstop else source['depart_hrs']
         requested=max(service_window[0],reference+float(rng.uniform(-3,3))/60)
         candidates.append((requested,source['train_id'],duration,source,reference))
@@ -67,7 +67,7 @@ def generate_timetable(seed,weekday,resources=None,service_window=(5.,23.),max_a
     for requested,tid,duration,source,reference in sorted(candidates):
         departure=max(requested,available)
         adjustment=(departure-requested)*60
-        info={'source_train_id':tid,'source_url':source['source_url'],'direction':1 if source['origin']=='WJ' else -1,
+        info={'source_train_id':tid,'source_url':source['source_url'],'direction':source.get('direction',1 if source['origin']=='WJ' else -1),
             'source_timing_basis':source['timing_basis'],'source_start_hrs':source['depart_hrs'],
             'source_end_hrs':source['arrive_hrs'],'reference_departure_hrs':reference,'requested_departure_hrs':requested,
             'generated_departure_hrs':departure,'generated_arrival_hrs':departure+duration,
@@ -146,14 +146,15 @@ def targets(planned,actual,resources):
     return y,mask
 
 
-def dataset():
-    resources,a,audit=spatial_network()
+def dataset(corridor_id='walajabad_palur'):
+    from .registry import build_inputs
+    resources,a,audit,patterns=build_inputs(corridor_id)
     definitions=[('train',range(0,32),False),('validation',range(32,40),False),
                  ('calibration',range(40,48),False),('test',range(48,64),False),('stress_test',range(64,72),True)]
     days=[]
     for split,indices,stress in definitions:
         for i in indices:
-            timetable=generate_timetable(1000+i,i%7,resources)
+            timetable=generate_timetable(1000+i,i%7,resources,patterns=patterns)
             planned=[Movement.model_validate(m) for m in timetable['movements']]
             actual,delay_info=realize(timetable,2000+i,resources,stress)
             days.append({'id':i,'split':split,'timetable':timetable,'actual':[m.model_dump() for m in actual],

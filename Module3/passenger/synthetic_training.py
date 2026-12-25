@@ -49,9 +49,11 @@ def metrics(pred,upper,truth,mask):
         'by_horizon_mae_minutes':[float(np.abs(pred-truth)[:,:,h][mask[:,:,h]].mean()) for h in range(len(HORIZONS))]}
 
 
-def train(epochs=40):
+def train(epochs=40,corridor_id='walajabad_palur'):
+    from .registry import output_directory
+    output=output_directory(corridor_id)
     torch.set_num_threads(2)
-    resources,a,audit,days=dataset()
+    resources,a,audit,days=dataset(corridor_id)
     arrays={split:samples([d for d in days if d['split']==split],resources)
             for split in ('train','validation','calibration','test','stress_test')}
     x,y,m,_=arrays['train']
@@ -82,17 +84,17 @@ def train(epochs=40):
             'persistence_mae_minutes':float(np.abs(persistence-ty)[mask].mean()),
             'non_graph_gru_mae_minutes':float(np.abs(nonmean.numpy()*target_scale-ty)[mask].mean()),
             'samples':len(tx),'scenario_ids':sorted(set(arrays[split][3]))}
-    OUTPUT.mkdir(parents=True,exist_ok=True)
+    output.mkdir(parents=True,exist_ok=True)
     saved={'state':model.state_dict(),'resource_ids':[r.id for r in resources],
         'resource_fingerprint':fingerprint(resources),'adjacency':a.tolist(),'scale':scale.tolist(),
         'target_scale':target_scale,'calibration_minutes':corrections,'horizons':list(HORIZONS),'window':WINDOW,'step':STEP,
-        'version':'synthetic-wj-palr-stgnn-v1','synthetic_only':True}
-    torch.save(saved,OUTPUT/'stgnn.pt')
-    torch.save({**saved,'state':nongraph.state_dict(),'graph':False},OUTPUT/'non_graph_gru.pt')
-    (OUTPUT/'scenarios.json').write_text(json.dumps(days,indent=2),encoding='utf-8')
-    (OUTPUT/'network.json').write_text(json.dumps({'resources':[r.model_dump() for r in resources],
+        'version':f'synthetic-{corridor_id}-stgnn-v1','corridor_id':corridor_id,'synthetic_only':True}
+    torch.save(saved,output/'stgnn.pt')
+    torch.save({**saved,'state':nongraph.state_dict(),'graph':False},output/'non_graph_gru.pt')
+    (output/'scenarios.json').write_text(json.dumps(days,indent=2),encoding='utf-8')
+    (output/'network.json').write_text(json.dumps({'resources':[r.model_dump() for r in resources],
         'adjacency':a.tolist(),'track_provenance':audit},indent=2),encoding='utf-8')
-    (OUTPUT/'example_timetable.json').write_text(json.dumps(days[0]['timetable'],indent=2),encoding='utf-8')
+    (output/'example_timetable.json').write_text(json.dumps(days[0]['timetable'],indent=2),encoding='utf-8')
     report={'label':'SYNTHETIC BENCHMARK, not operational validation','seed':73,'epochs_requested':epochs,
         'selected_epoch':epoch,'non_graph_selected_epoch':ng_epoch,'step_minutes':STEP*60,'history_minutes':WINDOW*STEP*60,
         'horizons_minutes':[h*60 for h in HORIZONS],'target':'Maximum positive clearance delay among planned passages in each future horizon; empty horizons have target zero',
@@ -105,7 +107,8 @@ def train(epochs=40):
             'max_adjustment_minutes':max(r['adjustment_from_request_minutes'] for d in days for r in d['timetable']['records']),
             'realized_censored_services':sum(len(d['delay_scenario']['censored_services']) for d in days)},
         'runtime':{'torch':str(torch.__version__),'numpy':np.__version__}}
-    (OUTPUT/'training_report.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
+    report['corridor_id']=corridor_id
+    (output/'training_report.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
     print(json.dumps({'generation':report['generation'],'evaluation':reports},indent=2),flush=True)
     return report
 
@@ -131,4 +134,5 @@ def predict(planned,observed,resources,cutoff,checkpoint=None):
 if __name__=='__main__':
     import argparse
     parser=argparse.ArgumentParser();parser.add_argument('--epochs',type=int,default=40)
-    train(parser.parse_args().epochs)
+    parser.add_argument('--corridor',default='walajabad_palur')
+    args=parser.parse_args();train(args.epochs,args.corridor)

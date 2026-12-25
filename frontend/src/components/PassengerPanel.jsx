@@ -5,7 +5,7 @@ export default function PassengerPanel({ report }) {
   return <section className="overflow-y-auto space-y-3 text-xs" aria-label="Passenger schedule verification">
     <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-amber-200">
       <strong>{report.coverage_status === "incomplete" ? "UNVERIFIED DEMO" : "DECLARED MODEL ONLY"}</strong>
-      <p className="mt-1">Synthetic passenger scenario derived from published records. Timings are shifted to fit the assumed track capacity.</p>
+      <p className="mt-1">{report.provenance?.corridor_id ? 'Synthetic timetable generated from passenger patterns and frozen before freight scheduling.' : report.provenance?.passenger_times_shifted === false ? 'Published times are unchanged. Model and source inconsistencies remain visible.' : 'Synthetic passenger scenario derived from published records. Timings are shifted to fit the assumed track capacity.'}</p>
       <p className="mt-1">Scenario clock: {report.epoch}</p>
     </div>
     <dl className="grid grid-cols-2 gap-2 rounded-lg bg-slate-950 p-3">

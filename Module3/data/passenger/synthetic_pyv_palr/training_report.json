@@ -1,0 +1,214 @@
+{
+  "label": "SYNTHETIC BENCHMARK, not operational validation",
+  "seed": 73,
+  "epochs_requested": 40,
+  "selected_epoch": 16,
+  "non_graph_selected_epoch": 39,
+  "step_minutes": 5.0,
+  "history_minutes": 60.0,
+  "horizons_minutes": [
+    30.0,
+    120.0,
+    360.0
+  ],
+  "target": "Maximum positive clearance delay among planned passages in each future horizon; empty horizons have target zero",
+  "features": [
+    "last completed observed clearance delay minutes",
+    "published synthetic traffic count in next 30 minutes",
+    "time sine",
+    "time cosine"
+  ],
+  "splits": {
+    "train": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+    ],
+    "validation": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39
+    ],
+    "calibration": [
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47
+    ],
+    "test": [
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63
+    ],
+    "stress_test": [
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71
+    ]
+  },
+  "calibration_corrections_minutes": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "calibration_note": "Empirical 90th-percentile positive residual correction on separate calibration scenarios with upcoming passages. Correlated windows are not an independent-sample coverage guarantee.",
+  "evaluation": {
+    "test": {
+      "stgnn_raw": {
+        "mae_minutes": 2.055643320083618,
+        "active_passage_mae_minutes": 2.925527334213257,
+        "upper_coverage": 0.916430690399137,
+        "active_passage_upper_coverage": 0.8783133712939328,
+        "mean_upper_minutes": 16.303966522216797,
+        "by_horizon_mae_minutes": [
+          0.8596872091293335,
+          2.1907458305358887,
+          3.116497039794922
+        ]
+      },
+      "stgnn_calibrated": {
+        "mae_minutes": 2.055643320083618,
+        "active_passage_mae_minutes": 2.925527334213257,
+        "upper_coverage": 0.916430690399137,
+        "active_passage_upper_coverage": 0.8783133712939328,
+        "mean_upper_minutes": 16.303967933654903,
+        "by_horizon_mae_minutes": [
+          0.8596872091293335,
+          2.1907458305358887,
+          3.116497039794922
+        ]
+      },
+      "timetable_mae_minutes": 7.448676586151123,
+      "persistence_mae_minutes": 5.2140045166015625,
+      "non_graph_gru_mae_minutes": 2.066791296005249,
+      "samples": 3296,
+      "scenario_ids": [
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63
+      ]
+    },
+    "stress_test": {
+      "stgnn_raw": {
+        "mae_minutes": 5.728630542755127,
+        "active_passage_mae_minutes": 8.275932312011719,
+        "upper_coverage": 0.7605177993527508,
+        "active_passage_upper_coverage": 0.6508061344868266,
+        "mean_upper_minutes": 16.212011337280273,
+        "by_horizon_mae_minutes": [
+          1.4040946960449219,
+          4.995011329650879,
+          10.786785125732422
+        ]
+      },
+      "stgnn_calibrated": {
+        "mae_minutes": 5.728630542755127,
+        "active_passage_mae_minutes": 8.275932312011719,
+        "upper_coverage": 0.7605177993527508,
+        "active_passage_upper_coverage": 0.6508061344868266,
+        "mean_upper_minutes": 16.21201094748277,
+        "by_horizon_mae_minutes": [
+          1.4040946960449219,
+          4.995011329650879,
+          10.786785125732422
+        ]
+      },
+      "timetable_mae_minutes": 11.699983596801758,
+      "persistence_mae_minutes": 10.166335105895996,
+      "non_graph_gru_mae_minutes": 5.745007514953613,
+      "samples": 1648,
+      "scenario_ids": [
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71
+      ]
+    }
+  },
+  "resource_fingerprint": "a288128808fd13ed3beb706da261a725c421d83ed589ef5038986b2ffbec7ab5",
+  "graph_note": "Three spatial cells retain one exclusive single-line corridor; not three signalling blocks",
+  "generation": {
+    "scenarios": 72,
+    "total_deferred_services": 0,
+    "max_adjustment_minutes": 6.075159679013176,
+    "realized_censored_services": 0
+  },
+  "runtime": {
+    "torch": "2.9.1+cpu",
+    "numpy": "2.2.6"
+  },
+  "corridor_id": "palayasivaram_palur"
+}

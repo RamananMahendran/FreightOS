@@ -21,18 +21,21 @@ const STATE_RGB = {
   running: [16, 185, 129],        // Emerald
   dwelling: [245, 158, 11],       // Amber
   waiting_siding: [250, 204, 21], // Gold
+  waiting_origin: [250, 204, 21],
   arrived: [148, 163, 184],       // Slate
   scheduled: [100, 116, 139],     // Muted slate
 };
 
 function getTrainColor(ev) {
   if (ev.violation) return [239, 68, 68, 255];
+  if (ev.service_type === 'passenger') return [192,132,252,255];
   const base = STATE_RGB[ev.state] || [148, 163, 184];
   return [...base, ev.state === "scheduled" ? 130 : 255];
 }
 
 function getTripColor(trip) {
   if (trip.violation) return [239, 68, 68, 255];
+  if (trip.service_type === 'passenger') return [192,132,252,240];
   if (trip.state === "dwelling") return [245, 158, 11, 230];
   if (trip.state === "waiting_siding") return [250, 204, 21, 210];
   return [34, 211, 238, 240];

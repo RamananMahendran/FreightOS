@@ -51,7 +51,7 @@ def _train_state_at(
         return "dwelling", 0.0, 0.0, lon, lat
     if t_s < depart_s - 1e-6:
         lon, lat = geom.siding_coord
-        return "waiting_siding", 0.0, 0.0, lon, lat
+        return "waiting_siding" if geom.siding_id else "waiting_origin", 0.0, 0.0, lon, lat
     if t_s < arrive_s - 1e-6:
         t_rel = t_s - depart_s
         stalled = any(ph.kind == "stall" and ph.t0 <= t_rel <= ph.t1 for ph in tr.profile.phases)
@@ -90,6 +90,11 @@ def _build_train_trips(
             if depart_s <= ev_s <= arrive_s:
                 sample_ts.append(round(ev_s, 2))
     sample_ts.append(round(arrive_s, 2))
+    # Preserve rail vertices in the animated path rather than drawing chords
+    # across curves between widely spaced temporal samples.
+    for chainage in geom.cum_dist_m:
+        pos=chainage/max(geom.total_geo_m,1)*tr.profile.length_m
+        sample_ts.append(round(depart_s+tr.profile.time_at_position(pos),2))
     sample_ts = sorted(set(sample_ts))
 
     segments: List[dict] = []
@@ -141,6 +146,10 @@ def build_simulation_payload(
     metadata: Optional[dict] = None,
 ) -> dict:
     """Produces a complete geospatial replay + frame-stream dictionary for FastAPI & Deck.gl."""
+    if geo is None and plan.passenger_context is not None and all(
+            len(r.path)>=2 for r in plan.passenger_context.resources if r.kind=='section'):
+        from .resource_geo import from_resource_plan
+        geo=from_resource_plan(plan)
     net = geo or get_network_geo()
     train_plan_map = {t.id: t for t in plan.trains}
     segment_map = {s.id: s for s in plan.segments}
@@ -183,14 +192,15 @@ def build_simulation_payload(
                 "active": True,
             }
 
-        active_sidings[geom.siding_id] = {
-            "id": geom.siding_id,
-            "name": geom.siding_name,
-            "lon": geom.siding_coord[0],
-            "lat": geom.siding_coord[1],
-            "segment_id": tr.segment_id,
-            "active": True,
-        }
+        if geom.siding_id:
+            active_sidings[geom.siding_id] = {
+                "id": geom.siding_id,
+                "name": geom.siding_name,
+                "lon": geom.siding_coord[0],
+                "lat": geom.siding_coord[1],
+                "segment_id": tr.segment_id,
+                "active": True,
+            }
 
     # Determine overall simulation time window (seconds)
     starts = [
@@ -257,6 +267,12 @@ def build_simulation_payload(
             tr = sim_run.trains[ref_tid]
             frac = (ev.chainage_km * 1000.0) / max(tr.profile.length_m, 1.0)
             lon, lat = train_geoms[ref_tid].interpolate(frac)
+            if plan.passenger_context is not None:
+                _,_,_,lon,lat=_train_state_at(tr,ev.t_hrs*HRS,train_geoms[ref_tid])
+        elif plan.passenger_context is not None:
+            resource=next((r for r in plan.passenger_context.resources if r.id==ev.segment_id or ev.segment_id in r.conflict_groups),None)
+            if resource is not None and resource.path:
+                lon,lat=resource.path[len(resource.path)//2]
         mapped_safety.append({
             "id": f"HAZARD_{idx + 1}",
             "kind": ev.kind,

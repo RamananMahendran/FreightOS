@@ -6,6 +6,7 @@ import TelemetryPanel from "./components/TelemetryPanel.jsx";
 import CopilotDrawer from "./components/CopilotDrawer.jsx";
 import PlaybackBar from "./components/PlaybackBar.jsx";
 import PassengerPanel from "./components/PassengerPanel.jsx";
+import BenchmarkPanel from "./components/BenchmarkPanel.jsx";
 
 const DEFAULT_VIEW = {
   longitude: 80.21,
@@ -30,7 +31,7 @@ function computeCorridorView(corridors) {
   return {
     longitude: (minLon + maxLon) / 2,
     latitude: (minLat + maxLat) / 2,
-    zoom: 10.1,
+    zoom: Math.min(14, Math.max(8, Math.log2(420 / Math.max(maxLon-minLon,(maxLat-minLat)*1.4,.005)))),
     pitch: 36,
     bearing: 0,
   };
@@ -57,6 +58,8 @@ export default function App() {
     inject_breakdown: false,
     passenger_aware: false,
     use_stgnn: true,
+    benchmark_corridor: null,
+    benchmark_scenario: 48,
   });
   const [mode, setMode] = useState("stream"); // "stream" (WebSocket) | "replay" (REST)
   const [simData, setSimData] = useState(null);
@@ -70,6 +73,16 @@ export default function App() {
   const [viewState, setViewState] = useState(DEFAULT_VIEW);
   const [selectedTrainId, setSelectedTrainId] = useState(null);
   const [rightTab, setRightTab] = useState("telemetry"); // "telemetry" | "copilot"
+  const [benchmarkCorridors, setBenchmarkCorridors] = useState([]);
+  const [catalogError, setCatalogError] = useState(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/v1/sim/benchmark-corridors', {signal:controller.signal})
+      .then(r => { if (!r.ok) throw new Error('Corridor list unavailable'); return r.json(); })
+      .then(data => setBenchmarkCorridors(data.corridors))
+      .catch(e => {if(e.name !== 'AbortError') setCatalogError(e.message);});
+    return () => controller.abort();
+  }, []);
 
   const wsRef = useRef(null);
   const replayRequest = useRef(0);
@@ -116,11 +129,15 @@ export default function App() {
         const msg = JSON.parse(evt.data);
         if (msg.type === "init") {
           setSimData(msg);
+          if (msg.benchmark) setRightTab('comparison');
           setSimTime(msg.time_range?.min_s ?? 0);
           setStreamEvents([]);
           setPlaying(true);
           setLoading(false);
           setViewState(computeCorridorView(msg.corridors));
+        } else if (msg.type === 'error') {
+          setErrorMsg(typeof msg.detail === 'string' ? msg.detail : JSON.stringify(msg.detail));
+          setLoading(false);
         } else if (msg.type === "frame") {
           setSimTime(msg.t);
           setStreamEvents(msg.events || []);
@@ -165,11 +182,12 @@ export default function App() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(reqParams),
           });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) { const error = await res.json().catch(() => ({})); throw new Error(error.detail || `HTTP ${res.status}`); }
       const payload = await res.json();
       if (request !== replayRequest.current) return;
       if (runId && payload.run_id !== runId) throw new Error("Replay ID mismatch");
       setSimData(payload);
+      if (payload.benchmark) setRightTab('comparison');
       setSimTime(payload.time_range?.min_s ?? 0);
       setPlaying(true);
       setViewState(computeCorridorView(payload.corridors));
@@ -374,13 +392,16 @@ export default function App() {
           mode={mode}
           onModeChange={changeMode}
           summary={simData?.summary}
+          benchmarkCorridors={benchmarkCorridors}
+          catalogError={catalogError}
         />
       </div>
 
       {/* Right Telemetry & Module 5 Copilot Panel */}
       <div className="pointer-events-none absolute right-4 top-22 z-20">
         <div className="pointer-events-auto flex max-h-[calc(100vh-11rem)] w-96 flex-col gap-3 rounded-xl border border-slate-800/90 bg-slate-900/90 p-3.5 shadow-2xl backdrop-blur-md">
-          <div className="grid grid-cols-3 gap-1 rounded-lg bg-slate-950 p-1 text-xs">
+          <div className="grid grid-cols-4 gap-1 rounded-lg bg-slate-950 p-1 text-[11px]">
+            <button type="button" onClick={() => setRightTab('comparison')} className={`rounded-md py-1.5 ${rightTab === 'comparison' ? 'bg-cyan-500/20 text-cyan-200' : 'text-slate-400'}`}>Compare</button>
             <button type="button" onClick={() => setRightTab("passengers")} className={`rounded-md py-1.5 ${rightTab === "passengers" ? "bg-amber-500/20 text-amber-200" : "text-slate-400"}`}>Passengers</button>
             <button
               type="button"
@@ -413,7 +434,11 @@ export default function App() {
             </button>
           </div>
 
-          {rightTab === "passengers" ? <PassengerPanel report={simData?.passenger} /> : rightTab === "telemetry" ? (
+          {rightTab === 'comparison' ? <BenchmarkPanel benchmark={simData?.benchmark} loading={loading} onReplay={selectedMode => {
+            const next={...params,benchmark_corridor:simData.benchmark.corridor_id,benchmark_scenario:simData.benchmark.scenario_id,
+              use_stgnn:selectedMode==='stgnn',inject_breakdown:false,force_headway_s:null,delay_hrs:0,reroute_train_id:null};
+            setParams(next);handleRun(next);
+          }} /> : rightTab === "passengers" ? <PassengerPanel report={simData?.passenger} /> : rightTab === "telemetry" ? (
             <TelemetryPanel
               liveEvents={liveEvents}
               safetyEvents={simData?.safety_events || []}

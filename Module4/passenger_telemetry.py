@@ -1,12 +1,16 @@
 """Expose immutable passenger scenarios and their independently checked conflicts."""
 from collections import defaultdict
 import numpy as np
+from .geo import _cumulative_distances_m
 
 
 def add_passenger_payload(payload,plan,report):
     ctx=plan.passenger_context
     resources={r.id:r for r in ctx.resources}
     payload["passenger"]=report
+    if not payload['corridors']:
+        payload['corridors']=[{'segment_id':r.id,'path':r.path,'length_km':r.length_km,
+            'origin':'','destination':'','route_source':'frozen_passenger_resource_graph'} for r in ctx.resources if len(r.path)>1]
     payload["summary"].update({"passenger_aware":True,"coverage_status":report["coverage_status"],
         "forecast_status":report["forecast_status"],"resource_conflicts":len(report["conflicts"]),
         "unscheduled_trains":len(plan.unscheduled_trains),"deferred_cargo_tons":sum(c.weight for c in plan.cargos if plan.allocation.get(c.id) is None),
@@ -42,17 +46,20 @@ def add_passenger_payload(payload,plan,report):
             r=resources[m["resource_id"]]
             path=r.path if m["direction"]>=0 else list(reversed(r.path))
             if len(path)<2: continue
-            ts=np.linspace(m["enter_hrs"]*3600,m["exit_hrs"]*3600,len(path)).tolist()
+            cumulative=np.asarray(_cumulative_distances_m(path));length=max(float(cumulative[-1]),1e-9)
+            ts=(m['enter_hrs']*3600+cumulative/length*(m['exit_hrs']-m['enter_hrs'])*3600).tolist()
+            trip_conflict=next((c for c in report['conflicts'] if tid in c['trains'] and m['enter_hrs']<=c['time_hrs']<=m['exit_hrs']),None)
             payload["trips"].append({"train_id":tid,"segment_id":r.id,"service_type":"passenger","state":"running",
-                                    "violation":False,"violation_kind":None,"path":path,"timestamps":ts})
+                                    "violation":trip_conflict is not None,"violation_kind":trip_conflict['kind'] if trip_conflict else None,"path":path,"timestamps":ts})
             for frame in payload["frames"]:
                 if not ts[0]<=frame["t"]<ts[-1]: continue
-                u=(frame["t"]-ts[0])/(ts[-1]-ts[0])*(len(path)-1)
-                i=min(int(u),len(path)-2);fraction=u-i
+                progress=(frame['t']-ts[0])/(ts[-1]-ts[0]);position=progress*length
+                i=min(int(np.searchsorted(cumulative,position,side='right'))-1,len(path)-2)
+                fraction=(position-cumulative[i])/max(cumulative[i+1]-cumulative[i],1e-9)
                 lon,lat=np.array(path[i])*(1-fraction)+np.array(path[i+1])*fraction
                 violation=next((c for c in report["conflicts"] if tid in c["trains"] and abs(c["time_hrs"]*3600-frame["t"])<dt),None)
                 frame["events"].append({"t":frame["t"],"train_id":tid,"service_type":"passenger","segment_id":r.id,
                     "lat":float(lat),"lon":float(lon),"state":"running","speed":r.length_km/(m["exit_hrs"]-m["enter_hrs"]),
-                    "position_km":r.length_km*u/(len(path)-1),"load_tons":0,"utilization":0,"siding_id":None,
+                    "position_km":r.length_km*progress,"load_tons":0,"utilization":0,"siding_id":None,
                     "violation":violation is not None,"violation_kind":violation["kind"] if violation else None})
     report["displayed_passenger_services"]=len(groups)

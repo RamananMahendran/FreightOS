@@ -9,26 +9,31 @@ from .synthetic_corridor import OUTPUT,fingerprint
 from .synthetic_training import predict
 
 
-def workload(resources,cutoff):
+def workload(resources,cutoff,corridor_id='walajabad_palur'):
+    from .registry import configuration
+    config=configuration(corridor_id)
+    segment_id='SYN_WJ_PALR' if corridor_id=='walajabad_palur' else 'SYN_'+corridor_id
     from Module4.physics import build_profile
     from Module4.params import LOCOS
     trains=[];cargos=[];routes={}
     durations={r.id:build_profile(r.length_km*1000,50/3.6,800*1.6*1000,LOCOS['WAG_9']).total_time_s/3600 for r in resources}
     for i in range(12):
-        origin,destination=('WJ','PALR') if i%2==0 else ('PALR','WJ')
+        origin,destination=(config['origin'],config['destination']) if i%2==0 else (config['destination'],config['origin'])
         tid=f'SYN_F_{i+1:02d}'
         trains.append(dict(id=tid,origin=origin,destination=destination,ready_time_hrs=cutoff+(i//2)*.12,
-            max_capacity_tons=800,priority=1,segment_id='SYN_WJ_PALR'))
+            max_capacity_tons=800,priority=1,segment_id=segment_id))
         cargos.append(dict(id=f'SYN_C_{i+1:02d}',origin=origin,destination=destination,weight=600,
             priority=1,due_date_offset_hrs=cutoff+2+(i//2)*.1))
         route=resources if i%2==0 else list(reversed(resources))
         routes[tid]=[RouteLeg(resource_id=r.id,duration_hrs=durations[r.id],direction=1 if i%2==0 else -1) for r in route]
-    segments=[dict(id='SYN_WJ_PALR',distance_km=sum(r.length_km for r in resources),speed_limit_kmh=50,
+    segments=[dict(id=segment_id,distance_km=sum(r.length_km for r in resources),speed_limit_kmh=50,
         safe_headway_hrs=.04,traversing_time_hrs=sum(durations.values()))]
     return trains,cargos,routes,segments
 
 
-def run_case(day,resources,mode,ga_seed,iterations=16):
+def run_case(day,resources,mode,ga_seed,iterations=16,corridor_id='walajabad_palur'):
+    from .registry import configuration,output_directory
+    config=configuration(corridor_id)
     from Module3.optimizer import FreightHeuristicSolverImproved
     from Module4.adapters import plan_from_solver_result
     from Module4.cosim import simulate_plan
@@ -36,24 +41,26 @@ def run_case(day,resources,mode,ga_seed,iterations=16):
     cutoff=8. if day['id']%2==0 else 16.
     planned=[Movement.model_validate(m) for m in day['timetable']['movements']]
     actual=[Movement.model_validate(m) for m in day['actual']]
-    trains,cargos,routes,segments=workload(resources,cutoff)
+    trains,cargos,routes,segments=workload(resources,cutoff,corridor_id)
     started=time.perf_counter()
-    forecasts=predict(planned,actual,resources,cutoff) if mode=='stgnn' else []
+    forecasts=predict(planned,actual,resources,cutoff,output_directory(corridor_id)/'stgnn.pt') if mode=='stgnn' else []
     inference_s=time.perf_counter()-started
     ctx=PassengerContext(resources=resources,routes=routes,reservations=planned,forecasts=forecasts,
         epoch='2026-12-21T00:00:00+05:30',cutoff_hrs=cutoff,horizon_hrs=cutoff+4,
         gaps=['Synthetic passenger benchmark, not operational traffic',
-              'Three observation cells retain one exclusive track; no certified signals, station routes or holding loops',
+              'Observation cells do not certify signals, station routes or holding loops',
               'Unresolved special services are excluded; synthetic count covers known source patterns only'],
-        provenance={'scenario_type':'synthetic_wj_palr_benchmark','scenario_id':day['id'],'split':day['split'],
+        provenance={'scenario_type':'synthetic_wj_palr_benchmark' if corridor_id=='walajabad_palur' else 'synthetic_corridor_benchmark','scenario_id':day['id'],'split':day['split'],
+            'corridor_id':corridor_id,'corridor_name':config['name'],'pattern_basis':config['pattern_basis'],
+            'station_names':{config['origin']:config['origin_name'],config['destination']:config['destination_name']},
             'timetable_seed':day['timetable']['seed'],'passenger_delay_seed':day['delay_scenario']['seed'],
-            'network_source':'postgresql_apache_age_export','fallback_used':False,
+            'network_source':config.get('network_source','configured_corridor_pack' if 'input_network' in config else 'postgresql_apache_age_export'),'fallback_used':False,
             'resource_fingerprint':fingerprint(resources),'passenger_timetable_frozen_before_GA':True,
-            'passenger_source_patterns':'38 stopping services and six through-express calendars',
+            'passenger_source_patterns':config['pattern_basis'],
             'forecast_target':'maximum future passage clearance delay','benchmark_cutoff_hrs':cutoff,
             'observations':'model sees completed passenger passages only; timetable baseline uses the frozen schedule'},
         forecast_status='synthetic_corridor_stgnn' if forecasts else 'synthetic_corridor_timetable',
-        model_version='synthetic-wj-palr-stgnn-v1' if forecasts else None)
+        model_version=('synthetic-wj-palr-stgnn-v1' if corridor_id=='walajabad_palur' else f'synthetic-{corridor_id}-stgnn-v1') if forecasts else None)
     solver=FreightHeuristicSolverImproved(trains,cargos,segments,passenger_context=ctx,seed=ga_seed,
         max_iterations=iterations,population_size=16,convergence_patience=iterations+1,local_search_extra_samples=2)
     started=time.perf_counter();result=solver.solve();elapsed=time.perf_counter()-started
@@ -83,14 +90,16 @@ def run_case(day,resources,mode,ga_seed,iterations=16):
     return row,plan,report
 
 
-def evaluate(iterations=16):
+def evaluate(iterations=16,corridor_id='walajabad_palur'):
+    from .registry import output_directory
+    output=output_directory(corridor_id)
     from Module4.resource_validation import conflicts,verify_run
     from Module4.adapters import save_plan,load_plan
     from Module4.cosim import simulate_plan
     audit_hashes={str(p.relative_to(DIRECTORY)):digest(p) for p in DIRECTORY.rglob('*') if p.is_file()}
-    network=json.loads((OUTPUT/'network.json').read_text())
+    network=json.loads((output/'network.json').read_text())
     resources=[Resource.model_validate(r) for r in network['resources']]
-    days=json.loads((OUTPUT/'scenarios.json').read_text())
+    days=json.loads((output/'scenarios.json').read_text())
     # Validate every generated baseline and realized passenger schedule independently.
     for day in days:
         for rows in (day['timetable']['movements'],day['actual']):
@@ -100,13 +109,13 @@ def evaluate(iterations=16):
     for day in [d for d in days if d['split'] in ('test','stress_test')]:
         for ga_seed in (73,97):
             for mode in ('timetable','stgnn'):
-                row,plan,report=run_case(day,resources,mode,ga_seed,iterations)
+                row,plan,report=run_case(day,resources,mode,ga_seed,iterations,corridor_id)
                 rows.append(row)
                 if day['id']==48 and ga_seed==73:
-                    path=OUTPUT/f'example_{mode}_plan.json';save_plan(plan,path)
+                    path=output/f'example_{mode}_plan.json';save_plan(plan,path)
                     replay=load_plan(path)
                     assert verify_run(replay,simulate_plan(replay))==report
-                    (OUTPUT/f'example_{mode}_verification.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
+                    (output/f'example_{mode}_verification.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
         print(f"Evaluated scenario {day['id']} ({day['split']})",flush=True)
     summary={}
     numeric=('planned_shipped_tons','conflict_free_shipped_tons','conflicted_freight_trains','freight_conflict_events',
@@ -137,7 +146,8 @@ def evaluate(iterations=16):
         'metric_note':'Conflict-free shipped tons excludes cargo on any conflicting freight train. It is a modeled outcome, not real dispatch throughput.',
         'baseline_passenger_scenarios_verified':len(days),'saved_plan_replay_equal':True,
         'published_audit_unchanged':True,'published_audit_hashes':audit_hashes,'summary':summary,'runs':rows}
-    (OUTPUT/'evaluation_report.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
+    report['corridor_id']=corridor_id
+    (output/'evaluation_report.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
     print(json.dumps(summary,indent=2),flush=True)
     return report
 
@@ -145,4 +155,5 @@ def evaluate(iterations=16):
 if __name__=='__main__':
     import argparse
     parser=argparse.ArgumentParser();parser.add_argument('--iterations',type=int,default=16)
-    evaluate(parser.parse_args().iterations)
+    parser.add_argument('--corridor',default='walajabad_palur')
+    args=parser.parse_args();evaluate(args.iterations,args.corridor)

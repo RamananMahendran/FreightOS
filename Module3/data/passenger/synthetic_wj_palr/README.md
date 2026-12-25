@@ -2,6 +2,8 @@
 
 This is a separate **synthetic research benchmark**, grounded in the actual PostgreSQL `freight_network` export and retrieved passenger patterns. It does not certify compatibility with published passenger operations. The unchanged published-data audit remains in `../corridor/`; its passenger-input conflicts are not repaired or overwritten here.
 
+See [saved results and limitations](RESULTS.md): forecast buffering reduces conflicts but defers more freight, with no ordinary-scenario conflict-free throughput gain and a reduction under severe disruptions.
+
 ## Scenario construction
 
 The network uses the 41 audited main-line database edges, totaling 10.235 km. Three contiguous geometry cells provide spatial observations to a graph-convolution/GRU model. All three share one exclusive corridor constraint, in both directions. They are not independent signalling blocks and do not add track capacity. Freight traverses fixed paths, with no invented crossing or holding loops. Freight cell profiles are conservatively stop-to-stop at an assumed 50 km/h cap; clearance is an assumed 2.4 minutes.
@@ -31,6 +33,7 @@ From the repository root:
 ```powershell
 python -m Module3.passenger.synthetic_training --epochs 40
 python -m Module3.passenger.synthetic_evaluation --iterations 16
+python -m Module3.passenger.synthetic_results
 python -m pytest Module3/tests/test_synthetic_corridor.py Module3/tests/test_corridor.py Module3/tests/test_passenger.py -q
 ```
 

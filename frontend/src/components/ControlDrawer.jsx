@@ -15,11 +15,14 @@ export default function ControlDrawer({
   mode,
   onModeChange,
   summary,
+  benchmarkCorridors = [],
+  catalogError,
 }) {
   const update = (patch) => onChange({ ...params, ...patch });
+  const benchmark = benchmarkCorridors.find(c => c.id === params.benchmark_corridor);
 
   return (
-    <aside className="pointer-events-auto flex w-80 flex-col gap-3 rounded-xl border border-slate-800/90 bg-slate-900/88 p-4 shadow-2xl backdrop-blur-md">
+    <aside className="pointer-events-auto flex max-h-[calc(100vh-11rem)] w-80 flex-col gap-3 overflow-y-auto rounded-xl border border-slate-800/90 bg-slate-900/88 p-4 shadow-2xl backdrop-blur-md">
       <div className="flex items-center justify-between border-b border-slate-800 pb-3">
         <div className="flex items-center gap-2">
           <Cpu className="h-4 w-4 text-cyan-400" />
@@ -54,6 +57,33 @@ export default function ControlDrawer({
       </div>
 
       {/* Cargo / Fleet Size */}
+      <label className="space-y-1.5 text-xs text-slate-300">
+        <span>Corridor / experiment</span>
+        <select aria-label="Corridor / experiment" value={params.benchmark_corridor || ''} onChange={e => {
+          const next=benchmarkCorridors.find(c => c.id===e.target.value);
+          update({benchmark_corridor:e.target.value || null,benchmark_scenario:next?.scenarios?.[0]?.id ?? 48,
+            use_stgnn:!!next?.model_available,inject_breakdown:false,force_headway_s:null,delay_hrs:0,reroute_train_id:null});
+        }} className="w-full rounded border border-slate-700 bg-slate-950 p-2 text-slate-100">
+          <option value="">Whole network · general simulation</option>
+          {benchmarkCorridors.map(c => <option key={c.id} value={c.id} disabled={!c.ready}>{c.name} · synthetic{!c.ready ? ' (not prepared)' : ''}</option>)}
+        </select>
+        {catalogError && <span className="block text-red-300">{catalogError}. Reload after the simulation service is ready.</span>}
+      </label>
+      {benchmark && <div className="space-y-3 rounded-lg border border-violet-500/30 bg-violet-950/20 p-3 text-xs">
+        <p className="font-semibold text-violet-200">Synthetic benchmark · not dispatch approval</p>
+        <p className="text-slate-400">{benchmark.pattern_basis}</p>
+        <label className="block text-slate-300">Passenger scenario
+          <select aria-label="Passenger scenario" value={params.benchmark_scenario} onChange={e => update({benchmark_scenario:Number(e.target.value)})} className="mt-1 w-full rounded border border-slate-700 bg-slate-950 p-2">
+            {benchmark.scenarios.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
+          </select>
+        </label>
+        <label className="flex items-center justify-between text-slate-200">ST-GNN-assisted scheduling
+          <input aria-label="ST-GNN-assisted scheduling" type="checkbox" disabled={!benchmark.model_available} checked={!!params.use_stgnn && benchmark.model_available} onChange={e => update({use_stgnn:e.target.checked})} />
+        </label>
+        {!benchmark.model_available && <p className="text-amber-300">No model for this corridor. Timetable-only scheduling is available.</p>}
+        <p className="text-slate-400">Both modes use the same passenger scenario and 12 freight jobs. WAG-9, no yard dwell or automatic mitigation. The comparison appears after running.</p>
+      </div>}
+      {!params.benchmark_corridor && <>
       <div className="space-y-1.5">
         <div className="flex items-center justify-between text-xs">
           <span className="text-slate-400">Demand Window</span>
@@ -176,6 +206,7 @@ export default function ControlDrawer({
         Use ST-GNN delay forecasts
         <input type="checkbox" aria-label="Use ST-GNN delay forecasts" checked={params.use_stgnn !== false} onChange={e => update({use_stgnn:e.target.checked})} />
       </label>}
+      </>}
       <button
         type="button"
         disabled={loading}
@@ -183,7 +214,7 @@ export default function ControlDrawer({
         className="flex w-full items-center justify-center gap-2 rounded-lg bg-cyan-500 px-3 py-2 text-xs font-semibold text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:bg-cyan-400 disabled:opacity-50"
       >
         <PlayCircle className="h-4 w-4" />
-        {loading ? "Running SimPy + Mesa..." : "Run Digital Twin"}
+        {loading ? "Running simulation..." : benchmark ? "Run & compare benchmark" : "Run Digital Twin"}
       </button>
 
       {summary && (
